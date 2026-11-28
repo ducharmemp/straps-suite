@@ -27,20 +27,20 @@ local function clear_visible()
 end
 
 function M.counts()
-  local running, waiting = 0, 0
+  local running, finished = 0, 0
   for _, buf in ipairs(vim.api.nvim_list_bufs()) do
     if top(buf) and vim.api.nvim_buf_is_loaded(buf) and vim.b[buf].straps_status == 'running' then running = running + 1 end
   end
   for buf in pairs(done) do
-    if top(buf) then waiting = waiting + 1 else done[buf] = nil end
+    if top(buf) then finished = finished + 1 else done[buf] = nil end
   end
-  return { running = running, waiting = waiting }
+  return { running = running, finished = finished, waiting = finished }
 end
 
 function M.status()
   local counts, parts = M.counts(), {}
   if counts.running > 0 then parts[#parts + 1] = counts.running .. ' working' end
-  if counts.waiting > 0 then parts[#parts + 1] = counts.waiting .. ' waiting' end
+  if counts.finished > 0 then parts[#parts + 1] = counts.finished .. ' finished' end
   return table.concat(parts, ' ')
 end
 

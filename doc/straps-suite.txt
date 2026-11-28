@@ -242,13 +242,16 @@ the prefix group description. Suffixes append to '<leader>t' by default:
 ATTENTION                                               *straps-suite-attention*
 
 require('straps_suite.attention').status()
-    Return a string such as '2 working 1 waiting'. Zero components are omitted;
-    idle returns an empty string.
+    Return a string such as '2 working 1 finished'. It omits zero
+    components and returns an empty string when idle.
 
 require('straps_suite.attention').counts()
-    Return { running = N, waiting = N } for top-level sessions. Waiting marks
-    completed runs not viewed while Neovim has focus. Cancelled runs do not add
-    waiting attention. Viewing a session with focus clears its waiting state.
+    Return { running = N, finished = N } for top-level sessions. `waiting` is
+    a deprecated alias of `finished`, kept for statuslines written against
+    the old name. Finished counts completed runs not viewed while Neovim has
+    focus. The counts skip cancelled runs. Viewing a session with focus
+    clears it from the count. Core's "waiting" means a session blocked on a
+    permission request; this count is separate.
 
 attention = false disables suite tracking. Core terminal_status behavior is
 reused. core.terminal_status = false disables core terminal attention reports.

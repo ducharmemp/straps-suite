@@ -208,7 +208,7 @@ All mappings use normal mode. Append these suffixes to the configured prefix:
 | `N` | Straps buffer | Rename session |
 | `u` | Straps buffer | Enter permission grants |
 
-`require('straps_suite.attention').status()` returns text such as `2 working 1 waiting`, omits zero components, and returns an empty string when idle. `require('straps_suite.attention').counts()` returns `{ running = N, waiting = N }`. Counts cover top-level sessions. Waiting marks a completed run that has not been viewed while Neovim has focus. Cancelled runs do not add waiting attention. Viewing the session with focus clears its waiting state.
+`require('straps_suite.attention').status()` returns text such as `2 working 1 finished`, omits zero components, and returns an empty string when idle. `require('straps_suite.attention').counts()` returns `{ running = N, finished = N }`; `waiting` is a deprecated alias of `finished` kept for statuslines written against the old name. Counts cover top-level sessions. Finished counts a completed run that has not been viewed while Neovim has focus. The counts skip cancelled runs. Viewing the session with focus clears it from the count. Core's `◆ waiting` means a session blocked on a permission request; this count is separate.
 
 The suite reuses core `terminal_status` behavior rather than adding another terminal protocol. Set `core.terminal_status = false` to disable core terminal attention reports.
 
