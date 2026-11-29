@@ -1,6 +1,6 @@
 # straps-suite
 
-straps-suite configures Straps and seven extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
+straps-suite configures Straps and eight extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
 The default classifier sends every tool call to [TypeSafe](https://typesafe.ai) before the human approval dialog. A rejected call has still been disclosed. Without a working TypeSafe key, tool calls are denied. Review this disclosure before enabling the suite.
 
@@ -11,6 +11,7 @@ The default classifier sends every tool call to [TypeSafe](https://typesafe.ai) 
 | `divergent` | [straps-divergent](https://github.com/ducharmemp/straps-divergent) | Copy a conversation into a forked session |
 | `exoskeleton` | [straps-exoskeleton](https://github.com/ducharmemp/straps-exoskeleton) | Shared org collaboration notebooks |
 | `chartifier` | [straps-chartifier](https://github.com/ducharmemp/straps-chartifier) | Numeric charts |
+| `diagrams` | [straps-diagrams](https://github.com/ducharmemp/straps-diagrams) | Flow and sequence diagrams with file references |
 | `buff` | [straps-buff](https://github.com/ducharmemp/straps-buff) | Buff browser tools |
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | Kagi search and page extraction |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | Model-generated session titles |
@@ -49,7 +50,7 @@ In the Nixvim configuration:
 }
 ```
 
-`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all seven extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
+`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all eight extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
 
 Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled. The classifier flake input uses SSH; fetching it requires GitHub SSH access.
 
@@ -73,6 +74,7 @@ return {
     'ducharmemp/straps-divergent',
     'ducharmemp/straps-exoskeleton',
     'ducharmemp/straps-chartifier',
+    'ducharmemp/straps-diagrams',
     { 'ducharmemp/buff.nvim', commit = '45ad0cb763138be7eeb03436bd34f0add7036257' },
     'ducharmemp/straps-buff',
     'ducharmemp/straps-kagi',
@@ -89,7 +91,7 @@ return {
 }
 ```
 
-Do not add `opts`, `config`, or separate setup calls to the dependencies. `init` must run before their plugin scripts. The suite's preparation suppresses the Chartifier and Renamer automatic plugin files so the suite can register them after core setup. Preparation rejects their already-loaded plugin flags; restart Neovim if either plugin ran first.
+Do not add `opts`, `config`, or separate setup calls to the dependencies. `init` must run before their plugin scripts. The suite's preparation suppresses the Chartifier, Diagrams and Renamer automatic plugin files so the suite can register them after core setup. Preparation rejects their already-loaded plugin flags; restart Neovim if any of them ran first.
 
 ## Setup lifecycle
 
@@ -104,14 +106,14 @@ The suite accepts only these top-level keys:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `core` | Table below | Passed to `require('straps').setup()` |
-| `extensions` | All seven enabled | Each short name accepts `false` or a settings table for that extension |
+| `extensions` | All eight enabled | Each short name accepts `false` or a settings table for that extension |
 | `browser` | `{}` | Passed to `require('buff').setup()` |
 | `keymaps` | `'<leader>t'` | Mapping prefix; `false` disables suite mappings |
 | `attention` | `true` | Enables suite attention tracking |
 
 Unknown suite keys and extension names are errors. The suite merges settings into its defaults. Use `extensions = { buff = false }` to skip browser tool registration; nonempty `browser` settings require the Buff extension. Each upstream extension processes its own settings, including warnings or errors for unsupported options.
 
-An extension set to `false` skips suite setup; its dependency remains installed. Chartifier and Renamer automatic plugin scripts remain suppressed. Other upstream commands remain available, and collaboration commands can register Exoskeleton tools when invoked. These switches are configuration controls and do not revoke permission or remove installed packages.
+An extension set to `false` skips suite setup; its dependency remains installed. Chartifier, Diagrams and Renamer automatic plugin scripts remain suppressed. Other upstream commands remain available, and collaboration commands can register Exoskeleton tools when invoked. These switches are configuration controls and do not revoke permission or remove installed packages.
 
 The suite's core defaults are:
 

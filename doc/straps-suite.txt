@@ -13,7 +13,7 @@ CONTENTS                                                *straps-suite*
     Attention               |straps-suite-attention|
     Health and tests        |straps-suite-health|
 
-straps-suite configures Straps and seven extensions through one options table.
+straps-suite configures Straps and eight extensions through one options table.
 It owns their setup order. Complete setup before opening any Straps session.
 
 The default strict classifier discloses every tool call to TypeSafe before
@@ -46,7 +46,7 @@ The flake input can use github:ducharmemp/straps-suite. Module options are:
     plugins.straps-suite.settings   Shared suite options.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages core, seven extensions, and compatible Buff. Preparation
+The module packages core, eight extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
@@ -66,6 +66,7 @@ For lazy.nvim, put this spec in one Lua file: >lua
         'ducharmemp/straps-divergent',
         'ducharmemp/straps-exoskeleton',
         'ducharmemp/straps-chartifier',
+        'ducharmemp/straps-diagrams',
         { 'ducharmemp/buff.nvim', commit = '45ad0cb763138be7eeb03436bd34f0add7036257' },
         'ducharmemp/straps-buff',
         'ducharmemp/straps-kagi',
@@ -86,9 +87,9 @@ must prepare the suite before dependency plugin scripts run.
 LIFECYCLE                                               *straps-suite-lifecycle*
 
 require('straps_suite').prepare({opts})                   *straps-suite.prepare()*
-    Resolve options before dependency plugin scripts. Suppress Chartifier and
-    Renamer automatic plugin registration. Already-loaded plugin flags are an
-    error; restart Neovim if either plugin ran before preparation.
+    Resolve options before dependency plugin scripts. Suppress Chartifier,
+    Diagrams and Renamer automatic plugin registration. Already-loaded plugin
+    flags are an error; restart Neovim if any of them ran before preparation.
 
 require('straps_suite').setup({opts})                     *straps-suite.setup()*
     After dependencies load, set up core, Buff, enabled extensions, mappings,
@@ -100,7 +101,7 @@ Identical repeated calls are no-ops. Changed options after preparation or setup
 require a restart. Partial setup failure requires a restart; registration is
 not rolled back. Other plugin managers must preserve the same two phases.
 
-The suite owns Chartifier and Renamer registration after core setup. Do not
+The suite owns Chartifier, Diagrams and Renamer registration after core setup. Do not
 configure individual plugin setup alongside the suite.
 
 ==============================================================================
@@ -109,7 +110,7 @@ CONFIGURATION                                           *straps-suite-config*
 Only the following top-level options are accepted:
 
 core        Table passed to require('straps').setup(). Suite defaults below.
-extensions  Table keyed by the seven short names below. false skips suite
+extensions  Table keyed by the eight short names below. false skips suite
             setup; a table enables setup and supplies its settings.
 browser     Table passed to require('buff').setup(); default {}. Nonempty
             browser settings require extensions.buff to remain enabled.
@@ -118,15 +119,17 @@ attention   Boolean; default true.
 
 Unknown suite keys and extension names are errors. Tables merge into suite
 defaults. Each upstream extension processes its own settings and unsupported
-options. Disabled dependencies remain installed. Chartifier and Renamer automatic
-plugin files remain suppressed; other upstream commands remain available.
+options. Disabled dependencies remain installed. Chartifier, Diagrams and
+Renamer automatic plugin files remain suppressed; other upstream commands
+remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-All seven extensions default to enabled:
+All eight extensions default to enabled:
     divergent   straps-divergent: conversation forks.
     exoskeleton straps-exoskeleton: shared org notebooks (Lua straps_collab).
     chartifier  straps-chartifier: numeric charts.
+    diagrams    straps-diagrams: flow and sequence diagrams with file refs.
     buff        straps-buff: browser tools, with Buff configured via browser.
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.

@@ -52,13 +52,15 @@ end
 local function fresh()
   package.loaded.straps_suite = nil
   vim.g.loaded_straps_chartifier = nil
+  vim.g.loaded_straps_diagrams = nil
   vim.g.loaded_straps_renamer = nil
   return require('straps_suite')
 end
 local opts = { browser = { headless = true }, keymaps = false, attention = false }
 local suite = fresh()
 suite.prepare(opts)
-check(vim.g.loaded_straps_chartifier == true and vim.g.loaded_straps_renamer == true, 'automatic plugin scripts suppressed')
+check(vim.g.loaded_straps_chartifier == true and vim.g.loaded_straps_diagrams == true and vim.g.loaded_straps_renamer == true,
+  'automatic plugin scripts suppressed')
 rejects(function() suite.setup({ attention = false }) end, 'configuration changed')
 suite.setup(opts)
 check(calls[1] == 'core' and calls[2] == 'browser', 'core/browser setup order')
@@ -73,8 +75,12 @@ check(suite.status().configuration.core.max_spawn_depth == 4, 'status configurat
 check(status.configured == true, 'completed state')
 suite = fresh()
 vim.g.loaded_straps_renamer = true
-rejects(function() suite.prepare(opts) end, 'before chartifier and renamer')
-check(not vim.g.loaded_straps_chartifier, 'late prepare makes no partial suppression')
+rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams and renamer')
+check(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_diagrams, 'late prepare makes no partial suppression')
+suite = fresh()
+vim.g.loaded_straps_diagrams = true
+rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams and renamer')
+check(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_renamer, 'late diagrams prepare makes no partial suppression')
 suite = fresh()
 frozen = true
 rejects(function() suite.setup(opts) end, 'precede sessions')

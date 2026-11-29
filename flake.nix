@@ -9,6 +9,7 @@
     straps = { url = "github:ducharmemp/straps/3a87b7555a0e670688e1a967b7d4c6dd2d7d2f30"; flake = false; };
     straps-buff = { url = "github:ducharmemp/straps-buff/7351631448cbd547ae6a7e2cbb87240e901c8207"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/dc9d8f34ac504f9df7e712df298002970741db90"; flake = false; };
+    straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
     straps-classifier = { url = "github:ducharmemp/straps-classifier/277043fe45ed5ea4e8790a7495b0476ccd42bbc6"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/5cce48ab7cb726f097d81112ecfbcc0cc5133162"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/734b67d3ac70757b34728558c0f5be065bce7db3"; flake = false; };
@@ -22,7 +23,7 @@
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "buff" ];
+      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "buff" ];
       sources = lib.genAttrs names (name: toString inputs.${name});
       sourceJSON = builtins.toJSON sources;
       core = (import "${straps}/flake.nix").outputs { self = straps // core; inherit nixpkgs; };

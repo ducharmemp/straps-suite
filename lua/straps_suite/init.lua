@@ -13,9 +13,10 @@ end
 function M.prepare(opts)
   local cfg = configuration(opts)
   if prepared then return M end
-  assert(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_renamer,
-    'straps-suite: prepare must run before chartifier and renamer plugin scripts; restart Neovim')
+  assert(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_diagrams and not vim.g.loaded_straps_renamer,
+    'straps-suite: prepare must run before chartifier, diagrams and renamer plugin scripts; restart Neovim')
   vim.g.loaded_straps_chartifier = true
+  vim.g.loaded_straps_diagrams = true
   vim.g.loaded_straps_renamer = true
   suppressed = true
   prepared = cfg

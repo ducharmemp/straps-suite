@@ -104,6 +104,7 @@
         "straps-buff": "straps-buff",
         "straps-chartifier": "straps-chartifier",
         "straps-classifier": "straps-classifier",
+        "straps-diagrams": "straps-diagrams",
         "straps-divergent": "straps-divergent",
         "straps-exoskeleton": "straps-exoskeleton",
         "straps-kagi": "straps-kagi",
@@ -175,6 +176,23 @@
         "owner": "ducharmemp",
         "repo": "straps-classifier",
         "rev": "277043fe45ed5ea4e8790a7495b0476ccd42bbc6",
+        "type": "github"
+      }
+    },
+    "straps-diagrams": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795970425,
+        "narHash": "sha256-T80oFKW9WgBYvFCTSxtJZ/i1/WBMml+uUKEkjuP5dcs=",
+        "owner": "ducharmemp",
+        "repo": "straps-diagrams",
+        "rev": "c8fc81deb7180fec74769224bf15178658ce9ca5",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ducharmemp",
+        "repo": "straps-diagrams",
+        "rev": "c8fc81deb7180fec74769224bf15178658ce9ca5",
         "type": "github"
       }
     },

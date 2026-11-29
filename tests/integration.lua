@@ -1,6 +1,6 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
-local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-divergent',
+local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
   'straps-exoskeleton', 'straps-kagi', 'straps-renamer' }
 local modes = { 'defaults', 'disabled', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
@@ -84,7 +84,7 @@ local function exercise()
       check(not suite.status().prepared, 'late preparation must leave suite unprepared')
       return
     end
-    local opts = mode == 'disabled' and { extensions = { chartifier = false, renamer = false } }
+    local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
     vim.cmd('runtime! plugin/**/*.lua')
@@ -102,6 +102,7 @@ local function exercise()
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     if mode == 'disabled' then
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')
+      check(registry.get('tool.show_diagram') == nil, 'disabled diagrams has no tool')
       check(registry.get('fn.renamer_excerpt') == nil, 'disabled renamer has no registry functions')
       check(vim.fn.exists(':StrapsRenameAuto') == 0, 'disabled renamer has no command')
       local automatic = vim.tbl_filter(function(autocmd) return autocmd.group_name == 'straps_renamer_auto' end,
@@ -111,8 +112,8 @@ local function exercise()
       check(require('straps').config.context_management.enabled == false, 'context management disabled by default')
       return
     end
-    for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.show_chart', 'tool.buff_operate',
-      'tool.search', 'fn.renamer_excerpt', 'hook.guard.classifier' }) do
+    for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.show_chart', 'tool.show_diagram',
+      'tool.buff_operate', 'tool.search', 'fn.renamer_excerpt', 'hook.guard.classifier' }) do
       check(registry.get(marker) ~= nil, 'extension registry marker ' .. marker)
     end
     check(require('straps_classifier').installed == true, 'classifier installed')

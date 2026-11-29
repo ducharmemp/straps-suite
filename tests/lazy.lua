@@ -57,11 +57,11 @@ if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   local sources = vim.json.decode((assert(vim.env.STRAPS_SUITE_SOURCES, 'missing STRAPS_SUITE_SOURCES')))
   vim.opt.runtimepath:prepend(assert(vim.env.STRAPS_SUITE_LAZY, 'missing STRAPS_SUITE_LAZY'))
   local dependencies = {}
-  for _, name in ipairs({ 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier',
+  for _, name in ipairs({ 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams',
     'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer' }) do
     dependencies[#dependencies + 1] = { name = name, dir = assert(sources[name]), lazy = true }
   end
-  local opts = mode == 'disabled' and { extensions = { chartifier = false, renamer = false } } or {}
+  local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false } } or {}
   require('lazy').setup({ {
     name = 'straps-suite', dir = root, lazy = false, dependencies = dependencies,
     init = function(plugin)
@@ -90,6 +90,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.g.loaded_straps_chartifier == true, 'chartifier automatic setup suppressed')
+    check(vim.g.loaded_straps_diagrams == true, 'diagrams automatic setup suppressed')
     check(vim.g.loaded_straps_renamer == true, 'renamer automatic setup suppressed')
     for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.buff_operate', 'tool.search', 'hook.guard.classifier' }) do
       check(registry.get(marker) ~= nil, 'registered ' .. marker)
@@ -97,6 +98,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     check(require('buff').state() == 'stopped', 'no browser started')
     if mode == 'disabled' then
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')
+      check(registry.get('tool.show_diagram') == nil, 'disabled diagrams has no tool')
       check(registry.get('fn.renamer_excerpt') == nil, 'disabled renamer has no function')
       check(vim.fn.exists(':StrapsRenameAuto') == 0, 'disabled renamer has no command')
       local automatic = vim.tbl_filter(function(item) return item.group_name == 'straps_renamer_auto' end,
@@ -104,6 +106,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
       check(#automatic == 0, 'disabled renamer has no run-start autocmd')
     else
       check(registry.get('tool.show_chart') ~= nil, 'chartifier tool registered')
+      check(registry.get('tool.show_diagram') ~= nil, 'diagrams tool registered')
       check(registry.get('fn.renamer_excerpt') ~= nil, 'renamer function registered')
       check(require('straps_renamer').config.auto.enabled == false, 'automatic renaming disabled by default')
     end
