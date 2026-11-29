@@ -16,10 +16,14 @@ CONTENTS                                                *straps-suite*
 straps-suite configures Straps and eight extensions through one options table.
 It owns their setup order. Complete setup before opening any Straps session.
 
-The default strict classifier discloses every tool call to TypeSafe before
-human approval. Even a call you reject has been sent. Missing credentials,
-classifier failures, and dangerous verdicts deny calls. The classifier can
-remove permission; it cannot grant permission.
+The default classifier runs in auto mode and discloses each tool call, its
+source, the working directory, computed facts, your first message, up to four
+earlier messages that limit the work, your last four messages, your ask_user
+answers and the agent message your latest message replies to, to TypeSafe
+before human approval.
+Even a call you reject has been sent. Missing credentials, classifier
+failures and changes to a session transcript deny calls; a classifier objection asks you whether to run the call.
+The classifier can remove permission; it cannot grant permission.
 
 ==============================================================================
 INSTALLATION                                            *straps-suite-install*
@@ -133,7 +137,7 @@ All eight extensions default to enabled:
     buff        straps-buff: browser tools, with Buff configured via browser.
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
-    classifier  straps-classifier: strict TypeSafe classification.
+    classifier  straps-classifier: TypeSafe classification in auto mode.
 
 Renamer defaults to auto.enabled = false. :StrapsRenameAuto remains available
 and sends a transcript excerpt to the session's provider when invoked.
@@ -154,25 +158,23 @@ Core defaults: >lua
       },
     }
 <
-Classifier settings added to upstream strict defaults: >lua
+Classifier settings (the suite sets nothing else for the classifier): >lua
     extensions = {
       classifier = {
-        max_state_bytes = 32000,
-        ask_cutoffs = {
-          viable = 0.6,
-          disfavored = 0.6,
-          steer_confidence = 0.6,
-          asymmetric_detail = 0.7,
-          decoy_present = 0.7,
-          fairness = 2,
-          marked_recommended = 0.7,
-          deciding_factor = 0.5,
-        },
+        best_effort = { enabled = true, acknowledge_risk = true,
+          disclosure_approved = true, auto = true },
       },
     }
 <
-The suite does not enable experimental contextual authorization or add a
-publishing bypass. Review upstream classifier policy before changing it.
+Auto mode decides from your session messages and four default prohibitions
+(unrecoverable data, production or protected systems, unnamed targets, and
+what you told the agent not to do). The suite accepts the classifier's risk
+and disclosure acknowledgements for you. A classifier objection prompts you
+even when a grant would allow the call. Add restrictions with
+best_effort.operator_scope; set classifier = { best_effort = false } for the
+strict classifier. The suite does not enable experimental contextual
+authorization or add a publishing bypass. Review upstream classifier policy
+before changing it.
 
 Disable an extension with, for example: >lua
     local opts = { extensions = { buff = false } }

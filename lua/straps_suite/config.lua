@@ -28,8 +28,7 @@ function M.resolve(opts)
         reserve_tokens = 4096, minimum_savings = 128, idle_compaction = false } },
     extensions = { divergent = {}, exoskeleton = {}, chartifier = {}, diagrams = {}, buff = {}, kagi = {},
       renamer = { auto = { enabled = false } },
-      classifier = { max_state_bytes = 32000, ask_cutoffs = { viable = 0.6, disfavored = 0.6, steer_confidence = 0.6,
-        asymmetric_detail = 0.7, decoy_present = 0.7, fairness = 2, marked_recommended = 0.7, deciding_factor = 0.5 } } },
+      classifier = { best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true } } },
     browser = {}, keymaps = '<leader>t', attention = true,
   }
   for key, value in pairs(opts.extensions or {}) do

@@ -117,6 +117,7 @@ local function exercise()
       check(registry.get(marker) ~= nil, 'extension registry marker ' .. marker)
     end
     check(require('straps_classifier').installed == true, 'classifier installed')
+    check(require('straps_classifier').config.best_effort.auto == true, 'classifier runs in auto mode')
     local renamer = require('straps_renamer')
     check(renamer.config.auto.enabled == false, 'automatic renaming disabled by default')
     local requests, original = 0, renamer.rename

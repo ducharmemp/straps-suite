@@ -2,7 +2,7 @@
 
 straps-suite configures Straps and eight extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
-The default classifier sends every tool call to [TypeSafe](https://typesafe.ai) before the human approval dialog. A rejected call has still been disclosed. Without a working TypeSafe key, tool calls are denied. Review this disclosure before enabling the suite.
+The default classifier runs in auto mode: it sends each tool call, the tool's source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers and the last 2000 bytes of the agent message your latest message replies to to [TypeSafe](https://typesafe.ai) before the human approval dialog. A rejected call has still been disclosed. Without a working TypeSafe key, tool calls are denied. Review this disclosure before enabling the suite.
 
 ## Included plugins
 
@@ -15,9 +15,9 @@ The default classifier sends every tool call to [TypeSafe](https://typesafe.ai) 
 | `buff` | [straps-buff](https://github.com/ducharmemp/straps-buff) | Buff browser tools |
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | Kagi search and page extraction |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | Model-generated session titles |
-| `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Strict TypeSafe tool classification |
+| `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | TypeSafe tool classification in auto mode |
 
-All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier retains upstream strict defaults, with the suite's question cutoffs listed below. The suite adds no publishing bypass.
+All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
 
 ## Requirements
 
@@ -134,25 +134,19 @@ The suite's core defaults are:
 }
 ```
 
-The suite adds these classifier settings to upstream strict defaults:
+The suite configures the classifier in auto mode and sets nothing else for it:
 
 ```lua
-{
-  max_state_bytes = 32000,
-  ask_cutoffs = {
-    viable = 0.6,
-    disfavored = 0.6,
-    steer_confidence = 0.6,
-    asymmetric_detail = 0.7,
-    decoy_present = 0.7,
-    fairness = 2,
-    marked_recommended = 0.7,
-    deciding_factor = 0.5,
+extensions = {
+  classifier = {
+    best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true },
   },
 }
 ```
 
-These settings do not enable experimental contextual authorization. Missing credentials, classifier errors, and dangerous verdicts deny calls. The classifier can remove permission; it cannot grant it. See the classifier documentation before changing its policy.
+Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you**: each call, its tool source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers and the last 2000 bytes of the agent message your latest message replies to go to TypeSafe. When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls without asking. The classifier can remove permission; it cannot grant it.
+
+To add restrictions on top of your requests, set `best_effort.operator_scope`, for example `{ extensions = { classifier = { best_effort = { operator_scope = "Never touch the prod cluster." } } } }`; the other auto settings stay. To use the strict classifier instead, set `extensions = { classifier = { best_effort = false } }`. See the classifier documentation before changing its policy.
 
 ## Context management
 
