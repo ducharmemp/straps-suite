@@ -43,9 +43,7 @@ state in stdpath('state') .. '/straps-messenger'. Build and pair the helper
 with the straps-messaging instructions; the suite does not install it. Set
 extensions.messenger.helper to a command name or an absolute path, and
 extensions.messenger.state to an absolute path, to override either. Without
-the helper, :Messenger* commands report an error. straps-messaging is a
-private repository: fetching it, through the flake or lazy.nvim, requires
-GitHub access to it.
+the helper, :Messenger* commands report an error.
 
 Nixvim imports only the suite module: >nix
     imports = [ inputs.straps-suite.nixvimModules.default ];
@@ -63,9 +61,7 @@ The module packages core, nine extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
-Install Chromium through your system configuration. The straps-messaging flake
-input uses SSH; fetching it requires GitHub SSH access. The suite package
-includes every extension, so the fetch happens even with messenger = false.
+Install Chromium through your system configuration.
 
 For lazy.nvim, put this spec in one Lua file: >lua
     local opts = {

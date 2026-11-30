@@ -24,7 +24,7 @@ All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` 
 
 Use Neovim 0.11 or newer, curl, Straps provider credentials, and a TypeSafe key. Configure the latter through `TYPESAFE_API_KEY` or the classifier's supported key store. Kagi requires its own credentials; `:StrapsKagiLogin` stores them without putting a key in command arguments.
 
-The messenger extension runs `straps-message-client` from `PATH` and keeps its state in `stdpath('state') .. '/straps-messenger'`. Build and pair the helper with [the straps-messaging instructions](https://github.com/ducharmemp/straps-messaging#set-up-a-pair); the suite does not install it. Set `extensions.messenger.helper` to a command name or an absolute path, and `extensions.messenger.state` to an absolute path, to override either. Without the helper, the `:Messenger*` commands report an error when run. straps-messaging is a private repository; fetching it through the flake or lazy.nvim requires GitHub access to it.
+The messenger extension runs `straps-message-client` from `PATH` and keeps its state in `stdpath('state') .. '/straps-messenger'`. Build and pair the helper with [the straps-messaging instructions](https://github.com/ducharmemp/straps-messaging#set-up-a-pair); the suite does not install it. Set `extensions.messenger.helper` to a command name or an absolute path, and `extensions.messenger.state` to an absolute path, to override either. Without the helper, the `:Messenger*` commands report an error when run.
 
 The browser extension requires Buff API v1 at revision `45ad0cb763138be7eeb03436bd34f0add7036257`. Install Chromium or Chrome separately with its sandbox enabled. Set `BUFF_CHROME` when Buff cannot locate the executable. The suite does not install a browser executable.
 
@@ -55,7 +55,7 @@ In the Nixvim configuration:
 
 `plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all nine extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
 
-Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled. The straps-messaging flake input uses SSH; fetching it requires GitHub SSH access. The suite package includes every extension, so the fetch happens even with `messenger = false`.
+Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled.
 
 ## lazy.nvim
 

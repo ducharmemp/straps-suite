@@ -253,16 +253,16 @@
       "locked": {
         "lastModified": 1796054127,
         "narHash": "sha256-y7g4WpgWfJY35LHWURoYitvvTnbILX6m19nXGSDcSzM=",
-        "ref": "refs/heads/main",
+        "owner": "ducharmemp",
+        "repo": "straps-messaging",
         "rev": "608f02951a2ed4666303b99f364018378df4ef46",
-        "revCount": 8,
-        "type": "git",
-        "url": "ssh://git@github.com/ducharmemp/straps-messaging"
+        "type": "github"
       },
       "original": {
+        "owner": "ducharmemp",
+        "repo": "straps-messaging",
         "rev": "608f02951a2ed4666303b99f364018378df4ef46",
-        "type": "git",
-        "url": "ssh://git@github.com/ducharmemp/straps-messaging"
+        "type": "github"
       }
     },
     "straps-renamer": {
