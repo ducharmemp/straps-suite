@@ -19,8 +19,8 @@ It owns their setup order. Complete setup before opening any Straps session.
 The default classifier runs in auto mode and discloses each tool call, its
 source, the working directory, computed facts, your first message, up to four
 earlier messages that limit the work, your last four messages, your ask_user
-answers and the agent message your latest message replies to, to TypeSafe
-before human approval.
+answers, the agent message your latest message replies to and any
+best_effort.environment entries you set, to TypeSafe before human approval.
 Even a call you reject has been sent. Missing credentials, classifier
 failures and changes to a session transcript deny calls; a classifier objection asks you whether to run the call.
 The classifier can remove permission; it cannot grant permission.
@@ -171,7 +171,8 @@ Auto mode decides from your session messages and four default prohibitions
 what you told the agent not to do). The suite accepts the classifier's risk
 and disclosure acknowledgements for you. A classifier objection prompts you
 even when a grant would allow the call. Add restrictions with
-best_effort.operator_scope; set classifier = { best_effort = false } for the
+best_effort.operator_scope; name trusted infrastructure (never credential
+values) with best_effort.environment; set classifier = { best_effort = false } for the
 strict classifier. The suite does not enable experimental contextual
 authorization or add a publishing bypass. Review upstream classifier policy
 before changing it.
