@@ -20,6 +20,7 @@ check(cfg.core.context_management.target == 0.7, 'target')
 check(cfg.core.context_management.reserve_tokens == 4096, 'retrieval reserve')
 check(cfg.core.auto_compact_tokens == nil and cfg.core.auto_compact_bytes == nil, 'legacy thresholds unset')
 check(cfg.extensions.renamer.auto.enabled == false, 'automatic rename disabled')
+check(vim.deep_equal(cfg.extensions.messenger, {}), 'messenger enabled with upstream defaults')
 check(cfg.extensions.classifier.cutoffs == nil, 'no personal hazard bypass')
 check(vim.deep_equal(cfg.extensions.classifier, { best_effort = { enabled = true, acknowledge_risk = true,
   disclosure_approved = true, auto = true } }), 'auto classifier with no other classifier settings')
@@ -183,6 +184,33 @@ package.loaded['straps_classifier.health'] = { check = function() reports[#repor
 require('straps_suite.health').check()
 check(table.concat(reports, '\n'):find('New context management is disabled', 1, true) ~= nil, 'health reports default disabled')
 local original_status = suite.status
+package.loaded.straps_messenger.defaults = { helper = 'straps-suite-missing-helper' }
+suite.status = function() return { configured = true, configuration = config.resolve() } end
+reports = {}
+require('straps_suite.health').check()
+check(table.concat(reports, '\n'):find('Messenger helper straps-suite-missing-helper is not executable', 1, true) ~= nil,
+  'health warns about missing default messenger helper')
+suite.status = function() return { configured = true, configuration = config.resolve({ extensions = { messenger = {
+  helper = vim.v.progpath } } }) } end
+reports = {}
+require('straps_suite.health').check()
+check(table.concat(reports, '\n'):find('ok:Messenger helper ' .. vim.v.progpath .. ' is available', 1, true) ~= nil,
+  'health accepts configured messenger helper')
+suite.status = function() return { configured = true, configuration = config.resolve({ extensions = { messenger = false } }) } end
+reports = {}
+require('straps_suite.health').check()
+check(table.concat(reports, '\n'):find('Messenger helper', 1, true) == nil, 'disabled messenger skips helper check')
+local messenger_module = package.loaded.straps_messenger
+package.loaded.straps_messenger = nil
+package.preload.straps_messenger = function() error('missing') end
+suite.status = function() return { configured = true, configuration = config.resolve() } end
+reports = {}
+require('straps_suite.health').check()
+local missing = table.concat(reports, '\n')
+check(missing:find('Messenger helper', 1, true) == nil and missing:find('error:messenger is missing', 1, true) ~= nil,
+  'missing messenger reports one error and no helper line')
+package.preload.straps_messenger = nil
+package.loaded.straps_messenger = messenger_module
 suite.status = function() return { configured = true, configuration = config.resolve({ core = {
   context_management = { enabled = true } } }) } end
 reports = {}

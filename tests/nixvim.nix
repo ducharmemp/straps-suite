@@ -38,7 +38,7 @@ let
     (lib.hasPrefix "suite_setup_marker = true" overridden.extraConfigLua)
     (lib.hasSuffix "})\n" overridden.extraConfigLua)
     (overridden.extraPlugins == [ custom ])
-    (builtins.length package.dependencies == 10)
+    (builtins.length package.dependencies == 11)
     (!(enabled.plugins ? straps) && !(enabled.plugins ? buff))
   ];
   makeStartup = mode: nixvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.makeNixvim {

@@ -1,6 +1,6 @@
 # straps-suite
 
-straps-suite configures Straps and eight extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
+straps-suite configures Straps and nine extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
 The default classifier runs in auto mode: it sends each tool call, the tool's source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to [TypeSafe](https://typesafe.ai) before the human approval dialog. A rejected call has still been disclosed. Without a working TypeSafe key, tool calls are denied. Review this disclosure before enabling the suite.
 
@@ -15,6 +15,7 @@ The default classifier runs in auto mode: it sends each tool call, the tool's so
 | `buff` | [straps-buff](https://github.com/ducharmemp/straps-buff) | Buff browser tools |
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | Kagi search and page extraction |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | Model-generated session titles |
+| `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Encrypted message inbox and composer |
 | `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | TypeSafe tool classification in auto mode |
 
 All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
@@ -22,6 +23,8 @@ All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` 
 ## Requirements
 
 Use Neovim 0.11 or newer, curl, Straps provider credentials, and a TypeSafe key. Configure the latter through `TYPESAFE_API_KEY` or the classifier's supported key store. Kagi requires its own credentials; `:StrapsKagiLogin` stores them without putting a key in command arguments.
+
+The messenger extension runs `straps-message-client` from `PATH` and keeps its state in `stdpath('state') .. '/straps-messenger'`. Build and pair the helper with [the straps-messaging instructions](https://github.com/ducharmemp/straps-messaging#set-up-a-pair); the suite does not install it. Set `extensions.messenger.helper` to a command name or an absolute path, and `extensions.messenger.state` to an absolute path, to override either. Without the helper, the `:Messenger*` commands report an error when run. straps-messaging is a private repository; fetching it through the flake or lazy.nvim requires GitHub access to it.
 
 The browser extension requires Buff API v1 at revision `45ad0cb763138be7eeb03436bd34f0add7036257`. Install Chromium or Chrome separately with its sandbox enabled. Set `BUFF_CHROME` when Buff cannot locate the executable. The suite does not install a browser executable.
 
@@ -50,9 +53,9 @@ In the Nixvim configuration:
 }
 ```
 
-`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all eight extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
+`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all nine extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
 
-Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled. The classifier flake input uses SSH; fetching it requires GitHub SSH access.
+Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled. The straps-messaging flake input uses SSH; fetching it requires GitHub SSH access. The suite package includes every extension, so the fetch happens even with `messenger = false`.
 
 ## lazy.nvim
 
@@ -79,6 +82,7 @@ return {
     'ducharmemp/straps-buff',
     'ducharmemp/straps-kagi',
     'ducharmemp/straps-renamer',
+    'ducharmemp/straps-messaging',
     'ducharmemp/straps-classifier',
   },
   init = function(plugin)
@@ -106,7 +110,7 @@ The suite accepts only these top-level keys:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `core` | Table below | Passed to `require('straps').setup()` |
-| `extensions` | All eight enabled | Each short name accepts `false` or a settings table for that extension |
+| `extensions` | All nine enabled | Each short name accepts `false` or a settings table for that extension |
 | `browser` | `{}` | Passed to `require('buff').setup()` |
 | `keymaps` | `'<leader>t'` | Mapping prefix; `false` disables suite mappings |
 | `attention` | `true` | Enables suite attention tracking |

@@ -13,7 +13,7 @@ CONTENTS                                                *straps-suite*
     Attention               |straps-suite-attention|
     Health and tests        |straps-suite-health|
 
-straps-suite configures Straps and eight extensions through one options table.
+straps-suite configures Straps and nine extensions through one options table.
 It owns their setup order. Complete setup before opening any Straps session.
 
 The default classifier runs in auto mode and discloses each tool call, its
@@ -38,6 +38,15 @@ The browser extension requires Buff API v1, pinned at revision
 separately. Set BUFF_CHROME to its executable path when needed. The suite does
 not install a browser executable.
 
+The messenger extension runs straps-message-client from PATH and keeps its
+state in stdpath('state') .. '/straps-messenger'. Build and pair the helper
+with the straps-messaging instructions; the suite does not install it. Set
+extensions.messenger.helper to a command name or an absolute path, and
+extensions.messenger.state to an absolute path, to override either. Without
+the helper, :Messenger* commands report an error. straps-messaging is a
+private repository: fetching it, through the flake or lazy.nvim, requires
+GitHub access to it.
+
 Nixvim imports only the suite module: >nix
     imports = [ inputs.straps-suite.nixvimModules.default ];
     plugins.straps-suite = {
@@ -50,12 +59,13 @@ The flake input can use github:ducharmemp/straps-suite. Module options are:
     plugins.straps-suite.settings   Shared suite options.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages core, eight extensions, and compatible Buff. Preparation
+The module packages core, nine extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
-Install Chromium through your system configuration. The classifier flake input
-uses SSH; fetching it requires GitHub SSH access.
+Install Chromium through your system configuration. The straps-messaging flake
+input uses SSH; fetching it requires GitHub SSH access. The suite package
+includes every extension, so the fetch happens even with messenger = false.
 
 For lazy.nvim, put this spec in one Lua file: >lua
     local opts = {
@@ -75,6 +85,7 @@ For lazy.nvim, put this spec in one Lua file: >lua
         'ducharmemp/straps-buff',
         'ducharmemp/straps-kagi',
         'ducharmemp/straps-renamer',
+        'ducharmemp/straps-messaging',
         'ducharmemp/straps-classifier',
       },
       init = function(plugin)
@@ -114,7 +125,7 @@ CONFIGURATION                                           *straps-suite-config*
 Only the following top-level options are accepted:
 
 core        Table passed to require('straps').setup(). Suite defaults below.
-extensions  Table keyed by the eight short names below. false skips suite
+extensions  Table keyed by the nine short names below. false skips suite
             setup; a table enables setup and supplies its settings.
 browser     Table passed to require('buff').setup(); default {}. Nonempty
             browser settings require extensions.buff to remain enabled.
@@ -129,7 +140,7 @@ remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-All eight extensions default to enabled:
+All nine extensions default to enabled:
     divergent   straps-divergent: conversation forks.
     exoskeleton straps-exoskeleton: shared org notebooks (Lua straps_collab).
     chartifier  straps-chartifier: numeric charts.
@@ -137,6 +148,7 @@ All eight extensions default to enabled:
     buff        straps-buff: browser tools, with Buff configured via browser.
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
+    messenger   straps-messaging: encrypted message inbox and composer.
     classifier  straps-classifier: TypeSafe classification in auto mode.
 
 Renamer defaults to auto.enabled = false. :StrapsRenameAuto remains available

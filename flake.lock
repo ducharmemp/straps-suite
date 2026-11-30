@@ -108,6 +108,7 @@
         "straps-divergent": "straps-divergent",
         "straps-exoskeleton": "straps-exoskeleton",
         "straps-kagi": "straps-kagi",
+        "straps-messaging": "straps-messaging",
         "straps-renamer": "straps-renamer"
       }
     },
@@ -245,6 +246,23 @@
         "repo": "straps-kagi",
         "rev": "53c0ef4afcb93eb2dd1b64d92c29024f6bc333fa",
         "type": "github"
+      }
+    },
+    "straps-messaging": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796054127,
+        "narHash": "sha256-y7g4WpgWfJY35LHWURoYitvvTnbILX6m19nXGSDcSzM=",
+        "ref": "refs/heads/main",
+        "rev": "608f02951a2ed4666303b99f364018378df4ef46",
+        "revCount": 8,
+        "type": "git",
+        "url": "ssh://git@github.com/ducharmemp/straps-messaging"
+      },
+      "original": {
+        "rev": "608f02951a2ed4666303b99f364018378df4ef46",
+        "type": "git",
+        "url": "ssh://git@github.com/ducharmemp/straps-messaging"
       }
     },
     "straps-renamer": {

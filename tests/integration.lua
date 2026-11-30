@@ -1,7 +1,7 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
-  'straps-exoskeleton', 'straps-kagi', 'straps-renamer' }
+  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging' }
 local modes = { 'defaults', 'disabled', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
 local count = 0
@@ -100,6 +100,7 @@ local function exercise()
     check(suite.status().configured, 'suite configured after real plugin startup')
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
+    check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')
     if mode == 'disabled' then
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')
       check(registry.get('tool.show_diagram') == nil, 'disabled diagrams has no tool')
