@@ -6,11 +6,11 @@
     nixvim.url = "github:nix-community/nixvim/453dc9c5037e6d1bec81d2a51ddacd58a2f44e9c";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
-    straps = { url = "github:ducharmemp/straps/a76970f86bd3c61f7c2d81dcf97d1d4331b667db"; flake = false; };
+    straps = { url = "github:ducharmemp/straps/cfe62108"; flake = false; };
     straps-buff = { url = "github:ducharmemp/straps-buff/7351631448cbd547ae6a7e2cbb87240e901c8207"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/dc9d8f34ac504f9df7e712df298002970741db90"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
-    straps-classifier = { url = "github:ducharmemp/straps-classifier/b1d2a6788c1d7ea49b165909275cb75614177559"; flake = false; };
+    straps-classifier = { url = "github:ducharmemp/straps-classifier/03af5300eebfec5e3fb99c56afa8430a6750348b"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/5cce48ab7cb726f097d81112ecfbcc0cc5133162"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/734b67d3ac70757b34728558c0f5be065bce7db3"; flake = false; };
     straps-kagi = { url = "github:ducharmemp/straps-kagi/53c0ef4afcb93eb2dd1b64d92c29024f6bc333fa"; flake = false; };
