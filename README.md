@@ -2,7 +2,7 @@
 
 straps-suite configures Straps and nine extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
-The default classifier runs in auto mode: it sends each tool call, the tool's source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to [TypeSafe](https://typesafe.ai) before the human approval dialog. A rejected call has still been disclosed. Without a working TypeSafe key, tool calls are denied. Review this disclosure before enabling the suite.
+The default classifier runs in auto mode: it sends each tool call, the tool's source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to the selected adapter, [TypeSafe](https://typesafe.ai) by default or Anthropic or OpenAI with `best_effort.adapter`, before the human approval dialog. A rejected call has still been disclosed. Without a working credential for that adapter, tool calls are denied. Review this disclosure before enabling the suite.
 
 ## Included plugins
 
@@ -16,13 +16,13 @@ The default classifier runs in auto mode: it sends each tool call, the tool's so
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | Kagi search and page extraction |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | Model-generated session titles |
 | `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Encrypted message inbox and composer |
-| `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | TypeSafe tool classification in auto mode |
+| `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Auto-mode tool classification by TypeSafe, Anthropic or OpenAI |
 
 All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
 
 ## Requirements
 
-Use Neovim 0.11 or newer, curl, Straps provider credentials, and a TypeSafe key. Configure the latter through `TYPESAFE_API_KEY` or the classifier's supported key store. Kagi requires its own credentials; `:StrapsKagiLogin` stores them without putting a key in command arguments.
+Use Neovim 0.11 or newer, curl, Straps provider credentials, and a credential for the classifier adapter. The default TypeSafe adapter reads `TYPESAFE_API_KEY` or the classifier's supported key store; the Anthropic and OpenAI adapters use the Straps provider credentials. Kagi requires its own credentials; `:StrapsKagiLogin` stores them without putting a key in command arguments.
 
 The messenger extension runs `straps-message-client` from `PATH` and keeps its state in `stdpath('state') .. '/straps-messenger'`. Build and pair the helper with [the straps-messaging instructions](https://github.com/ducharmemp/straps-messaging#set-up-a-pair); the suite does not install it. Set `extensions.messenger.helper` to a command name or an absolute path, and `extensions.messenger.state` to an absolute path, to override either. Without the helper, the `:Messenger*` commands report an error when run.
 
@@ -148,7 +148,7 @@ extensions = {
 }
 ```
 
-Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you**: each call, its tool source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set go to TypeSafe. When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls without asking. The classifier can remove permission; it cannot grant it.
+Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you**: each call, its tool source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set go to the selected adapter (TypeSafe by default). When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls without asking. The classifier can remove permission; it cannot grant it.
 
 To add restrictions on top of your requests, set `best_effort.operator_scope`, for example `{ extensions = { classifier = { best_effort = { operator_scope = "Never touch the prod cluster." } } } }`; the other auto settings stay. To name infrastructure you trust, such as your source host or an internal API and where its credential lives, set `best_effort.environment` to a list of strings; never put a credential value in it. To use the strict classifier instead, set `extensions = { classifier = { best_effort = false } }`. See the classifier documentation before changing its policy.
 

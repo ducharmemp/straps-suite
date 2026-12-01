@@ -20,7 +20,8 @@ The default classifier runs in auto mode and discloses each tool call, its
 source, the working directory, computed facts, your first message, up to four
 earlier messages that limit the work, your last four messages, your ask_user
 answers, the agent message your latest message replies to and any
-best_effort.environment entries you set, to TypeSafe before human approval.
+best_effort.environment entries you set, to the selected adapter (TypeSafe by
+default; Anthropic or OpenAI with best_effort.adapter) before human approval.
 Even a call you reject has been sent. Missing credentials, classifier
 failures and changes to a session transcript deny calls; a classifier objection asks you whether to run the call.
 The classifier can remove permission; it cannot grant permission.
@@ -28,7 +29,8 @@ The classifier can remove permission; it cannot grant permission.
 ==============================================================================
 INSTALLATION                                            *straps-suite-install*
 
-Requirements: Neovim >= 0.11, curl, provider credentials, and a TypeSafe key.
+Requirements: Neovim >= 0.11, curl, provider credentials, and the classifier adapter's
+credential (a TypeSafe key by default).
 Set TYPESAFE_API_KEY or use the classifier's supported key store. Kagi requires
 its own credentials; use :StrapsKagiLogin without exposing a key in command
 arguments. Search queries and target URLs reach Kagi and may incur charges.
@@ -145,7 +147,8 @@ All nine extensions default to enabled:
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
     messenger   straps-messaging: encrypted message inbox and composer.
-    classifier  straps-classifier: TypeSafe classification in auto mode.
+    classifier  straps-classifier: auto-mode classification by TypeSafe,
+                Anthropic or OpenAI (best_effort.adapter).
 
 Renamer defaults to auto.enabled = false. :StrapsRenameAuto remains available
 and sends a transcript excerpt to the session's provider when invoked.
