@@ -36,7 +36,7 @@ its own credentials; use :StrapsKagiLogin without exposing a key in command
 arguments. Search queries and target URLs reach Kagi and may incur charges.
 
 The browser extension requires Buff API v1, pinned at revision
-45ad0cb763138be7eeb03436bd34f0add7036257. Install sandboxed Chromium or Chrome
+f1bdd8eb5930eade7de888ae3431eafd0ad126b7. Install sandboxed Chromium or Chrome
 separately. Set BUFF_CHROME to its executable path when needed. The suite does
 not install a browser executable.
 
@@ -79,7 +79,7 @@ For lazy.nvim, put this spec in one Lua file: >lua
         'ducharmemp/straps-exoskeleton',
         'ducharmemp/straps-chartifier',
         'ducharmemp/straps-diagrams',
-        { 'ducharmemp/buff.nvim', commit = '45ad0cb763138be7eeb03436bd34f0add7036257' },
+        { 'ducharmemp/buff.nvim', commit = 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7' },
         'ducharmemp/straps-buff',
         'ducharmemp/straps-kagi',
         'ducharmemp/straps-renamer',

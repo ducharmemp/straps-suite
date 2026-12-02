@@ -26,7 +26,7 @@ Use Neovim 0.11 or newer, curl, Straps provider credentials, and a credential fo
 
 The messenger extension runs `straps-message-client` from `PATH` and keeps its state in `stdpath('state') .. '/straps-messenger'`. Build and pair the helper with [the straps-messaging instructions](https://github.com/ducharmemp/straps-messaging#set-up-a-pair); the suite does not install it. Set `extensions.messenger.helper` to a command name or an absolute path, and `extensions.messenger.state` to an absolute path, to override either. Without the helper, the `:Messenger*` commands report an error when run.
 
-The browser extension requires Buff API v1 at revision `45ad0cb763138be7eeb03436bd34f0add7036257`. Install Chromium or Chrome separately with its sandbox enabled. Set `BUFF_CHROME` when Buff cannot locate the executable. The suite does not install a browser executable.
+The browser extension requires Buff API v1 at revision `f1bdd8eb5930eade7de888ae3431eafd0ad126b7`. Install Chromium or Chrome separately with its sandbox enabled. Set `BUFF_CHROME` when Buff cannot locate the executable. The suite does not install a browser executable.
 
 ## Nixvim
 
@@ -78,7 +78,7 @@ return {
     'ducharmemp/straps-exoskeleton',
     'ducharmemp/straps-chartifier',
     'ducharmemp/straps-diagrams',
-    { 'ducharmemp/buff.nvim', commit = '45ad0cb763138be7eeb03436bd34f0add7036257' },
+    { 'ducharmemp/buff.nvim', commit = 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7' },
     'ducharmemp/straps-buff',
     'ducharmemp/straps-kagi',
     'ducharmemp/straps-renamer',
