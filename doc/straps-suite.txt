@@ -152,15 +152,14 @@ All ten extensions default to enabled:
     classifier  straps-classifier: auto-mode classification by TypeSafe,
                 Anthropic or OpenAI (best_effort.adapter).
 
-Related defaults to extensions.related = { limit = 3 }; limit accepts integers
-from 1 through 3. Set extensions.related = false to skip registration. Related
-registers before the classifier. Any installed guard suppresses all related
-learning and suggestions. The default suite installs the classifier guard, so
-related remains registered but inactive under default suite settings. Disabling
-the classifier alone does not enable related if another guard remains. The
-suite preserves these checks and adds no guard bypass.
+Related defaults to extensions.related = {}, delegating defaults to the plugin.
+The plugin defaults to five hints and accepts limits from 1 through 5.
+Lower overrides remain supported. Set extensions.related = false to skip
+registration. Related registers before the classifier. Learning and suggestions
+remain enabled with the classifier installed. The classifier's tool-call checks
+remain unchanged.
 
-Eligible unguarded top-level sessions learn project-local file associations
+Eligible top-level sessions learn project-local file associations
 from successful writing turns. Historical hints appended to read_file results
 are untrusted path data. The Nix package includes SQLite and substitutes its
 absolute shared-library path into the related plugin. For lazy.nvim, install a

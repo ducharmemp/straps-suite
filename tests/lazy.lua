@@ -108,7 +108,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
       check(#automatic == 0, 'disabled renamer has no run-start autocmd')
     else
       check(registry.get('hook.after_tool.related') ~= nil, 'related subscriber registered')
-      check(require('straps_related').config().limit == 3, 'related default limit forwarded')
+      check(require('straps_related').config().limit == 5, 'related plugin defaults to five suggestions')
       check(registry.get('tool.show_chart') ~= nil, 'chartifier tool registered')
       check(registry.get('tool.show_diagram') ~= nil, 'diagrams tool registered')
       check(registry.get('fn.renamer_excerpt') ~= nil, 'renamer function registered')

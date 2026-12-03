@@ -10,7 +10,7 @@
     straps-buff = { url = "github:ducharmemp/straps-buff/80d3b3d5edefe345227e263b300872fbc5f766bd"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/2eccda6a8ce62ad6f48d2d6b0cf8c416b39b0272"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
-    straps-related = { url = "github:ducharmemp/straps-related/bfd3c1649310e56b3acde553ffcd10d3194bed8b"; flake = false; };
+    straps-related = { url = "github:ducharmemp/straps-related/7bd1260c15868cd7f35a5597982afaa3f2cc2a1d"; flake = false; };
     straps-classifier = { url = "github:ducharmemp/straps-classifier/087792b2335ded83b56ce8f1e3bac8d95a2231a0"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/8618c4dc53f756b07f19533a1cfffdd4bcbd0a73"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/e7891de77c91105a035ceb0657421fcda94010ff"; flake = false; };

@@ -85,7 +85,7 @@ local function exercise()
       return
     end
     local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false, related = false } }
-      or mode == 'related' and { extensions = { classifier = false, related = { limit = 1 } } }
+      or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
     vim.cmd('runtime! plugin/**/*.lua')
@@ -106,10 +106,14 @@ local function exercise()
       for _, event in ipairs({ 'on_run_start', 'after_tool', 'after_write', 'on_run_end' }) do
         check(registry.get('hook.' .. event .. '.related') ~= nil, 'related subscriber ' .. event)
       end
-      check(require('straps_related').config().limit == (mode == 'related' and 1 or 3), 'related limit forwarded')
+      check(require('straps_related').config().limit == (mode == 'related' and 1 or 5), 'related plugin default or lower override')
+      check(registry.get('hook.guard.classifier') ~= nil, 'related learning keeps classifier guard installed')
+      check(require('straps_classifier').installed == true, 'related learning keeps classifier installed')
+      check(require('straps_classifier').config.best_effort.auto == true, 'related learning keeps classifier auto mode')
       local project = temporary .. '/project'
       vim.fn.mkdir(project .. '/.git', 'p')
-      for _, name in ipairs({ 'target', 'peer', 'other' }) do vim.fn.writefile({ name }, project .. '/' .. name) end
+      local peers = { 'a', 'b', 'c', 'd', 'e', 'f' }
+      for _, name in ipairs(vim.list_extend({ 'target' }, peers)) do vim.fn.writefile({ name }, project .. '/' .. name) end
       vim.cmd.cd(vim.fn.fnameescape(project))
       local buffer = vim.api.nvim_create_buf(false, true)
       vim.b[buffer].straps_session = true
@@ -119,30 +123,28 @@ local function exercise()
       vim.env.STRAPS_RELATED_SQLITE_LIB = nil
       for _ = 1, 2 do
         hooks.start(ctx)
-        hooks.after_tool('read_file', { path = 'peer' }, 'peer content', true, ctx)
-        hooks.after_tool('read_file', { path = 'other' }, 'other content', true, ctx)
+        for _, peer in ipairs(peers) do hooks.after_tool('read_file', { path = peer }, peer .. ' content', true, ctx) end
         hooks.after_write('target', ctx)
         hooks.finish(ctx, 'ok')
       end
-      if mode == 'related' then
-        check(#registry.guard_entries() == 0, 'related test has no guards')
-        local total, rows = require('straps_related.store').query(project, 'target')
-        check(total == 2, 'packaged SQLite committed both writing turns')
-        check(#rows == 2 and rows[1].reads == 2 and rows[2].reads == 2, 'packaged SQLite retained learned edges')
-        hooks.start(ctx)
-        local result = hooks.after_tool('read_file', { path = 'target' }, 'target content', true, ctx)
-        check(result and result:find('Historical related files', 1, true) ~= nil, 'unguarded reads receive history')
-        check(result and result:find('"other"', 1, true) ~= nil and result:find('"peer"', 1, true) == nil,
-          'forwarded limit restricts footer to one related path')
-        hooks.finish(ctx, 'ok')
-        return
-      end
-      check(#registry.guard_entries() > 0, 'default suite installs guards')
+      local total, rows = require('straps_related.store').query(project, 'target')
+      check(total == 2, 'packaged SQLite committed both classifier-enabled writing turns')
+      check(#rows == 6, 'packaged SQLite retained all six learned edges')
+      for _, row in ipairs(rows) do check(row.reads == 2 and row.writes == 0, 'related edge retains two prior reads') end
       hooks.start(ctx)
-      check(hooks.after_tool('read_file', { path = 'target' }, 'target content', true, ctx) == nil,
-        'default guards suppress related footer')
+      local result = hooks.after_tool('read_file', { path = 'target' }, 'target content', true, ctx)
+      check(result and result:find('Historical related files', 1, true) ~= nil, 'classifier-enabled reads receive history')
+      local hints = {}
+      for path in (result or ''):gmatch('\n"([^"]+)" reads=2 writes=0') do hints[#hints + 1] = path end
+      local expected = mode == 'related' and { 'a' } or { 'a', 'b', 'c', 'd', 'e' }
+      check(vim.deep_equal(hints, expected), 'related footer contains exact default five or overridden one short hints')
+      check(result and result:find('"f"', 1, true) == nil, 'related footer excludes sixth eligible path')
+      if mode == 'related' then
+        check(result and result:find('"b"', 1, true) == nil, 'related lower override excludes second eligible path')
+      end
+      check(result and #result - #'target content' <= 384, 'related footer stays within byte budget')
       hooks.finish(ctx, 'ok')
-      check(package.loaded['straps_related.store'] == nil, 'default guards suppress SQLite access')
+      if mode == 'related' then return end
     end
     if mode == 'disabled' then
       check(registry.get('hook.after_tool.related') == nil, 'disabled related has no subscriber')

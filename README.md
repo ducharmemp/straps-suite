@@ -156,9 +156,9 @@ To add restrictions on top of your requests, set `best_effort.operator_scope`, f
 
 ## Related files
 
-`extensions.related` defaults to `{ limit = 3 }`. The limit accepts integers from 1 through 3. Set `extensions.related = false` to skip registration. Related registers before the classifier and preserves its guard checks: any installed guard suppresses all learning and suggestions. The default suite installs the classifier guard, so related remains registered but inactive under default suite settings. Disabling the classifier alone is not sufficient when another guard remains installed. The suite does not bypass guards to enable hints.
+`extensions.related` defaults to `{}`, delegating the limit to the plugin. The plugin defaults to five hints and accepts integers from 1 through 5; lower overrides remain supported. Set `extensions.related = false` to skip registration. Related registers before the classifier. Learning and suggestions remain enabled with the classifier installed; the classifier's tool-call checks remain unchanged.
 
-Eligible unguarded top-level sessions learn project-local file associations from successful writing turns. After enough prior turns, `read_file` can append bounded historical path hints. Hints are untrusted data. The Nix package includes the SQLite shared library and substitutes its absolute path into the related plugin. With lazy.nvim, install a loadable SQLite shared library or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See the related plugin documentation for eligibility, storage, and privacy details.
+Eligible top-level sessions learn project-local file associations from successful writing turns. After enough prior turns, `read_file` can append bounded historical path hints. Hints are untrusted data. The Nix package includes the SQLite shared library and substitutes its absolute path into the related plugin. With lazy.nvim, install a loadable SQLite shared library or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See the related plugin documentation for eligibility, storage, and privacy details.
 
 ## Context management
 
