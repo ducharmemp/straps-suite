@@ -13,7 +13,7 @@ CONTENTS                                                *straps-suite*
     Attention               |straps-suite-attention|
     Health and tests        |straps-suite-health|
 
-straps-suite configures Straps and nine extensions through one options table.
+straps-suite configures Straps and ten extensions through one options table.
 It owns their setup order. Complete setup before opening any Straps session.
 
 The default classifier runs in auto mode and discloses each tool call, its
@@ -59,7 +59,7 @@ The flake input can use github:ducharmemp/straps-suite. Module options are:
     plugins.straps-suite.settings   Shared suite options.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages core, nine extensions, and compatible Buff. Preparation
+The module packages core, ten extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
@@ -84,6 +84,7 @@ For lazy.nvim, put this spec in one Lua file: >lua
         'ducharmemp/straps-kagi',
         'ducharmemp/straps-renamer',
         'ducharmemp/straps-messaging',
+        'ducharmemp/straps-related',
         'ducharmemp/straps-classifier',
       },
       init = function(plugin)
@@ -123,7 +124,7 @@ CONFIGURATION                                           *straps-suite-config*
 Only the following top-level options are accepted:
 
 core        Table passed to require('straps').setup(). Suite defaults below.
-extensions  Table keyed by the nine short names below. false skips suite
+extensions  Table keyed by the ten short names below. false skips suite
             setup; a table enables setup and supplies its settings.
 browser     Table passed to require('buff').setup(); default {}. Nonempty
             browser settings require extensions.buff to remain enabled.
@@ -138,7 +139,7 @@ remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-All nine extensions default to enabled:
+All ten extensions default to enabled:
     divergent   straps-divergent: conversation forks.
     exoskeleton straps-exoskeleton: shared org notebooks (Lua straps_collab).
     chartifier  straps-chartifier: numeric charts.
@@ -147,8 +148,24 @@ All nine extensions default to enabled:
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
     messenger   straps-messaging: encrypted message inbox and composer.
+    related     straps-related: project-local historical file associations.
     classifier  straps-classifier: auto-mode classification by TypeSafe,
                 Anthropic or OpenAI (best_effort.adapter).
+
+Related defaults to extensions.related = { limit = 3 }; limit accepts integers
+from 1 through 3. Set extensions.related = false to skip registration. Related
+registers before the classifier. Any installed guard suppresses all related
+learning and suggestions. The default suite installs the classifier guard, so
+related remains registered but inactive under default suite settings. Disabling
+the classifier alone does not enable related if another guard remains. The
+suite preserves these checks and adds no guard bypass.
+
+Eligible unguarded top-level sessions learn project-local file associations
+from successful writing turns. Historical hints appended to read_file results
+are untrusted path data. The Nix package includes SQLite and substitutes its
+absolute shared-library path into the related plugin. For lazy.nvim, install a
+loadable SQLite shared library or set STRAPS_RELATED_SQLITE_LIB to its absolute
+path. Consult straps-related documentation for eligibility and storage details.
 
 Renamer defaults to auto.enabled = false. :StrapsRenameAuto remains available
 and sends a transcript excerpt to the session's provider when invoked.

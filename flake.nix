@@ -10,6 +10,7 @@
     straps-buff = { url = "github:ducharmemp/straps-buff/80d3b3d5edefe345227e263b300872fbc5f766bd"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/2eccda6a8ce62ad6f48d2d6b0cf8c416b39b0272"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
+    straps-related = { url = "github:ducharmemp/straps-related/bfd3c1649310e56b3acde553ffcd10d3194bed8b"; flake = false; };
     straps-classifier = { url = "github:ducharmemp/straps-classifier/087792b2335ded83b56ce8f1e3bac8d95a2231a0"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/8618c4dc53f756b07f19533a1cfffdd4bcbd0a73"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/e7891de77c91105a035ceb0657421fcda94010ff"; flake = false; };
@@ -24,9 +25,20 @@
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "buff" ];
-      sources = lib.genAttrs names (name: toString inputs.${name});
-      sourceJSON = builtins.toJSON sources;
+      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "straps-related" "buff" ];
+      mkRelated = pkgs: corePlugin: pkgs.vimUtils.buildVimPlugin {
+        pname = "straps-related";
+        version = inputs.straps-related.shortRev or "pinned";
+        src = inputs.straps-related;
+        dependencies = [ corePlugin ];
+        postInstall = ''
+          substituteInPlace "$out/lua/straps_related/store.lua" --replace-fail "or 'sqlite3'" \
+            "or '${lib.getLib pkgs.sqlite}/lib/libsqlite3${pkgs.stdenv.hostPlatform.extensions.sharedLibrary}'"
+        '';
+      };
+      sourceJSON = pkgs: builtins.toJSON ((lib.genAttrs names (name: toString inputs.${name})) // {
+        straps-related = toString (mkRelated pkgs core.packages.${pkgs.stdenv.hostPlatform.system}.default);
+      });
       core = (import "${straps}/flake.nix").outputs { self = straps // core; inherit nixpkgs; };
       mkDependencies = pkgs:
         let
@@ -41,8 +53,8 @@
             version = inputs.${name}.shortRev or "pinned";
             src = inputs.${name};
             dependencies = [ corePlugin buffPlugin ];
-          }) (lib.remove "straps" (lib.remove "buff" names));
-        in [ corePlugin buffPlugin ] ++ extensions;
+          }) (lib.remove "straps-related" (lib.remove "straps" (lib.remove "buff" names)));
+        in [ corePlugin buffPlugin (mkRelated pkgs corePlugin) ] ++ extensions;
       mkSuite = pkgs: pkgs.vimUtils.buildVimPlugin {
         pname = "straps-suite";
         version = "dev";
@@ -81,7 +93,7 @@
         };
       mkTest = pkgs: name: script: pkgs.runCommand "straps-suite-${name}" {
         nativeBuildInputs = [ pkgs.neovim pkgs.curl pkgs.ripgrep pkgs.gzip ];
-        STRAPS_SUITE_SOURCES = sourceJSON;
+        STRAPS_SUITE_SOURCES = sourceJSON pkgs;
         STRAPS_SUITE_LAZY = inputs.lazy;
       } ''
         export HOME="$TMPDIR/home"
@@ -114,7 +126,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = [ pkgs.neovim pkgs.curl pkgs.ripgrep pkgs.gzip ];
-          STRAPS_SUITE_SOURCES = sourceJSON;
+          STRAPS_SUITE_SOURCES = sourceJSON pkgs;
         };
       });
     };

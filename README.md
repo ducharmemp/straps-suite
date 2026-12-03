@@ -1,6 +1,6 @@
 # straps-suite
 
-straps-suite configures Straps and nine extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
+straps-suite configures Straps and ten extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
 The default classifier runs in auto mode: it sends each tool call, the tool's source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to the selected adapter, [TypeSafe](https://typesafe.ai) by default or Anthropic or OpenAI with `best_effort.adapter`, before the human approval dialog. A rejected call has still been disclosed. Without a working credential for that adapter, tool calls are denied. Review this disclosure before enabling the suite.
 
@@ -16,6 +16,7 @@ The default classifier runs in auto mode: it sends each tool call, the tool's so
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | Kagi search and page extraction |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | Model-generated session titles |
 | `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Encrypted message inbox and composer |
+| `related` | [straps-related](https://github.com/ducharmemp/straps-related) | Project-local historical file associations |
 | `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Auto-mode tool classification by TypeSafe, Anthropic or OpenAI |
 
 All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
@@ -53,7 +54,7 @@ In the Nixvim configuration:
 }
 ```
 
-`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all nine extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
+`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all ten extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
 
 Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled.
 
@@ -83,6 +84,7 @@ return {
     'ducharmemp/straps-kagi',
     'ducharmemp/straps-renamer',
     'ducharmemp/straps-messaging',
+    'ducharmemp/straps-related',
     'ducharmemp/straps-classifier',
   },
   init = function(plugin)
@@ -110,7 +112,7 @@ The suite accepts only these top-level keys:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `core` | Table below | Passed to `require('straps').setup()` |
-| `extensions` | All nine enabled | Each short name accepts `false` or a settings table for that extension |
+| `extensions` | All ten enabled | Each short name accepts `false` or a settings table for that extension |
 | `browser` | `{}` | Passed to `require('buff').setup()` |
 | `keymaps` | `'<leader>t'` | Mapping prefix; `false` disables suite mappings |
 | `attention` | `true` | Enables suite attention tracking |
@@ -151,6 +153,12 @@ extensions = {
 Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you**: each call, its tool source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set go to the selected adapter (TypeSafe by default). When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls without asking. The classifier can remove permission; it cannot grant it.
 
 To add restrictions on top of your requests, set `best_effort.operator_scope`, for example `{ extensions = { classifier = { best_effort = { operator_scope = "Never touch the prod cluster." } } } }`; the other auto settings stay. To name infrastructure you trust, such as your source host or an internal API and where its credential lives, set `best_effort.environment` to a list of strings; never put a credential value in it. To use the strict classifier instead, set `extensions = { classifier = { best_effort = false } }`. See the classifier documentation before changing its policy.
+
+## Related files
+
+`extensions.related` defaults to `{ limit = 3 }`. The limit accepts integers from 1 through 3. Set `extensions.related = false` to skip registration. Related registers before the classifier and preserves its guard checks: any installed guard suppresses all learning and suggestions. The default suite installs the classifier guard, so related remains registered but inactive under default suite settings. Disabling the classifier alone is not sufficient when another guard remains installed. The suite does not bypass guards to enable hints.
+
+Eligible unguarded top-level sessions learn project-local file associations from successful writing turns. After enough prior turns, `read_file` can append bounded historical path hints. Hints are untrusted data. The Nix package includes the SQLite shared library and substitutes its absolute path into the related plugin. With lazy.nvim, install a loadable SQLite shared library or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See the related plugin documentation for eligibility, storage, and privacy details.
 
 ## Context management
 

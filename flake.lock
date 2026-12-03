@@ -109,6 +109,7 @@
         "straps-exoskeleton": "straps-exoskeleton",
         "straps-kagi": "straps-kagi",
         "straps-messaging": "straps-messaging",
+        "straps-related": "straps-related",
         "straps-renamer": "straps-renamer"
       }
     },
@@ -262,6 +263,23 @@
         "owner": "ducharmemp",
         "repo": "straps-messaging",
         "rev": "f223cf73d74f0009f11b48ca06ff377caa3970f4",
+        "type": "github"
+      }
+    },
+    "straps-related": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796305979,
+        "narHash": "sha256-D4j6GECyNOxNo+my0hdFpKhUnAol/yDfSyz8lnqxAGw=",
+        "owner": "ducharmemp",
+        "repo": "straps-related",
+        "rev": "bfd3c1649310e56b3acde553ffcd10d3194bed8b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ducharmemp",
+        "repo": "straps-related",
+        "rev": "bfd3c1649310e56b3acde553ffcd10d3194bed8b",
         "type": "github"
       }
     },

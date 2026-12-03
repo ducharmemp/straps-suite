@@ -58,10 +58,10 @@ if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   vim.opt.runtimepath:prepend(assert(vim.env.STRAPS_SUITE_LAZY, 'missing STRAPS_SUITE_LAZY'))
   local dependencies = {}
   for _, name in ipairs({ 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams',
-    'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging' }) do
+    'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-related' }) do
     dependencies[#dependencies + 1] = { name = name, dir = assert(sources[name]), lazy = true }
   end
-  local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false } } or {}
+  local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false, related = false } } or {}
   require('lazy').setup({ {
     name = 'straps-suite', dir = root, lazy = false, dependencies = dependencies,
     init = function(plugin)
@@ -98,6 +98,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     end
     check(require('buff').state() == 'stopped', 'no browser started')
     if mode == 'disabled' then
+      check(registry.get('hook.after_tool.related') == nil, 'disabled related has no subscriber')
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')
       check(registry.get('tool.show_diagram') == nil, 'disabled diagrams has no tool')
       check(registry.get('fn.renamer_excerpt') == nil, 'disabled renamer has no function')
@@ -106,6 +107,8 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
         vim.api.nvim_get_autocmds({ event = 'User', pattern = 'StrapsRunStart' }))
       check(#automatic == 0, 'disabled renamer has no run-start autocmd')
     else
+      check(registry.get('hook.after_tool.related') ~= nil, 'related subscriber registered')
+      check(require('straps_related').config().limit == 3, 'related default limit forwarded')
       check(registry.get('tool.show_chart') ~= nil, 'chartifier tool registered')
       check(registry.get('tool.show_diagram') ~= nil, 'diagrams tool registered')
       check(registry.get('fn.renamer_excerpt') ~= nil, 'renamer function registered')

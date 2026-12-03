@@ -1,8 +1,8 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
-  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging' }
-local modes = { 'defaults', 'disabled', 'late', 'conflict' }
+  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-related' }
+local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
 local count = 0
 local offset = tonumber(vim.env.STRAPS_SUITE_OFFSET) or 0
@@ -84,7 +84,8 @@ local function exercise()
       check(not suite.status().prepared, 'late preparation must leave suite unprepared')
       return
     end
-    local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false } }
+    local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false, related = false } }
+      or mode == 'related' and { extensions = { classifier = false, related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
     vim.cmd('runtime! plugin/**/*.lua')
@@ -101,7 +102,50 @@ local function exercise()
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')
+    if mode ~= 'disabled' then
+      for _, event in ipairs({ 'on_run_start', 'after_tool', 'after_write', 'on_run_end' }) do
+        check(registry.get('hook.' .. event .. '.related') ~= nil, 'related subscriber ' .. event)
+      end
+      check(require('straps_related').config().limit == (mode == 'related' and 1 or 3), 'related limit forwarded')
+      local project = temporary .. '/project'
+      vim.fn.mkdir(project .. '/.git', 'p')
+      for _, name in ipairs({ 'target', 'peer', 'other' }) do vim.fn.writefile({ name }, project .. '/' .. name) end
+      vim.cmd.cd(vim.fn.fnameescape(project))
+      local buffer = vim.api.nvim_create_buf(false, true)
+      vim.b[buffer].straps_session = true
+      registry.ensure_scope(buffer)
+      local ctx = { bufnr = buffer, cancelled = function() return false end }
+      local hooks = require('straps_related.hooks')
+      vim.env.STRAPS_RELATED_SQLITE_LIB = nil
+      for _ = 1, 2 do
+        hooks.start(ctx)
+        hooks.after_tool('read_file', { path = 'peer' }, 'peer content', true, ctx)
+        hooks.after_tool('read_file', { path = 'other' }, 'other content', true, ctx)
+        hooks.after_write('target', ctx)
+        hooks.finish(ctx, 'ok')
+      end
+      if mode == 'related' then
+        check(#registry.guard_entries() == 0, 'related test has no guards')
+        local total, rows = require('straps_related.store').query(project, 'target')
+        check(total == 2, 'packaged SQLite committed both writing turns')
+        check(#rows == 2 and rows[1].reads == 2 and rows[2].reads == 2, 'packaged SQLite retained learned edges')
+        hooks.start(ctx)
+        local result = hooks.after_tool('read_file', { path = 'target' }, 'target content', true, ctx)
+        check(result and result:find('Historical related files', 1, true) ~= nil, 'unguarded reads receive history')
+        check(result and result:find('"other"', 1, true) ~= nil and result:find('"peer"', 1, true) == nil,
+          'forwarded limit restricts footer to one related path')
+        hooks.finish(ctx, 'ok')
+        return
+      end
+      check(#registry.guard_entries() > 0, 'default suite installs guards')
+      hooks.start(ctx)
+      check(hooks.after_tool('read_file', { path = 'target' }, 'target content', true, ctx) == nil,
+        'default guards suppress related footer')
+      hooks.finish(ctx, 'ok')
+      check(package.loaded['straps_related.store'] == nil, 'default guards suppress SQLite access')
+    end
     if mode == 'disabled' then
+      check(registry.get('hook.after_tool.related') == nil, 'disabled related has no subscriber')
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')
       check(registry.get('tool.show_diagram') == nil, 'disabled diagrams has no tool')
       check(registry.get('fn.renamer_excerpt') == nil, 'disabled renamer has no registry functions')
@@ -177,6 +221,7 @@ local function exercise()
     local archived = require('straps.context_archive').get(buffer, id)
     check(archived and archived.sources[1].text:find('evidence 1', 1, true) ~= nil, 'archive stores replaced evidence')
   end, debug.traceback)
+  vim.cmd.cd(vim.fn.fnameescape(suite_root))
   vim.fn.delete(temporary, 'rf')
   if not ok then error(err, 0) end
   print('SUITE_ASSERTIONS=' .. count)

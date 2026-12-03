@@ -1,10 +1,31 @@
 local root = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p:h:h')
 vim.opt.runtimepath:prepend(root)
+if vim.env.STRAPS_SUITE_UNIT_CHILD ~= '1' then
+  local function run(inversion)
+    local result = vim.system({ vim.v.progpath, '--headless', '-u', 'NONE', '-l', root .. '/tests/run.lua' }, {
+      text = true, env = { STRAPS_SUITE_UNIT_CHILD = '1', STRAPS_SUITE_NEGATE = inversion and tostring(inversion) or '' },
+    }):wait(60000)
+    return result.code, (result.stdout or '') .. (result.stderr or '')
+  end
+  local code, output = run()
+  assert(code == 0, output)
+  local total = assert(tonumber(output:match('straps%-suite unit assertions: (%d+)')), output)
+  local related = {}
+  for index in output:gmatch('UNIT_RELATED_ASSERTION=(%d+)') do related[#related + 1] = tonumber(index) end
+  for _, index in ipairs(related) do
+    code, output = run(index)
+    assert(code ~= 0 and output:find('unit assertion ' .. index .. ':', 1, true),
+      ('unit counterfactual %d did not fail at its assertion: %s'):format(index, output))
+  end
+  print(('straps-suite unit: %d assertions; %d related assertion counterfactuals passed'):format(total, #related))
+  return
+end
 local checks = 0
 local function check(value, message)
   checks = checks + 1
+  if message:find('related', 1, true) then print('UNIT_RELATED_ASSERTION=' .. checks) end
   if tonumber(vim.env.STRAPS_SUITE_NEGATE) == checks then value = not value end
-  assert(value, message)
+  assert(value, ('unit assertion %d: %s'):format(checks, message))
 end
 local function rejects(fn, text)
   local ok, err = pcall(fn)
@@ -21,6 +42,8 @@ check(cfg.core.context_management.reserve_tokens == 4096, 'retrieval reserve')
 check(cfg.core.auto_compact_tokens == nil and cfg.core.auto_compact_bytes == nil, 'legacy thresholds unset')
 check(cfg.extensions.renamer.auto.enabled == false, 'automatic rename disabled')
 check(vim.deep_equal(cfg.extensions.messenger, {}), 'messenger enabled with upstream defaults')
+check(cfg.extensions.related.limit == 3, 'related defaults to three suggestions')
+check(config.resolve({ extensions = { related = { limit = 1 } } }).extensions.related.limit == 1, 'related limit override')
 check(cfg.extensions.classifier.cutoffs == nil, 'no personal hazard bypass')
 check(vim.deep_equal(cfg.extensions.classifier, { best_effort = { enabled = true, acknowledge_risk = true,
   disclosure_approved = true, auto = true } }), 'auto classifier with no other classifier settings')
@@ -56,6 +79,7 @@ for _, item in ipairs(config.modules) do
     calls[#calls + 1] = name
     if setup_error then error('setup exploded') end
     if name == 'renamer' then check(opts.auto.enabled == false, 'rename opts reach module') end
+    if name == 'related' then package.loaded.straps_related.received = opts end
     if name == 'classifier' and install_failure then package.loaded.straps_classifier.installed = false end
   end }
 end
@@ -75,6 +99,8 @@ rejects(function() suite.setup({ attention = false }) end, 'configuration change
 suite.setup(opts)
 check(calls[1] == 'core' and calls[2] == 'browser', 'core/browser setup order')
 check(calls[#calls] == 'classifier', 'classifier after extensions')
+check(calls[#calls - 1] == 'related', 'related immediately before classifier')
+check(package.loaded.straps_related.received.limit == 3, 'related opts reach module')
 check(package.loaded.straps.config.context_management.enabled == false, 'context passed to core')
 local count = #calls
 suite.setup(opts)
