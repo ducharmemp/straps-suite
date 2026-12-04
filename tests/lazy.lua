@@ -58,10 +58,12 @@ if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   vim.opt.runtimepath:prepend(assert(vim.env.STRAPS_SUITE_LAZY, 'missing STRAPS_SUITE_LAZY'))
   local dependencies = {}
   for _, name in ipairs({ 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams',
-    'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-related' }) do
+    'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }) do
     dependencies[#dependencies + 1] = { name = name, dir = assert(sources[name]), lazy = true }
   end
-  local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false, related = false } } or {}
+  local opts = mode == 'disabled' and {
+    extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false },
+  } or {}
   require('lazy').setup({ {
     name = 'straps-suite', dir = root, lazy = false, dependencies = dependencies,
     init = function(plugin)
@@ -97,6 +99,9 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
       check(registry.get(marker) ~= nil, 'registered ' .. marker)
     end
     check(require('buff').state() == 'stopped', 'no browser started')
+    for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
+      check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
+    end
     if mode == 'disabled' then
       check(registry.get('hook.after_tool.related') == nil, 'disabled related has no subscriber')
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')

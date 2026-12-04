@@ -1,7 +1,7 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
-  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-related' }
+  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }
 local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
 local count = 0
@@ -67,6 +67,9 @@ local function exercise()
       local eco = vim.env.STRAPS_SUITE_ECO_ROOT or vim.fn.fnamemodify(suite_root, ':h')
       sources = {}
       for _, name in ipairs(names) do sources[name] = eco .. '/' .. name end
+      if not vim.uv.fs_stat(sources['straps-messaging']) then
+        sources['straps-messaging'] = eco .. '/straps-message-protocol'
+      end
       sources.buff = eco .. '/straps-buff/.deps/buff'
     end
     for _, name in ipairs(names) do
@@ -84,7 +87,9 @@ local function exercise()
       check(not suite.status().prepared, 'late preparation must leave suite unprepared')
       return
     end
-    local opts = mode == 'disabled' and { extensions = { chartifier = false, diagrams = false, renamer = false, related = false } }
+    local opts = mode == 'disabled' and {
+      extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false },
+    }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
@@ -102,6 +107,9 @@ local function exercise()
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')
+    for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
+      check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
+    end
     if mode ~= 'disabled' then
       for _, event in ipairs({ 'on_run_start', 'after_tool', 'after_write', 'on_run_end' }) do
         check(registry.get('hook.' .. event .. '.related') ~= nil, 'related subscriber ' .. event)
@@ -165,6 +173,38 @@ local function exercise()
     end
     check(require('straps_classifier').installed == true, 'classifier installed')
     check(require('straps_classifier').config.best_effort.auto == true, 'classifier runs in auto mode')
+    local recipe_project = temporary .. '/recipe-project'
+    vim.fn.mkdir(recipe_project .. '/.git', 'p')
+    vim.cmd.cd(vim.fn.fnameescape(recipe_project))
+    local recipe_buffer = vim.api.nvim_create_buf(false, true)
+    vim.b[recipe_buffer].straps_session = true
+    registry.ensure_scope(recipe_buffer)
+    local previous_scope = registry.set_active_scope(recipe_buffer)
+    local result = 'fixture result'
+    local sequence = { 'grep', 'glob', 'read_file' }
+    for run = 1, 3 do
+      local ctx = { bufnr = recipe_buffer, cancelled = function() return false end }
+      local _, start_errors = registry.call_hooks('hook.on_run_start', ctx)
+      for index, name in ipairs(sequence) do
+        local input = { path = 'fixture' }
+        local text = result
+        for _, entry in ipairs(registry.hook_entries('hook.after_tool')) do
+          local replacement = registry.call(entry.name, name, input, text, true, ctx)
+          if replacement ~= nil then text = replacement end
+        end
+        local visible, success = registry.after_guards(name, input, text, true, ctx)
+        if run == 3 and index == #sequence then
+          check(success and vim.startswith(visible, result .. '\n[straps-recipes] ' .. table.concat(sequence, ' → ')),
+            'classifier-installed run returns the recurring recipe nudge after the original result')
+        else
+          check(success and visible == result, 'recipes leaves unrelated or unlearned results unchanged')
+        end
+      end
+      local _, end_errors = registry.call_hooks('hook.on_run_end', ctx, 'ok')
+      check(#start_errors == 0 and #end_errors == 0, 'recipes run lifecycle subscribers completed')
+    end
+    registry.set_active_scope(previous_scope)
+    vim.cmd.cd(vim.fn.fnameescape(suite_root))
     local renamer = require('straps_renamer')
     check(renamer.config.auto.enabled == false, 'automatic renaming disabled by default')
     local requests, original = 0, renamer.rename

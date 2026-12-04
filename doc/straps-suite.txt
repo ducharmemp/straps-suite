@@ -8,23 +8,26 @@ CONTENTS                                                *straps-suite*
     Installation            |straps-suite-install|
     Lifecycle               |straps-suite-lifecycle|
     Configuration           |straps-suite-config|
+    Recipes                 |straps-suite-recipes|
     Context budgets         |straps-suite-context|
     Keymaps                 |straps-suite-keymaps|
     Attention               |straps-suite-attention|
     Health and tests        |straps-suite-health|
 
-straps-suite configures Straps and ten extensions through one options table.
+straps-suite configures Straps and eleven extensions through one options table.
 It owns their setup order. Complete setup before opening any Straps session.
 
-The default classifier runs in auto mode and discloses each tool call, its
-source, the working directory, computed facts, your first message, up to four
-earlier messages that limit the work, your last four messages, your ask_user
-answers, the agent message your latest message replies to and any
-best_effort.environment entries you set, to the selected adapter (TypeSafe by
-default; Anthropic or OpenAI with best_effort.adapter) before human approval.
-Even a call you reject has been sent. Missing credentials, classifier
-failures and changes to a session transcript deny calls; a classifier objection asks you whether to run the call.
-The classifier can remove permission; it cannot grant permission.
+The default classifier runs in auto mode and discloses each assessed call, its
+source, the working directory, computed facts, your first message, up to eight
+earlier messages that limit, defer, cancel or sign off on the work, your last
+four messages, your ask_user answers, the agent message your latest message
+replies to and any best_effort.environment entries you set, to the selected
+adapter (TypeSafe by default; Anthropic or OpenAI with best_effort.adapter)
+before human approval.
+Even a rejected assessed call has been sent. Missing credentials, classifier
+failures and changes to a session transcript deny calls requiring assessment.
+A classifier objection asks you whether to run the call. The classifier can
+remove permission; it cannot grant permission.
 
 ==============================================================================
 INSTALLATION                                            *straps-suite-install*
@@ -59,11 +62,15 @@ The flake input can use github:ducharmemp/straps-suite. Module options are:
     plugins.straps-suite.settings   Shared suite options.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages core, ten extensions, and compatible Buff. Preparation
+The module packages core, eleven extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
 Install Chromium through your system configuration.
+
+Nix uses the revisions in the suite's flake.lock. The lazy.nvim example pins
+Buff for compatibility. Pin other revisions in your lazy.nvim configuration
+or lockfile to keep them from following upstream.
 
 For lazy.nvim, put this spec in one Lua file: >lua
     local opts = {
@@ -84,6 +91,7 @@ For lazy.nvim, put this spec in one Lua file: >lua
         'ducharmemp/straps-kagi',
         'ducharmemp/straps-renamer',
         'ducharmemp/straps-messaging',
+        'ducharmemp/straps-recipes',
         'ducharmemp/straps-related',
         'ducharmemp/straps-classifier',
       },
@@ -124,7 +132,7 @@ CONFIGURATION                                           *straps-suite-config*
 Only the following top-level options are accepted:
 
 core        Table passed to require('straps').setup(). Suite defaults below.
-extensions  Table keyed by the ten short names below. false skips suite
+extensions  Table keyed by the eleven short names below. false skips suite
             setup; a table enables setup and supplies its settings.
 browser     Table passed to require('buff').setup(); default {}. Nonempty
             browser settings require extensions.buff to remain enabled.
@@ -139,7 +147,7 @@ remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-All ten extensions default to enabled:
+All eleven extensions default to enabled:
     divergent   straps-divergent: conversation forks.
     exoskeleton straps-exoskeleton: shared org notebooks (Lua straps_collab).
     chartifier  straps-chartifier: numeric charts.
@@ -148,6 +156,7 @@ All ten extensions default to enabled:
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
     messenger   straps-messaging: encrypted message inbox and composer.
+    recipes     straps-recipes: suggestions for recurring read-tool sequences.
     related     straps-related: project-local historical file associations.
     classifier  straps-classifier: auto-mode classification by TypeSafe,
                 Anthropic or OpenAI (best_effort.adapter).
@@ -161,9 +170,10 @@ remain unchanged.
 
 Eligible top-level sessions learn project-local file associations from saved
 writes and from read_file calls paired with visible glob matches in the same
-completed turn. Only read_file displays hints. Hints are untrusted path data. The Nix package includes SQLite and substitutes its
-absolute shared-library path into the related plugin. For lazy.nvim, install a
-loadable SQLite shared library or set STRAPS_RELATED_SQLITE_LIB to its absolute
+completed turn. Only read_file displays hints. Hints are untrusted path data.
+The Nix package includes SQLite and substitutes its absolute shared-library
+path into the related plugin. For lazy.nvim, install a loadable SQLite shared
+library or set STRAPS_RELATED_SQLITE_LIB to its absolute
 path. Consult straps-related documentation for eligibility and storage details.
 
 Renamer defaults to auto.enabled = false. :StrapsRenameAuto remains available
@@ -204,9 +214,33 @@ strict classifier. The suite does not enable experimental contextual
 authorization or add a publishing bypass. Review upstream classifier policy
 before changing it.
 
+In a valid session context, stock spawn, spawn_wait, and send_message skip
+classifier assessment. Same-name replacements still require assessment. Core
+confirmation, guards, and child permission limits still apply. A child can
+send its task to its provider.
+
 Disable an extension with, for example: >lua
     local opts = { extensions = { buff = false } }
 <
+==============================================================================
+RECIPES                                                 *straps-suite-recipes*
+
+extensions.recipes defaults to {}. The suite sets up Recipes before Related.
+Set extensions.recipes = false to skip Recipes setup. Recipes has no settings
+of its own and does not require Related.
+
+In eligible top-level sessions, Recipes can append a suggestion to the third
+result when a sequence of three distinct default read tools occurred in at
+least two of the project's last 16 successful runs. Each run gets at most one
+suggestion. The same sequence stays suppressed until 16 successful project
+runs finish after the suggestion, even if the proposing run is cancelled.
+
+Recipes keeps project history in memory for the current Neovim process. It
+records tool names and run bookkeeping without retaining arguments or result
+content. It suggests proposing a tool or skill and never installs either or
+writes to .straps.lua. See the straps-recipes README for eligibility and
+history limits.
+
 ==============================================================================
 CONTEXT BUDGETS                                         *straps-suite-context*
 

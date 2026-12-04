@@ -109,6 +109,7 @@
         "straps-exoskeleton": "straps-exoskeleton",
         "straps-kagi": "straps-kagi",
         "straps-messaging": "straps-messaging",
+        "straps-recipes": "straps-recipes",
         "straps-related": "straps-related",
         "straps-renamer": "straps-renamer"
       }
@@ -116,17 +117,17 @@
     "straps": {
       "flake": false,
       "locked": {
-        "lastModified": 1796662348,
-        "narHash": "sha256-vneTszsPlD4Hr4Pkn8FyDEJaExAbWZfUENmwF8qyZKo=",
+        "lastModified": 1796787824,
+        "narHash": "sha256-kXYxgxDv2ql2gfBkR/H2gzVgSjSlZHFs2/KXccji6EI=",
         "owner": "ducharmemp",
         "repo": "straps",
-        "rev": "d40495c12b1360346d562f19acb86975c4f0c6fe",
+        "rev": "aee38b1a8b092883b513626e921f6352a354b478",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps",
-        "rev": "d40495c12b1360346d562f19acb86975c4f0c6fe",
+        "rev": "aee38b1a8b092883b513626e921f6352a354b478",
         "type": "github"
       }
     },
@@ -167,17 +168,17 @@
     "straps-classifier": {
       "flake": false,
       "locked": {
-        "lastModified": 1796610379,
-        "narHash": "sha256-VgjnOGxBgRxt2L34mFjFnt2GBL0i4LcOYzOL3sM0MQs=",
+        "lastModified": 1796787828,
+        "narHash": "sha256-VOVpgs9T/w4XVm+jpld/6B4tSvZNJR2axpb6+2ruKEg=",
         "owner": "ducharmemp",
         "repo": "straps-classifier",
-        "rev": "f10045a7167637bbaeee66a07f55f831db688e34",
+        "rev": "089e7bfe87828532f59d5f75749061ae35c23368",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-classifier",
-        "rev": "f10045a7167637bbaeee66a07f55f831db688e34",
+        "rev": "089e7bfe87828532f59d5f75749061ae35c23368",
         "type": "github"
       }
     },
@@ -263,6 +264,23 @@
         "owner": "ducharmemp",
         "repo": "straps-messaging",
         "rev": "912d3f9162f447022a9a2f7ed9bf164595fbacfa",
+        "type": "github"
+      }
+    },
+    "straps-recipes": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796345680,
+        "narHash": "sha256-iAa8MXiFCa+54HV229NvGqo5i/v23zqjPVACpIMDgX8=",
+        "owner": "ducharmemp",
+        "repo": "straps-recipes",
+        "rev": "fd0315bbf2e1bca50bb012f6228e068b420b9830",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ducharmemp",
+        "repo": "straps-recipes",
+        "rev": "fd0315bbf2e1bca50bb012f6228e068b420b9830",
         "type": "github"
       }
     },

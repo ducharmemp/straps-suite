@@ -9,6 +9,7 @@ M.modules = {
   { 'kagi', 'straps_kagi' },
   { 'renamer', 'straps_renamer' },
   { 'messenger', 'straps_messenger' },
+  { 'recipes', 'straps_recipes' },
   { 'related', 'straps_related' },
   { 'classifier', 'straps_classifier' },
 }
@@ -29,7 +30,7 @@ function M.resolve(opts)
       context_management = { enabled = false, mode = 'mechanical', trigger = 0.85, target = 0.7, keep_turns = 2,
         reserve_tokens = 4096, minimum_savings = 128, idle_compaction = false } },
     extensions = { divergent = {}, exoskeleton = {}, chartifier = {}, diagrams = {}, buff = {}, kagi = {}, messenger = {},
-      related = {}, renamer = { auto = { enabled = false } },
+      recipes = {}, related = {}, renamer = { auto = { enabled = false } },
       classifier = { best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true } } },
     browser = {}, keymaps = '<leader>t', attention = true,
   }

@@ -1,8 +1,8 @@
 # straps-suite
 
-straps-suite configures Straps and ten extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
+straps-suite configures Straps and eleven extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
-The default classifier runs in auto mode: it sends each tool call, the tool's source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to the selected adapter, [TypeSafe](https://typesafe.ai) by default or Anthropic or OpenAI with `best_effort.adapter`, before the human approval dialog. A rejected call has still been disclosed. Without a working credential for that adapter, tool calls are denied. Review this disclosure before enabling the suite.
+The default classifier runs in auto mode: it sends each assessed tool call, the tool's source, the working directory, computed facts, your first message in the session, up to eight earlier messages that limit, defer, cancel or sign off on the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to the selected adapter, [TypeSafe](https://typesafe.ai) by default or Anthropic or OpenAI with `best_effort.adapter`, before the human approval dialog. A rejected assessed call has still been disclosed. Without a working credential for that adapter, calls requiring assessment are denied. Review this disclosure before enabling the suite.
 
 ## Included plugins
 
@@ -16,6 +16,7 @@ The default classifier runs in auto mode: it sends each tool call, the tool's so
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | Kagi search and page extraction |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | Model-generated session titles |
 | `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Encrypted message inbox and composer |
+| `recipes` | [straps-recipes](https://github.com/ducharmemp/straps-recipes) | Suggestions for recurring read-tool sequences |
 | `related` | [straps-related](https://github.com/ducharmemp/straps-related) | Project-local historical file associations |
 | `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Auto-mode tool classification by TypeSafe, Anthropic or OpenAI |
 
@@ -54,11 +55,13 @@ In the Nixvim configuration:
 }
 ```
 
-`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all ten extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
+`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all eleven extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
 
 Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled.
 
 ## lazy.nvim
+
+Nix uses the revisions in the suite's `flake.lock`. The lazy.nvim example pins Buff for compatibility and otherwise follows upstream unless you pin revisions in your lazy.nvim configuration or lockfile.
 
 Keep the options table local to the spec file and pass the same table to both phases:
 
@@ -84,6 +87,7 @@ return {
     'ducharmemp/straps-kagi',
     'ducharmemp/straps-renamer',
     'ducharmemp/straps-messaging',
+    'ducharmemp/straps-recipes',
     'ducharmemp/straps-related',
     'ducharmemp/straps-classifier',
   },
@@ -112,7 +116,7 @@ The suite accepts only these top-level keys:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `core` | Table below | Passed to `require('straps').setup()` |
-| `extensions` | All ten enabled | Each short name accepts `false` or a settings table for that extension |
+| `extensions` | All eleven enabled | Each short name accepts `false` or a settings table for that extension |
 | `browser` | `{}` | Passed to `require('buff').setup()` |
 | `keymaps` | `'<leader>t'` | Mapping prefix; `false` disables suite mappings |
 | `attention` | `true` | Enables suite attention tracking |
@@ -150,9 +154,19 @@ extensions = {
 }
 ```
 
-Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you**: each call, its tool source, the working directory, computed facts, your first message in the session, up to four earlier messages that limit the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set go to the selected adapter (TypeSafe by default). When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls without asking. The classifier can remove permission; it cannot grant it.
+Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you.** When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls requiring assessment without asking. The classifier can remove permission; it cannot grant it.
+
+In a valid session context, stock `spawn`, `spawn_wait`, and `send_message` skip classifier assessment; same-name replacements still require assessment. Core confirmation, guards, and child permission limits still apply. A child can send its task to its provider. The suite does not enable contextual authorization.
 
 To add restrictions on top of your requests, set `best_effort.operator_scope`, for example `{ extensions = { classifier = { best_effort = { operator_scope = "Never touch the prod cluster." } } } }`; the other auto settings stay. To name infrastructure you trust, such as your source host or an internal API and where its credential lives, set `best_effort.environment` to a list of strings; never put a credential value in it. To use the strict classifier instead, set `extensions = { classifier = { best_effort = false } }`. See the classifier documentation before changing its policy.
+
+## Recipes
+
+`extensions.recipes` defaults to `{}`. The suite sets up Recipes before Related. **Set `extensions.recipes = false` to skip Recipes setup.** Recipes has no settings of its own and does not require Related.
+
+In eligible top-level sessions, Recipes can append a suggestion to the third result when a sequence of three distinct default read tools occurred in at least two of the project's last 16 successful runs. Each run gets at most one suggestion. The same sequence stays suppressed until 16 successful project runs finish after the suggestion, even if the proposing run is cancelled.
+
+Recipes keeps project history in memory for the current Neovim process. It records tool names and run bookkeeping without retaining arguments or result content. It suggests proposing a tool or skill and never installs either or writes to `.straps.lua`. See the [Recipes documentation](https://github.com/ducharmemp/straps-recipes) for eligibility and history limits.
 
 ## Related files
 

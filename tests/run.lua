@@ -10,20 +10,22 @@ if vim.env.STRAPS_SUITE_UNIT_CHILD ~= '1' then
   local code, output = run()
   assert(code == 0, output)
   local total = assert(tonumber(output:match('straps%-suite unit assertions: (%d+)')), output)
-  local related = {}
-  for index in output:gmatch('UNIT_RELATED_ASSERTION=(%d+)') do related[#related + 1] = tonumber(index) end
-  for _, index in ipairs(related) do
+  local counterfactuals = {}
+  for index in output:gmatch('UNIT_COUNTERFACTUAL_ASSERTION=(%d+)') do counterfactuals[#counterfactuals + 1] = tonumber(index) end
+  for _, index in ipairs(counterfactuals) do
     code, output = run(index)
     assert(code ~= 0 and output:find('unit assertion ' .. index .. ':', 1, true),
       ('unit counterfactual %d did not fail at its assertion: %s'):format(index, output))
   end
-  print(('straps-suite unit: %d assertions; %d related assertion counterfactuals passed'):format(total, #related))
+  print(('straps-suite unit: %d assertions; %d related/recipes assertion counterfactuals passed'):format(total, #counterfactuals))
   return
 end
 local checks = 0
 local function check(value, message)
   checks = checks + 1
-  if message:find('related', 1, true) then print('UNIT_RELATED_ASSERTION=' .. checks) end
+  if message:find('related', 1, true) or message:find('recipes', 1, true) then
+    print('UNIT_COUNTERFACTUAL_ASSERTION=' .. checks)
+  end
   if tonumber(vim.env.STRAPS_SUITE_NEGATE) == checks then value = not value end
   assert(value, ('unit assertion %d: %s'):format(checks, message))
 end
@@ -42,6 +44,8 @@ check(cfg.core.context_management.reserve_tokens == 4096, 'retrieval reserve')
 check(cfg.core.auto_compact_tokens == nil and cfg.core.auto_compact_bytes == nil, 'legacy thresholds unset')
 check(cfg.extensions.renamer.auto.enabled == false, 'automatic rename disabled')
 check(vim.deep_equal(cfg.extensions.messenger, {}), 'messenger enabled with upstream defaults')
+check(vim.deep_equal(cfg.extensions.recipes, {}), 'recipes enabled with upstream defaults')
+check(config.resolve({ extensions = { recipes = false } }).extensions.recipes == false, 'recipes opt-out is preserved')
 check(vim.deep_equal(cfg.extensions.related, {}), 'related delegates defaults to plugin')
 check(config.resolve({ extensions = { related = { limit = 1 } } }).extensions.related.limit == 1, 'related limit override')
 check(cfg.extensions.classifier.cutoffs == nil, 'no personal hazard bypass')
@@ -79,6 +83,7 @@ for _, item in ipairs(config.modules) do
     calls[#calls + 1] = name
     if setup_error then error('setup exploded') end
     if name == 'renamer' then check(opts.auto.enabled == false, 'rename opts reach module') end
+    if name == 'recipes' then package.loaded.straps_recipes.received = opts end
     if name == 'related' then package.loaded.straps_related.received = opts end
     if name == 'classifier' and install_failure then package.loaded.straps_classifier.installed = false end
   end }
@@ -99,6 +104,8 @@ rejects(function() suite.setup({ attention = false }) end, 'configuration change
 suite.setup(opts)
 check(calls[1] == 'core' and calls[2] == 'browser', 'core/browser setup order')
 check(calls[#calls] == 'classifier', 'classifier after extensions')
+check(calls[#calls - 2] == 'recipes', 'recipes immediately before related and classifier')
+check(vim.deep_equal(package.loaded.straps_recipes.received, {}), 'recipes upstream defaults reach module')
 check(calls[#calls - 1] == 'related', 'related immediately before classifier')
 check(vim.deep_equal(package.loaded.straps_related.received, {}), 'related upstream defaults reach module')
 check(package.loaded.straps.config.context_management.enabled == false, 'context passed to core')
@@ -136,6 +143,11 @@ setup_error = true
 rejects(function() suite.setup(opts) end, 'setup exploded')
 check(suite.status().failure:find('setup exploded', 1, true) ~= nil, 'partial failure recorded')
 setup_error = false
+suite = fresh()
+calls = {}
+suite.setup(vim.tbl_extend('force', opts, { extensions = { recipes = false } }))
+check(not vim.tbl_contains(calls, 'recipes'), 'recipes setup skipped with explicit opt-out')
+check(calls[#calls] == 'classifier', 'recipes opt-out keeps classifier setup')
 suite = fresh()
 local disabled = {}
 for _, item in ipairs(config.modules) do disabled[item[1]] = false end

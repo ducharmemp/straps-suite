@@ -38,7 +38,7 @@ let
     (lib.hasPrefix "suite_setup_marker = true" overridden.extraConfigLua)
     (lib.hasSuffix "})\n" overridden.extraConfigLua)
     (overridden.extraPlugins == [ custom ])
-    (builtins.length package.dependencies == 12)
+    (builtins.length package.dependencies == 13)
     (!(enabled.plugins ? straps) && !(enabled.plugins ? buff))
   ];
   makeStartup = mode: nixvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.makeNixvim {
@@ -46,7 +46,9 @@ let
     nixpkgs.pkgs = pkgs;
     plugins.straps-suite = {
       enable = true;
-      settings = lib.optionalAttrs (mode == "disabled") { extensions = { chartifier = false; diagrams = false; renamer = false; related = false; }; };
+      settings = lib.optionalAttrs (mode == "disabled") {
+        extensions = { chartifier = false; diagrams = false; renamer = false; recipes = false; related = false; };
+      };
     };
     extraConfigLuaPre = lib.mkAfter ''
       vim.g.suite_prepared_before_dependencies = require('straps_suite').status().prepared
