@@ -7,7 +7,7 @@
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
     straps = { url = "github:ducharmemp/straps/89ff88de62e0c4facc57e9d0ff69bd389b01c48b"; flake = false; };
-    straps-buff = { url = "github:ducharmemp/straps-buff/80d3b3d5edefe345227e263b300872fbc5f766bd"; flake = false; };
+    straps-buff = { url = "github:ducharmemp/straps-buff/fb25421fe7db89908acc4d60ea43ceba70ff437d"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/2eccda6a8ce62ad6f48d2d6b0cf8c416b39b0272"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
     straps-related = { url = "github:ducharmemp/straps-related/275210e5ffedbe4fbdc62e67ecc3b1cd9032258e"; flake = false; };
