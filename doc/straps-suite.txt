@@ -159,9 +159,9 @@ registration. Related registers before the classifier. Learning and suggestions
 remain enabled with the classifier installed. The classifier's tool-call checks
 remain unchanged.
 
-Eligible top-level sessions learn project-local file associations
-from successful writing turns. Historical hints appended to read_file results
-are untrusted path data. The Nix package includes SQLite and substitutes its
+Eligible top-level sessions learn project-local file associations from saved
+writes and from read_file calls paired with visible glob matches in the same
+completed turn. Only read_file displays hints. Hints are untrusted path data. The Nix package includes SQLite and substitutes its
 absolute shared-library path into the related plugin. For lazy.nvim, install a
 loadable SQLite shared library or set STRAPS_RELATED_SQLITE_LIB to its absolute
 path. Consult straps-related documentation for eligibility and storage details.

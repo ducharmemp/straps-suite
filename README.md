@@ -158,7 +158,7 @@ To add restrictions on top of your requests, set `best_effort.operator_scope`, f
 
 `extensions.related` defaults to `{}`, delegating the limit to the plugin. The plugin defaults to five hints and accepts integers from 1 through 5; lower overrides remain supported. Set `extensions.related = false` to skip registration. Related registers before the classifier. Learning and suggestions remain enabled with the classifier installed; the classifier's tool-call checks remain unchanged.
 
-Eligible top-level sessions learn project-local file associations from successful writing turns. After enough prior turns, `read_file` can append bounded historical path hints. Hints are untrusted data. The Nix package includes the SQLite shared library and substitutes its absolute path into the related plugin. With lazy.nvim, install a loadable SQLite shared library or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See the related plugin documentation for eligibility, storage, and privacy details.
+Eligible top-level sessions learn project-local file associations from saved writes and from successful `read_file` calls paired with visible `glob` matches in the same completed turn. A read and glob can teach the plugin without saving a file. After enough prior turns, `read_file` can append bounded historical path hints. Hints are untrusted data. The Nix package includes the SQLite shared library and substitutes its absolute path into the related plugin. With lazy.nvim, install a loadable SQLite shared library or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See the related plugin documentation for eligibility, storage, and privacy details.
 
 ## Context management
 
