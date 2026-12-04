@@ -252,17 +252,17 @@
     "straps-messaging": {
       "flake": false,
       "locked": {
-        "lastModified": 1796172760,
-        "narHash": "sha256-q7A2nHRjHUHr94wdxIZQDD2rDt7IOJwDcWIH0mGye0s=",
+        "lastModified": 1796358833,
+        "narHash": "sha256-b9PY63Rh8SAShgvdAK5wUsgIIwX8FfKs2odVgw7HqzQ=",
         "owner": "ducharmemp",
         "repo": "straps-messaging",
-        "rev": "f223cf73d74f0009f11b48ca06ff377caa3970f4",
+        "rev": "8edb876a5c65d2885e3f3f8bfac1a0b46a9b0f3e",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-messaging",
-        "rev": "f223cf73d74f0009f11b48ca06ff377caa3970f4",
+        "rev": "8edb876a5c65d2885e3f3f8bfac1a0b46a9b0f3e",
         "type": "github"
       }
     },
