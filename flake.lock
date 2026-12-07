@@ -116,17 +116,17 @@
     "straps": {
       "flake": false,
       "locked": {
-        "lastModified": 1796347795,
-        "narHash": "sha256-nG86T1q+opHCzjeqVOVHZbFmvgv3w/HKZXNt41zTy7M=",
+        "lastModified": 1796662348,
+        "narHash": "sha256-vneTszsPlD4Hr4Pkn8FyDEJaExAbWZfUENmwF8qyZKo=",
         "owner": "ducharmemp",
         "repo": "straps",
-        "rev": "89ff88de62e0c4facc57e9d0ff69bd389b01c48b",
+        "rev": "d40495c12b1360346d562f19acb86975c4f0c6fe",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps",
-        "rev": "89ff88de62e0c4facc57e9d0ff69bd389b01c48b",
+        "rev": "d40495c12b1360346d562f19acb86975c4f0c6fe",
         "type": "github"
       }
     },
