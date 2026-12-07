@@ -11,12 +11,12 @@
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/2eccda6a8ce62ad6f48d2d6b0cf8c416b39b0272"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
     straps-related = { url = "github:ducharmemp/straps-related/275210e5ffedbe4fbdc62e67ecc3b1cd9032258e"; flake = false; };
-    straps-classifier = { url = "github:ducharmemp/straps-classifier/087792b2335ded83b56ce8f1e3bac8d95a2231a0"; flake = false; };
+    straps-classifier = { url = "github:ducharmemp/straps-classifier/f10045a7167637bbaeee66a07f55f831db688e34"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/8618c4dc53f756b07f19533a1cfffdd4bcbd0a73"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/e7891de77c91105a035ceb0657421fcda94010ff"; flake = false; };
     straps-kagi = { url = "github:ducharmemp/straps-kagi/c077d4e19863fefc6957aa1fdaa14aa5d76b0c8c"; flake = false; };
     straps-renamer = { url = "github:ducharmemp/straps-renamer/ffbaab9d755b068afc7e4d9ab388d5f8523c5b8d"; flake = false; };
-    straps-messaging = { url = "github:ducharmemp/straps-messaging/8edb876a5c65d2885e3f3f8bfac1a0b46a9b0f3e"; flake = false; };
+    straps-messaging = { url = "github:ducharmemp/straps-messaging/5c06a635a8019473ff8c2e5b5384149fd78da187"; flake = false; };
     buff = { url = "github:ducharmemp/buff.nvim/f1bdd8eb5930eade7de888ae3431eafd0ad126b7"; flake = false; };
   };
 
