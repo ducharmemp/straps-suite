@@ -16,7 +16,7 @@
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/e7891de77c91105a035ceb0657421fcda94010ff"; flake = false; };
     straps-kagi = { url = "github:ducharmemp/straps-kagi/c077d4e19863fefc6957aa1fdaa14aa5d76b0c8c"; flake = false; };
     straps-renamer = { url = "github:ducharmemp/straps-renamer/ffbaab9d755b068afc7e4d9ab388d5f8523c5b8d"; flake = false; };
-    straps-messaging = { url = "github:ducharmemp/straps-messaging/5c06a635a8019473ff8c2e5b5384149fd78da187"; flake = false; };
+    straps-messaging = { url = "github:ducharmemp/straps-messaging/912d3f9162f447022a9a2f7ed9bf164595fbacfa"; flake = false; };
     buff = { url = "github:ducharmemp/buff.nvim/f1bdd8eb5930eade7de888ae3431eafd0ad126b7"; flake = false; };
   };
 
