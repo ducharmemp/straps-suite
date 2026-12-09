@@ -107,6 +107,9 @@ local function exercise()
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')
+    for _, name in ipairs({ 'message_app', 'ask_app', 'messenger_draft' }) do
+      check(registry.get('tool.' .. name) ~= nil, 'messenger tool registered: ' .. name)
+    end
     for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
     end

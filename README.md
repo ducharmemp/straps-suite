@@ -26,6 +26,8 @@ All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` 
 
 Use Neovim 0.11 or newer, curl, Straps provider credentials, and a credential for the classifier adapter. The default TypeSafe adapter reads `TYPESAFE_API_KEY` or the classifier's supported key store; the Anthropic and OpenAI adapters use the Straps provider credentials. Kagi requires its own credentials; `:StrapsKagiLogin` stores them without putting a key in command arguments.
 
+The suite registers `message_app` and `ask_app` for the paired phone and `messenger_draft` for local drafts. Set `extensions.messenger.agent_messages = false` to disable the phone tools or `extensions.messenger.agent_drafts = false` to disable the draft tool.
+
 The messenger extension runs `straps-message-client` from `PATH` and keeps its state in `stdpath('state') .. '/straps-messenger'`. Build and pair the helper with [the straps-messaging instructions](https://github.com/ducharmemp/straps-messaging#set-up-a-pair); the suite does not install it. Set `extensions.messenger.helper` to a command name or an absolute path, and `extensions.messenger.state` to an absolute path, to override either. Without the helper, the `:Messenger*` commands report an error when run.
 
 The browser extension requires Buff API v1 at revision `f1bdd8eb5930eade7de888ae3431eafd0ad126b7`. Install Chromium or Chrome separately with its sandbox enabled. Set `BUFF_CHROME` when Buff cannot locate the executable. The suite does not install a browser executable.

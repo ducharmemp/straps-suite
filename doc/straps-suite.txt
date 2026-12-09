@@ -43,6 +43,11 @@ f1bdd8eb5930eade7de888ae3431eafd0ad126b7. Install sandboxed Chromium or Chrome
 separately. Set BUFF_CHROME to its executable path when needed. The suite does
 not install a browser executable.
 
+The suite registers message_app and ask_app for the paired phone and
+messenger_draft for local drafts. Set extensions.messenger.agent_messages to
+false to disable the phone tools or extensions.messenger.agent_drafts to false
+to disable the draft tool.
+
 The messenger extension runs straps-message-client from PATH and keeps its
 state in stdpath('state') .. '/straps-messenger'. Build and pair the helper
 with the straps-messaging instructions; the suite does not install it. Set
