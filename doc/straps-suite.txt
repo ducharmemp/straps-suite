@@ -24,7 +24,8 @@ four messages, your ask_user answers, the agent message your latest message
 replies to and any best_effort.environment entries you set, to the selected
 model (TypeSafe by default; Anthropic or OpenAI with best_effort.first_judge)
 before human approval. A call the first judge allows but scores as possibly
-risky goes with the same data to a second judge, Anthropic by default.
+risky, or blocks without being sure, goes with the same data to a second judge,
+Anthropic by default, which can stop the first kind and release the second.
 best_effort.second_judge = false turns it off. Shell calls also carry recent
 commands, files the agent wrote that the command uses, and limiting sentences
 from AGENTS.md and CLAUDE.md.
