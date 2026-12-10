@@ -168,17 +168,17 @@
     "straps-classifier": {
       "flake": false,
       "locked": {
-        "lastModified": 1796936985,
-        "narHash": "sha256-QHkWlRzg4zaJF2rpGI+ONvjJohG9SMNeeFjRbEueEM8=",
+        "lastModified": 1796938289,
+        "narHash": "sha256-5Axy+2PnlgP16rXdmwIpwYzAFfeyP9QZYByt89o8WGM=",
         "owner": "ducharmemp",
         "repo": "straps-classifier",
-        "rev": "755d0c91a99ad15d8a56c964080080018a291f36",
+        "rev": "7699d7a909b85cc5f9a3feac96a571144d187a81",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-classifier",
-        "rev": "755d0c91a99ad15d8a56c964080080018a291f36",
+        "rev": "7699d7a909b85cc5f9a3feac96a571144d187a81",
         "type": "github"
       }
     },
