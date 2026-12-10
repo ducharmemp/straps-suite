@@ -22,8 +22,12 @@ source, the working directory, computed facts, your first message, up to eight
 earlier messages that limit, defer, cancel or sign off on the work, your last
 four messages, your ask_user answers, the agent message your latest message
 replies to and any best_effort.environment entries you set, to the selected
-adapter (TypeSafe by default; Anthropic or OpenAI with best_effort.adapter)
-before human approval.
+model (TypeSafe by default; Anthropic or OpenAI with best_effort.first_judge)
+before human approval. A call the first judge allows but scores as possibly
+risky goes with the same data to a second judge, Anthropic by default.
+best_effort.second_judge = false turns it off. Shell calls also carry recent
+commands, files the agent wrote that the command uses, and limiting sentences
+from AGENTS.md and CLAUDE.md.
 Even a rejected assessed call has been sent. Missing credentials, classifier
 failures and changes to a session transcript deny calls requiring assessment.
 A classifier objection asks you whether to run the call. The classifier can
@@ -164,7 +168,7 @@ All eleven extensions default to enabled:
     recipes     straps-recipes: suggestions for recurring read-tool sequences.
     related     straps-related: project-local historical file associations.
     classifier  straps-classifier: auto-mode classification by TypeSafe,
-                Anthropic or OpenAI (best_effort.adapter).
+                Anthropic or OpenAI (best_effort.first_judge).
 
 Related defaults to extensions.related = {}, delegating defaults to the plugin.
 The plugin defaults to five hints and accepts limits from 1 through 5.

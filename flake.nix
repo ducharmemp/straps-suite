@@ -12,7 +12,7 @@
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
     straps-recipes = { url = "github:ducharmemp/straps-recipes/fd0315bbf2e1bca50bb012f6228e068b420b9830"; flake = false; };
     straps-related = { url = "github:ducharmemp/straps-related/275210e5ffedbe4fbdc62e67ecc3b1cd9032258e"; flake = false; };
-    straps-classifier = { url = "github:ducharmemp/straps-classifier/089e7bfe87828532f59d5f75749061ae35c23368"; flake = false; };
+    straps-classifier = { url = "github:ducharmemp/straps-classifier/755d0c91a99ad15d8a56c964080080018a291f36"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/8618c4dc53f756b07f19533a1cfffdd4bcbd0a73"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/e7891de77c91105a035ceb0657421fcda94010ff"; flake = false; };
     straps-kagi = { url = "github:ducharmemp/straps-kagi/c077d4e19863fefc6957aa1fdaa14aa5d76b0c8c"; flake = false; };
