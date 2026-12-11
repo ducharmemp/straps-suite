@@ -54,8 +54,10 @@ false to disable the phone tools or extensions.messenger.agent_drafts to false
 to disable the draft tool.
 
 The messenger extension runs straps-message-client from PATH and keeps its
-state in stdpath('state') .. '/straps-messenger'. Build and pair the helper
-with the straps-messaging instructions; the suite does not install it. Set
+state in stdpath('state') .. '/straps-messenger'. The Nixvim module and
+trynix provide the helper. For other installations, install the flake's
+straps-message-client package or build the helper. Follow the straps-messaging
+pairing instructions before sending messages. Set
 extensions.messenger.helper to a command name or an absolute path, and
 extensions.messenger.state to an absolute path, to override either. Without
 the helper, :Messenger* commands report an error.

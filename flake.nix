@@ -27,6 +27,15 @@
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
       names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "straps-recipes" "straps-related" "buff" ];
+      mkMessageClient = pkgs: pkgs.rustPlatform.buildRustPackage rec {
+        pname = "straps-message-client";
+        src = inputs.straps-messaging + "/rust";
+        version = (builtins.fromTOML (builtins.readFile (src + "/Cargo.toml"))).package.version;
+        cargoLock.lockFile = src + "/Cargo.lock";
+        nativeBuildInputs = [ pkgs.pkg-config ];
+        buildInputs = [ pkgs.openssl ];
+      };
+      runtimePackages = pkgs: [ pkgs.curl pkgs.ripgrep pkgs.gzip (mkMessageClient pkgs) ];
       mkRelated = pkgs: corePlugin: pkgs.vimUtils.buildVimPlugin {
         pname = "straps-related";
         version = inputs.straps-related.shortRev or "pinned";
@@ -83,7 +92,7 @@
           };
           config = lib.mkIf cfg.enable {
             extraPlugins = [ cfg.package ];
-            extraPackages = [ pkgs.curl pkgs.ripgrep pkgs.gzip ];
+            extraPackages = runtimePackages pkgs;
             extraConfigLuaPre = lib.mkBefore ''
               require("straps_suite").prepare(${settings})
             '';
@@ -109,11 +118,12 @@
         plugins = [ (mkSuite pkgs) ];
         waylandSupport = false;
         luaRcContent = ''require("straps_suite").prepare({}) require("straps_suite").setup({})'';
-        wrapperArgs = [ "--prefix" "PATH" ":" (lib.makeBinPath [ pkgs.curl pkgs.ripgrep pkgs.gzip ]) ];
+        wrapperArgs = [ "--prefix" "PATH" ":" (lib.makeBinPath (runtimePackages pkgs)) ];
       };
     in {
       packages = forAllSystems (pkgs: rec {
         straps-suite = mkSuite pkgs;
+        straps-message-client = mkMessageClient pkgs;
         trynix = mkTrynix pkgs;
         default = straps-suite;
       });
@@ -122,7 +132,7 @@
         unit = mkTest pkgs "unit" "tests/run.lua";
         integration = mkTest pkgs "integration" "tests/integration.lua";
         lazy = mkTest pkgs "lazy" "tests/lazy.lua";
-        nixvim = import ./tests/nixvim.nix { inherit pkgs; inherit (inputs) nixvim; module = suiteModule; package = mkSuite pkgs; };
+        nixvim = import ./tests/nixvim.nix { inherit pkgs; inherit (inputs) nixvim; module = suiteModule; package = mkSuite pkgs; inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) straps-message-client trynix; };
       });
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {

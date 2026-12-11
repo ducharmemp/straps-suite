@@ -1,4 +1,4 @@
-{ pkgs, module, package, nixvim, invert ? 0 }:
+{ pkgs, module, package, nixvim, straps-message-client, trynix, invert ? 0 }:
 let
   inherit (pkgs) lib;
   evaluate = extra: (lib.evalModules {
@@ -26,7 +26,7 @@ let
   };
   checks = [
     (enabled.extraPlugins == [ package ])
-    (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip ])
+    (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip straps-message-client ])
     (disabled.extraPlugins == [ ] && disabled.extraPackages == [ ])
     (disabled.extraConfigLuaPre == "" && disabled.extraConfigLua == "")
     (lib.hasInfix ''require("straps_suite").prepare'' enabled.extraConfigLuaPre)
@@ -68,6 +68,13 @@ pkgs.runCommand "straps-suite-nixvim" { nativeBuildInputs = [ pkgs.neovim pkgs.c
   export XDG_CONFIG_HOME="$HOME/.config" XDG_DATA_HOME="$HOME/.local/share"
   export XDG_STATE_HOME="$HOME/.local/state" XDG_CACHE_HOME="$HOME/.cache"
   mkdir -p "$HOME"
+  ! command -v straps-message-client || exit 1
+  for editor in ${trynix} ${(builtins.head startups).package}; do
+    "$editor/bin/nvim" --headless -l ${pkgs.writeText "check-message-client.lua" ''
+      local path = vim.fn.exepath('straps-message-client')
+      assert(path == '${straps-message-client}/bin/straps-message-client', 'unexpected straps-message-client: ' .. path)
+    ''}
+  done
   ${lib.concatMapStringsSep "\n" (startup: ''
     STRAPS_SUITE_STARTUP_NVIM=${startup.package}/bin/nvim STRAPS_SUITE_STARTUP_MODE=${startup.mode} \
       nvim --headless -u NONE -l ${./lazy.lua}
