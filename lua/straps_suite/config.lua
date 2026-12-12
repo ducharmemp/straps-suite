@@ -5,15 +5,23 @@ M.modules = {
   { 'exoskeleton', 'straps_collab' },
   { 'chartifier', 'straps_chartifier' },
   { 'diagrams', 'straps_diagrams' },
+  { 'tables', 'straps_tables' },
   { 'buff', 'straps-buff' },
   { 'kagi', 'straps_kagi' },
   { 'renamer', 'straps_renamer' },
   { 'messenger', 'straps_messenger' },
   { 'management', 'straps_management' },
+  { 'render', 'straps-render' },
+  { 'eyecandy', 'straps_eyecandy' },
   { 'recipes', 'straps_recipes' },
   { 'related', 'straps_related' },
   { 'classifier', 'straps_classifier' },
 }
+
+local function semantic_defaults()
+  local dir = vim.fn.stdpath('data') .. '/straps-related'
+  return { helper = dir .. '/straps-semantic', model = dir .. '/model.onnx', tokenizer = dir .. '/tokenizer.json' }
+end
 
 function M.resolve(opts)
   assert(opts == nil or type(opts) == 'table', 'straps-suite: options must be a table')
@@ -30,10 +38,12 @@ function M.resolve(opts)
     core = { max_spawn_depth = 4, compact_keep_turns = 2,
       context_management = { enabled = false, mode = 'mechanical', trigger = 0.85, target = 0.7, keep_turns = 2,
         reserve_tokens = 4096, minimum_savings = 128, idle_compaction = false } },
-    extensions = { divergent = {}, exoskeleton = {}, chartifier = {}, diagrams = {}, buff = {}, kagi = {},
+    extensions = { divergent = {}, exoskeleton = {}, chartifier = {}, diagrams = {}, tables = {}, buff = {}, kagi = {},
       messenger = { agent_messages = true, agent_drafts = true },
       management = { auto_check = false },
-      recipes = {}, related = {}, renamer = { auto = { enabled = false } },
+      render = {},
+      eyecandy = false,
+      recipes = {}, related = { semantic = semantic_defaults() }, renamer = { auto = { enabled = false } },
       classifier = { best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true } } },
     browser = {}, keymaps = '<leader>t', attention = true,
   }
@@ -42,7 +52,9 @@ function M.resolve(opts)
     assert(value == false or type(value) == 'table', 'straps-suite: extension ' .. key .. ' must be false or a table')
   end
   cfg = vim.tbl_deep_extend('force', cfg, vim.deepcopy(opts))
+  if cfg.extensions.related and cfg.extensions.related.semantic == false then cfg.extensions.related.semantic = nil end
   assert(cfg.extensions.buff ~= false or next(cfg.browser) == nil, 'straps-suite: browser settings require the Buff extension')
+  assert(cfg.extensions.eyecandy == false or cfg.extensions.render ~= false, 'straps-suite: EyeCandy requires render')
   return cfg
 end
 

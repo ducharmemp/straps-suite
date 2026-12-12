@@ -33,7 +33,7 @@ let
   customInstall = evaluateWith (mkModule revision) { plugins.straps-suite = { enable = true; package = custom; }; };
   expectedSettings = lib.generators.toLua { } { extensions.management.revisions.straps-suite = revision; };
   managementChecks = [
-    (builtins.length package.dependencies == 14)
+    (builtins.length package.dependencies == 17)
     (!(lib.hasInfix revision customInstall.extraConfigLua))
     (lib.hasInfix expectedSettings pinned.extraConfigLuaPre)
     (lib.hasInfix expectedSettings pinned.extraConfigLua)
@@ -68,8 +68,9 @@ let
     plugins.straps-suite = {
       enable = true;
       settings = lib.optionalAttrs (mode == "disabled") {
-        extensions = { chartifier = false; diagrams = false; renamer = false; recipes = false; related = false; management = false; };
-      };
+        extensions = { chartifier = false; diagrams = false; tables = false; renamer = false; recipes = false; related = false;
+          management = false; render = false; };
+      } // lib.optionalAttrs (mode == "eyecandy") { extensions.eyecandy = { }; };
     };
     extraConfigLuaPre = lib.mkAfter ''
       vim.g.suite_prepared_before_dependencies = require('straps_suite').status().prepared
@@ -80,7 +81,7 @@ let
         and not vim.g.loaded_straps and vim.fn.exists(':BuffStart') == 0
     '' + builtins.readFile ./lazy.lua;
   };
-  startups = map (mode: { inherit mode; package = makeStartup mode; }) [ "defaults" "disabled" ];
+  startups = map (mode: { inherit mode; package = makeStartup mode; }) [ "defaults" "disabled" "eyecandy" ];
 in
 assert lib.assertMsg (builtins.all (value: value) (lib.imap1 (index: value: if index == invert then !value else value) checks))
   ("straps-suite module evaluation predicates: " + builtins.toJSON checks + "; inversion=" + toString invert);

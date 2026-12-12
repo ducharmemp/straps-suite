@@ -14,8 +14,8 @@ CONTENTS                                                *straps-suite*
     Attention               |straps-suite-attention|
     Health and tests        |straps-suite-health|
 
-straps-suite configures Straps and twelve extensions through one options table.
-It owns their setup order. Complete setup before opening any Straps session.
+Use straps-suite to configure Straps and fifteen extensions in one options
+table. The suite controls setup order. Complete setup before opening a session.
 
 The default classifier runs in auto mode and discloses each assessed call, its
 source, the working directory, computed facts, your first message, up to eight
@@ -48,6 +48,8 @@ f1bdd8eb5930eade7de888ae3431eafd0ad126b7. Install sandboxed Chromium or Chrome
 separately. Set BUFF_CHROME to its executable path when needed. The suite does
 not install a browser executable.
 
+Phone messaging requires the straps-messaging-android companion app and the
+relay in straps-messaging. The suite installs neither.
 The suite registers message_app and ask_app for the paired phone and
 messenger_draft for local drafts. Set extensions.messenger.agent_messages to
 false to disable the phone tools or extensions.messenger.agent_drafts to false
@@ -74,57 +76,51 @@ The flake input can use github:ducharmemp/straps-suite. Module options are:
     plugins.straps-suite.settings   Shared suite options.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages core, twelve extensions, and compatible Buff. Preparation
+The module packages core, fifteen extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
 Install Chromium through your system configuration.
 
-Nix uses the revisions in the suite's flake.lock. The lazy.nvim example pins
-Buff for compatibility. Pin other revisions in your lazy.nvim configuration
-or lockfile to keep them from following upstream.
-
-For lazy.nvim, put this spec in one Lua file: >lua
-    local opts = {
-      keymaps = '<leader>t',
-      extensions = { renamer = { auto = { enabled = false } } },
-    }
+For lazy.nvim, enable package discovery with the lazy source. If you already
+use the suite, run :Lazy update straps-suite before removing the old dependency
+list and init/config callbacks. Use this spec: >lua
     return {
       'ducharmemp/straps-suite',
-      lazy = false,
-      dependencies = {
-        'ducharmemp/straps',
-        'ducharmemp/straps-divergent',
-        'ducharmemp/straps-exoskeleton',
-        'ducharmemp/straps-chartifier',
-        'ducharmemp/straps-diagrams',
-        { 'ducharmemp/buff.nvim', commit = 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7' },
-        'ducharmemp/straps-buff',
-        'ducharmemp/straps-kagi',
-        'ducharmemp/straps-renamer',
-        'ducharmemp/straps-messaging',
-        'ducharmemp/straps-management',
-        'ducharmemp/straps-recipes',
-        'ducharmemp/straps-related',
-        'ducharmemp/straps-classifier',
-      },
-      init = function(plugin)
-        vim.opt.runtimepath:prepend(plugin.dir)
-        require('straps_suite').prepare(opts)
-      end,
-      config = function() require('straps_suite').setup(opts) end,
+      opts = { keymaps = '<leader>t' },
     }
 <
-Do not add dependency opts, config callbacks, or separate setup calls. init
-must prepare the suite before dependency plugin scripts run.
+For |vim.pack|, use Neovim 0.12 or newer. If you already manage the suite
+with vim.pack, run :lua vim.pack.update({ 'straps-suite' }) and accept the
+update before replacing your configuration.
+
+Add both calls to init.lua before
+plugin scripts run:                                     *straps_suite.pack.setup()*
+>lua
+    vim.pack.add({ 'https://github.com/ducharmemp/straps-suite' })
+    require('straps_suite.pack').setup({ keymaps = '<leader>t' })
+<
+Remove separate dependency declarations and setup calls, then restart Neovim.
+The first vim.pack.add() for each plugin sets its version for the session.
+Confirm installation when Neovim prompts. vim.pack.add() leaves existing
+revisions unchanged. To update pinned dependencies, run
+:lua vim.pack.update({ 'buff.nvim', 'straps-render.nvim', 'straps-related' })
+and accept the update.
+
+Both managers use the dependency
+list in lazy.lua and request the compatible Buff revision. Keep the manager's
+lockfile to reproduce other revisions. Nix uses flake.lock.
+
+Remove separate dependency setup calls. Restart Neovim and run
+:checkhealth straps_suite.
 
 ==============================================================================
 LIFECYCLE                                               *straps-suite-lifecycle*
 
 require('straps_suite').prepare({opts})                   *straps-suite.prepare()*
     Resolve options before dependency plugin scripts. Suppress Chartifier,
-    Diagrams and Renamer automatic plugin registration. Already-loaded plugin
-    flags are an error; restart Neovim if any of them ran before preparation.
+    Diagrams, Tables and Renamer automatic plugin registration. Restart Neovim
+    if any of their plugin scripts ran before preparation.
 
 require('straps_suite').setup({opts})                     *straps-suite.setup()*
     After dependencies load, set up core, Buff, enabled extensions, mappings,
@@ -136,8 +132,8 @@ Identical repeated calls are no-ops. Changed options after preparation or setup
 require a restart. Partial setup failure requires a restart; registration is
 not rolled back. Other plugin managers must preserve the same two phases.
 
-The suite owns Chartifier, Diagrams and Renamer registration after core setup. Do not
-configure individual plugin setup alongside the suite.
+The suite registers Chartifier, Diagrams, Tables and Renamer after core setup.
+Do not configure individual plugin setup alongside the suite.
 
 ==============================================================================
 CONFIGURATION                                           *straps-suite-config*
@@ -145,7 +141,7 @@ CONFIGURATION                                           *straps-suite-config*
 Only the following top-level options are accepted:
 
 core        Table passed to require('straps').setup(). Suite defaults below.
-extensions  Table keyed by the twelve short names below. false skips suite
+extensions  Table keyed by the fifteen short names below. false skips suite
             setup; a table enables setup and supplies its settings.
 browser     Table passed to require('buff').setup(); default {}. Nonempty
             browser settings require extensions.buff to remain enabled.
@@ -154,17 +150,23 @@ attention   Boolean; default true.
 
 Unknown suite keys and extension names are errors. Tables merge into suite
 defaults. Each upstream extension processes its own settings and unsupported
-options. Disabled dependencies remain installed. Chartifier, Diagrams and
-Renamer automatic plugin files remain suppressed. Commands that dependency
-plugin scripts register remain available.
+options. Disabled dependencies remain installed. The suite suppresses automatic
+registration for Chartifier, Diagrams, Tables and Renamer. Commands that
+other dependency plugin scripts register remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-All twelve extensions default to enabled:
+The suite enables every extension except EyeCandy by default. Rendering
+requires Neovim 0.12 and the Straps parser. Remove straps from other Markdown
+renderers' file types or set extensions.render = false to keep another renderer.
+
+    render      straps-render.nvim: Markdown in transcripts.
+    eyecandy    straps-eyecandy: optional home screen, menus and buttons.
     divergent   straps-divergent: conversation forks.
     exoskeleton straps-exoskeleton: shared org notebooks (Lua straps_collab).
     chartifier  straps-chartifier: numeric charts.
     diagrams    straps-diagrams: flow and sequence diagrams with file refs.
+    tables      straps-tables: sortable tables and foldable trees.
     buff        straps-buff: browser tools, with Buff configured via browser.
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
@@ -175,6 +177,19 @@ All twelve extensions default to enabled:
     classifier  straps-classifier: auto-mode classification by TypeSafe,
                 Anthropic or OpenAI (best_effort.first_judge).
 
+Nixvim, lazy.nvim and vim.pack install both Tables and EyeCandy. Tables
+registers show_table and show_tree by default. Press gf on a file reference
+in either view to open it. Set extensions.tables = false to skip registration.
+
+EyeCandy requires extensions.render. The suite sets up EyeCandy after Render.
+To enable EyeCandy, add the setting for your loader:
+
+    Nixvim      plugins.straps-suite.settings.extensions.eyecandy = {};
+    lazy.nvim   Add extensions = { eyecandy = {} } to opts.
+    vim.pack    Add extensions = { eyecandy = {} } to the table passed to
+                require('straps_suite.pack').setup().
+
+Restart Neovim and run :StrapsTour to open the practice buffer.
 Run |:StrapsUpdates| to send repository names and installed commit hashes to
 GitHub for comparison. Git checkout discovery requires Git. Automatic checks
 default to off. Set extensions.management.auto_check = true to enable them or
@@ -183,7 +198,15 @@ revision for the default package when available. An explicit table in
 extensions.management.revisions replaces the default, including an empty
 table.
 
-Related defaults to extensions.related = {}, delegating defaults to the plugin.
+Related enables semantic_search by default. Search indexes saved Lua files in
+a background process before ranking. The agent waits for results. Refreshes
+run every five minutes while the project stays current. Use :StrapsRelatedIndex
+to preload the index. Add ! to cancel indexing and stop refreshes.
+Nix supplies the helper and CodeRankEmbed files. For other installations, put
+straps-semantic, model.onnx and tokenizer.json in stdpath('data') ..
+'/straps-related' or set extensions.related.semantic.helper, .model and
+.tokenizer to absolute paths. See |straps-related-semantic| for limits.
+Set extensions.related.semantic = false to keep historical hints alone.
 The plugin defaults to five hints and accepts limits from 1 through 5.
 Lower overrides remain supported. Set extensions.related = false to skip
 registration. Related registers before the classifier. Learning and suggestions
@@ -193,10 +216,10 @@ remain unchanged.
 Eligible top-level sessions learn project-local file associations from saved
 writes and from read_file calls paired with visible glob matches in the same
 completed turn. Only read_file displays hints. Hints are untrusted path data.
-The Nix package includes SQLite and substitutes its absolute shared-library
-path into the related plugin. For lazy.nvim, install a loadable SQLite shared
-library or set STRAPS_RELATED_SQLITE_LIB to its absolute
-path. Consult straps-related documentation for eligibility and storage details.
+The Nix package supplies SQLite to Related and Recipes. For lazy.nvim and
+vim.pack, install a loadable SQLite shared library or set both
+STRAPS_RELATED_SQLITE_LIB and STRAPS_RECIPES_SQLITE_LIB to its absolute path.
+Consult straps-related documentation for eligibility and storage details.
 
 Renamer defaults to auto.enabled = false. :StrapsRenameAuto remains available
 and sends a transcript excerpt to the session's provider when invoked.

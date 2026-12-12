@@ -26,7 +26,8 @@ if not child then
     return result, (result.stdout or '') .. (result.stderr or '')
   end
   local ok, err = xpcall(function()
-    for _, which in ipairs(vim.env.STRAPS_SUITE_STARTUP_MODE and { vim.env.STRAPS_SUITE_STARTUP_MODE } or { 'defaults', 'disabled' }) do
+    local modes = { 'defaults', 'disabled', 'eyecandy' }
+    for _, which in ipairs(vim.env.STRAPS_SUITE_STARTUP_MODE and { vim.env.STRAPS_SUITE_STARTUP_MODE } or modes) do
       local result, output = run(which, negate)
       assert(result.code == 0, which .. ': ' .. output)
       local total = tonumber(output:match('SUITE_STARTUP_ASSERTIONS=(%d+)'))
@@ -53,42 +54,73 @@ vim.notify = function(message, level, opts)
   return notify(message, level, opts)
 end
 
+local pin, render_pin, discovered
 if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   local sources = vim.json.decode((assert(vim.env.STRAPS_SUITE_SOURCES, 'missing STRAPS_SUITE_SOURCES')))
-  vim.opt.runtimepath:prepend(assert(vim.env.STRAPS_SUITE_LAZY, 'missing STRAPS_SUITE_LAZY'))
-  local dependencies = {}
-  for _, name in ipairs({ 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams',
-    'straps-management',
-    'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }) do
-    dependencies[#dependencies + 1] = { name = name, dir = assert(sources[name]), lazy = true }
-  end
+  sources['buff.nvim'], sources.buff = sources.buff, nil
+  sources['straps-render.nvim'], sources['straps-render'] = sources['straps-render'], nil
+  vim.api.nvim_create_autocmd('SourcePre', { pattern = '*/plugin/*', callback = function()
+    if vim.g.suite_prepared_before_dependencies == nil then
+      local suite = package.loaded.straps_suite
+      vim.g.suite_prepared_before_dependencies = suite ~= nil and suite.status().prepared
+    end
+  end })
   local opts = mode == 'disabled' and {
-    extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false, management = false },
-  } or {}
-  require('lazy').setup({ {
-    name = 'straps-suite', dir = root, lazy = false, dependencies = dependencies,
-    init = function(plugin)
-      vim.opt.runtimepath:prepend(plugin.dir)
-      require('straps_suite').prepare(opts)
-      vim.g.suite_prepared_before_dependencies = not vim.g.loaded_straps and vim.fn.exists(':BuffStart') == 0
-    end,
-    config = function() require('straps_suite').setup(opts) end,
-  } }, {
-    local_spec = false, install = { missing = false }, checker = { enabled = false },
-    change_detection = { enabled = false }, rocks = { enabled = false }, pkg = { enabled = false },
-    lockfile = vim.fn.stdpath('config') .. '/lazy-lock.json',
-  })
+    extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
+      management = false, render = false },
+  } or mode == 'eyecandy' and { extensions = { eyecandy = {} } } or {}
+  if vim.env.STRAPS_SUITE_MANAGER == 'pack' then
+    sources['straps-suite'] = root
+    local lock = { plugins = {} }
+    for name, source in pairs(sources) do
+      local dir = vim.fn.stdpath('data') .. '/site/pack/core/opt/' .. name
+      vim.fn.mkdir(dir, 'p')
+      for entry in vim.fs.dir(source) do
+        assert(vim.uv.fs_symlink(source .. '/' .. entry, dir .. '/' .. entry))
+      end
+      lock.plugins[name] = { src = 'https://github.com/ducharmemp/' .. name, rev = string.rep('0', 40) }
+    end
+    vim.fn.mkdir(vim.fn.stdpath('config'), 'p')
+    vim.fn.writefile({ vim.json.encode(lock) }, vim.fn.stdpath('config') .. '/nvim-pack-lock.json')
+    vim.pack.add({ 'https://github.com/ducharmemp/straps-suite' })
+    require('straps_suite.pack').setup(opts)
+    discovered = 0
+    for _, plugin in ipairs(vim.pack.get(nil, { info = false })) do
+      if plugin.active and plugin.spec.name ~= 'straps-suite' then discovered = discovered + 1 end
+      if plugin.spec.name == 'buff.nvim' then pin = plugin.spec.version end
+      if plugin.spec.name == 'straps-render.nvim' then render_pin = plugin.spec.version end
+    end
+  else
+    vim.opt.runtimepath:prepend(assert(vim.env.STRAPS_SUITE_LAZY, 'missing STRAPS_SUITE_LAZY'))
+    local specs = { { 'ducharmemp/straps-suite', dir = root, opts = opts } }
+    for name, dir in pairs(sources) do
+      specs[#specs + 1] = { 'ducharmemp/' .. name, dir = dir, optional = true }
+    end
+    require('lazy').setup(specs, {
+      local_spec = false, install = { missing = false }, checker = { enabled = false },
+      change_detection = { enabled = false }, rocks = { enabled = false },
+      lockfile = vim.fn.stdpath('config') .. '/lazy-lock.json',
+    })
+    local plugins = require('lazy.core.config').plugins
+    discovered = #(plugins['straps-suite'].dependencies or {})
+    pin = plugins['buff.nvim'] and plugins['buff.nvim'].commit
+    render_pin = plugins['straps-render.nvim'] and plugins['straps-render.nvim'].commit
+  end
 end
 
-vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
+vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_wrap(function()
   local ok, err = xpcall(function()
     local registry = require('straps.registry')
-    check(vim.v.vim_did_enter == 1, 'assertions run at VimEnter')
+    check(vim.v.vim_did_enter == 1, 'assertions run after VimEnter')
     check(#errors == 0 and vim.v.errmsg == '', 'startup has no errors: ' .. table.concat(errors, '; ') .. vim.v.errmsg)
     check(require('straps_suite').status().configured, 'suite configured')
     check(vim.g.suite_prepared_before_dependencies == true, 'prepare precedes dependency plugin scripts')
     if vim.env.STRAPS_SUITE_STARTUP_NVIM then
       check(vim.g.suite_configured_before_dependencies == true, 'Nixvim setup precedes dependency plugin scripts')
+    else
+      check(discovered == 17, 'manager discovered all suite dependencies')
+      check(pin == 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7', 'manager requested compatible Buff')
+      check(render_pin == '9b92af970038fb52dde7d091ed0fd9eb3eafd465', 'manager requested compatible Render')
     end
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
@@ -96,11 +128,33 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     check(vim.fn.exists(':StrapsUpdates') == (mode == 'disabled' and 0 or 2), 'management command follows suite settings')
     check(vim.g.loaded_straps_chartifier == true, 'chartifier automatic setup suppressed')
     check(vim.g.loaded_straps_diagrams == true, 'diagrams automatic setup suppressed')
+    check(vim.g.loaded_straps_tables == true, 'tables automatic setup suppressed')
+    check(require('straps_eyecandy').ready() == (mode == 'eyecandy'), 'EyeCandy runs only on request')
+    for _, name in ipairs({ 'tool.show_table', 'tool.show_tree' }) do
+      check((registry.get(name) ~= nil) == (mode ~= 'disabled'), name .. ' follows suite settings after VimEnter')
+    end
     check(vim.g.loaded_straps_renamer == true, 'renamer automatic setup suppressed')
     for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.buff_operate', 'tool.search', 'hook.guard.classifier' }) do
       check(registry.get(marker) ~= nil, 'registered ' .. marker)
     end
     check(require('buff').state() == 'stopped', 'no browser started')
+    check(vim.fn.isdirectory(vim.fn.stdpath('state') .. '/straps-related/semantic') == 0, 'startup skips indexing')
+    if vim.env.STRAPS_SUITE_STARTUP_NVIM and mode == 'defaults' then
+      local semantic = require('straps_related').config().semantic
+      check(vim.fn.executable(semantic.helper) == 1, 'packaged semantic helper')
+      check(vim.fn.filereadable(semantic.model) == 1, 'packaged model')
+      check(vim.fn.filereadable(semantic.tokenizer) == 1, 'packaged tokenizer')
+      if not negate or negate == count + 1 then
+        local root = vim.fn.tempname()
+        vim.fn.mkdir(root, 'p')
+        vim.fn.writefile({ 'return function() return 1 end' }, root .. '/sample.lua')
+        local result = vim.system({ semantic.helper, 'index', root, root .. '/state', semantic.model, semantic.tokenizer }):wait(60000)
+        vim.fn.delete(root, 'rf')
+        check(result.code == 0 and vim.json.decode(result.stdout).indexed == 1, 'packaged inference: ' .. result.stderr)
+      else
+        count = count + 1
+      end
+    end
     for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
     end
@@ -121,9 +175,23 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
       check(registry.get('fn.renamer_excerpt') ~= nil, 'renamer function registered')
       check(require('straps_renamer').config.auto.enabled == false, 'automatic renaming disabled by default')
     end
+    check(vim.fn.exists(':StrapsRenderRefresh') == (mode == 'disabled' and 0 or 2), 'renderer follows suite settings')
+    if vim.env.STRAPS_SUITE_STARTUP_NVIM and mode == 'defaults' then
+      local buf = vim.api.nvim_create_buf(false, true)
+      vim.api.nvim_buf_set_lines(buf, 0, -1, false, { '%%[straps:assistant]%%', '**hello**' })
+      vim.bo[buf].filetype = 'straps'
+      check(vim.wait(1000, function()
+        local ns = vim.api.nvim_get_namespaces()['straps-render:markdown']
+        if not ns then return false end
+        for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(buf, ns, 0, -1, { details = true })) do
+          if mark[2] == 1 and mark[3] == 2 and mark[4].hl_group == 'StrapsRenderBold' then return true end
+        end
+        return false
+      end), 'renderer decorates the assistant message')
+    end
     check(vim.fn.filereadable(vim.fn.stdpath('config') .. '/lazy-lock.json') == 0, 'no lazy lock file written')
     print('SUITE_STARTUP_ASSERTIONS=' .. count)
   end, debug.traceback)
   if not ok then io.stderr:write(err .. '\n'); vim.cmd('cquit 1') end
   vim.cmd('qa!')
-end })
+end) })

@@ -1,7 +1,7 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
-  'straps-management',
+  'straps-management', 'straps-render', 'straps-eyecandy', 'straps-tables',
   'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }
 local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
@@ -68,6 +68,7 @@ local function exercise()
       local eco = vim.env.STRAPS_SUITE_ECO_ROOT or vim.fn.fnamemodify(suite_root, ':h')
       sources = {}
       for _, name in ipairs(names) do sources[name] = eco .. '/' .. name end
+      sources['straps-render'] = eco .. '/straps-render.nvim'
       if not vim.uv.fs_stat(sources['straps-messaging']) then
         sources['straps-messaging'] = eco .. '/straps-message-protocol'
       end
@@ -89,11 +90,13 @@ local function exercise()
       return
     end
     local opts = mode == 'disabled' and {
-      extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false, management = false },
+      extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
+        management = false },
     }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
+    check(vim.g.loaded_straps_tables == true, 'prepare suppresses the tables plugin script')
     vim.cmd('runtime! plugin/**/*.lua')
     if mode == 'conflict' then
       local accepted, failure = pcall(suite.setup, { core = { compact_keep_turns = 3 } })
@@ -115,6 +118,7 @@ local function exercise()
     for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
     end
+    check((registry.get('tool.semantic_search') ~= nil) == (mode ~= 'disabled'), 'semantic search follows related')
     if mode ~= 'disabled' then
       for _, event in ipairs({ 'on_run_start', 'after_tool', 'after_write', 'on_run_end' }) do
         check(registry.get('hook.' .. event .. '.related') ~= nil, 'related subscriber ' .. event)
@@ -163,6 +167,8 @@ local function exercise()
       check(registry.get('hook.after_tool.related') == nil, 'disabled related has no subscriber')
       check(registry.get('tool.show_chart') == nil, 'disabled chartifier has no tool')
       check(registry.get('tool.show_diagram') == nil, 'disabled diagrams has no tool')
+      check(registry.get('tool.show_table') == nil, 'disabled tables has no table tool')
+      check(registry.get('tool.show_tree') == nil, 'disabled tables has no tree tool')
       check(registry.get('fn.renamer_excerpt') == nil, 'disabled renamer has no registry functions')
       check(vim.fn.exists(':StrapsRenameAuto') == 0, 'disabled renamer has no command')
       local automatic = vim.tbl_filter(function(autocmd) return autocmd.group_name == 'straps_renamer_auto' end,
@@ -173,9 +179,14 @@ local function exercise()
       return
     end
     for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.show_chart', 'tool.show_diagram',
+      'tool.show_table', 'tool.show_tree',
       'tool.buff_operate', 'tool.search', 'fn.renamer_excerpt', 'hook.guard.classifier' }) do
       check(registry.get(marker) ~= nil, 'extension registry marker ' .. marker)
     end
+    local opened = require('straps_tables').show_table({ columns = { 'name' }, rows = { { 'sample' } } })
+    check(vim.startswith(opened, 'opened a table'), 'show_table opens a table: ' .. tostring(opened))
+    local views = vim.fn.getwininfo()
+    check(vim.iter(views):any(function(view) return vim.bo[view.bufnr].filetype == 'strapstable' end), 'table split visible')
     check(require('straps_classifier').installed == true, 'classifier installed')
     check(require('straps_classifier').config.best_effort.auto == true, 'classifier runs in auto mode')
     local recipe_project = temporary .. '/recipe-project'

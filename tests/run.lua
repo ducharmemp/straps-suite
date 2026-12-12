@@ -23,7 +23,8 @@ end
 local checks = 0
 local function check(value, message)
   checks = checks + 1
-  if message:find('related', 1, true) or message:find('recipes', 1, true) or message:find('management', 1, true) then
+  if message:find('related', 1, true) or message:find('recipes', 1, true) or message:find('management', 1, true)
+    or message:find('tables', 1, true) or message:find('EyeCandy', 1, true) then
     print('UNIT_COUNTERFACTUAL_ASSERTION=' .. checks)
   end
   if tonumber(vim.env.STRAPS_SUITE_NEGATE) == checks then value = not value end
@@ -45,12 +46,18 @@ check(cfg.core.auto_compact_tokens == nil and cfg.core.auto_compact_bytes == nil
 check(cfg.extensions.renamer.auto.enabled == false, 'automatic rename disabled')
 check(cfg.extensions.messenger.agent_messages == true, 'messenger phone tools enabled')
 check(cfg.extensions.messenger.agent_drafts == true, 'messenger draft tool enabled')
+check(vim.deep_equal(cfg.extensions.tables, {}), 'tables enabled with upstream defaults')
+check(cfg.extensions.eyecandy == false, 'EyeCandy disabled by default')
+rejects(function() config.resolve({ extensions = { render = false, eyecandy = {} } }) end, 'EyeCandy requires render')
 check(vim.deep_equal(cfg.extensions.recipes, {}), 'recipes enabled with upstream defaults')
 check(config.resolve({ extensions = { recipes = false } }).extensions.recipes == false, 'recipes opt-out is preserved')
 check(config.resolve({ extensions = { management = false } }).extensions.management == false, 'management opt-out')
 local automatic = config.resolve({ extensions = { management = { auto_check = true } } })
 check(automatic.extensions.management.auto_check == true, 'management automatic checks require opt-in')
-check(vim.deep_equal(cfg.extensions.related, {}), 'related delegates defaults to plugin')
+local dir = vim.fn.stdpath('data') .. '/straps-related/'
+check(vim.deep_equal(cfg.extensions.related.semantic, { helper = dir .. 'straps-semantic', model = dir .. 'model.onnx',
+  tokenizer = dir .. 'tokenizer.json' }), 'related semantic search defaults')
+check(vim.deep_equal(config.resolve({ extensions = { related = { semantic = false } } }).extensions.related, {}), 'related history alone')
 check(config.resolve({ extensions = { related = { limit = 1 } } }).extensions.related.limit == 1, 'related limit override')
 check(cfg.extensions.classifier.cutoffs == nil, 'no personal hazard bypass')
 check(vim.deep_equal(cfg.extensions.classifier, { best_effort = { enabled = true, acknowledge_risk = true,
@@ -90,6 +97,7 @@ for _, item in ipairs(config.modules) do
     if name == 'management' then package.loaded.straps_management.received = opts end
     if name == 'recipes' then package.loaded.straps_recipes.received = opts end
     if name == 'related' then package.loaded.straps_related.received = opts end
+    if name == 'tables' or name == 'eyecandy' then package.loaded[item[2]].received = opts end
     if name == 'classifier' and install_failure then package.loaded.straps_classifier.installed = false end
   end }
 end
@@ -97,6 +105,7 @@ local function fresh()
   package.loaded.straps_suite = nil
   vim.g.loaded_straps_chartifier = nil
   vim.g.loaded_straps_diagrams = nil
+  vim.g.loaded_straps_tables = nil
   vim.g.loaded_straps_renamer = nil
   return require('straps_suite')
 end
@@ -105,15 +114,18 @@ local suite = fresh()
 suite.prepare(opts)
 check(vim.g.loaded_straps_chartifier == true and vim.g.loaded_straps_diagrams == true and vim.g.loaded_straps_renamer == true,
   'automatic plugin scripts suppressed')
+check(vim.g.loaded_straps_tables == true, 'prepare suppresses tables automatic setup')
 rejects(function() suite.setup({ attention = false }) end, 'configuration changed')
 suite.setup(opts)
 check(calls[1] == 'core' and calls[2] == 'browser', 'core/browser setup order')
 check(calls[#calls] == 'classifier', 'classifier after extensions')
+check(vim.deep_equal(package.loaded.straps_tables.received, {}), 'tables upstream defaults reach module')
+check(not vim.tbl_contains(calls, 'eyecandy'), 'EyeCandy setup skipped by default')
 check(package.loaded.straps_management.received.auto_check == false, 'management defaults to manual checks')
 check(calls[#calls - 2] == 'recipes', 'recipes immediately before related and classifier')
 check(vim.deep_equal(package.loaded.straps_recipes.received, {}), 'recipes upstream defaults reach module')
 check(calls[#calls - 1] == 'related', 'related immediately before classifier')
-check(vim.deep_equal(package.loaded.straps_related.received, {}), 'related upstream defaults reach module')
+check(vim.deep_equal(package.loaded.straps_related.received, cfg.extensions.related), 'semantic settings reach related')
 check(package.loaded.straps.config.context_management.enabled == false, 'context passed to core')
 local count = #calls
 suite.setup(opts)
@@ -124,12 +136,17 @@ check(suite.status().configuration.core.max_spawn_depth == 4, 'status configurat
 check(status.configured == true, 'completed state')
 suite = fresh()
 vim.g.loaded_straps_renamer = true
-rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams and renamer')
+rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams, tables and renamer')
 check(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_diagrams, 'late prepare makes no partial suppression')
 suite = fresh()
 vim.g.loaded_straps_diagrams = true
-rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams and renamer')
+rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams, tables and renamer')
 check(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_renamer, 'late diagrams prepare makes no partial suppression')
+suite = fresh()
+vim.g.loaded_straps_tables = true
+rejects(function() suite.prepare(opts) end, 'before chartifier, diagrams, tables and renamer')
+check(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_diagrams and not vim.g.loaded_straps_renamer,
+  'late tables prepare makes no partial suppression')
 suite = fresh()
 frozen = true
 rejects(function() suite.setup(opts) end, 'precede sessions')
@@ -151,7 +168,12 @@ check(suite.status().failure:find('setup exploded', 1, true) ~= nil, 'partial fa
 setup_error = false
 suite = fresh()
 calls = {}
-suite.setup(vim.tbl_extend('force', opts, { extensions = { recipes = false } }))
+suite.setup(vim.tbl_extend('force', opts, { extensions = { recipes = false, tables = false, eyecandy = {} } }))
+check(not vim.tbl_contains(calls, 'tables'), 'tables setup skipped with explicit opt-out')
+check(vim.g.loaded_straps_tables == true, 'tables opt-out suppresses plugin script')
+check(vim.deep_equal(package.loaded.straps_eyecandy.received, {}), 'EyeCandy accepts empty options')
+local render = vim.fn.index(calls, 'render')
+check(render >= 0 and vim.fn.index(calls, 'eyecandy') > render, 'EyeCandy setup follows render')
 check(not vim.tbl_contains(calls, 'recipes'), 'recipes setup skipped with explicit opt-out')
 check(calls[#calls] == 'classifier', 'recipes opt-out keeps classifier setup')
 suite = fresh()
