@@ -1,6 +1,7 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
+  'straps-management',
   'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }
 local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
@@ -88,7 +89,7 @@ local function exercise()
       return
     end
     local opts = mode == 'disabled' and {
-      extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false },
+      extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false, management = false },
     }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
@@ -104,6 +105,7 @@ local function exercise()
     suite.setup(opts)
     local registry = require('straps.registry')
     check(suite.status().configured, 'suite configured after real plugin startup')
+    check(vim.fn.exists(':StrapsUpdates') == (mode == 'disabled' and 0 or 2), 'management command follows suite settings')
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')

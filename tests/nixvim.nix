@@ -1,7 +1,8 @@
-{ pkgs, module, package, nixvim, straps-message-client, trynix, invert ? 0 }:
+{ pkgs, module, mkModule, package, nixvim, straps-message-client, trynix, invert ? 0 }:
 let
   inherit (pkgs) lib;
-  evaluate = extra: (lib.evalModules {
+  evaluate = evaluateWith module;
+  evaluateWith = selected: extra: (lib.evalModules {
     specialArgs = { inherit pkgs; };
     modules = [
       ({ lib, ... }: {
@@ -12,7 +13,7 @@ let
           extraConfigLua = lib.mkOption { type = lib.types.lines; default = ""; };
         };
       })
-      module
+      selected
       extra
     ];
   }).config;
@@ -24,6 +25,26 @@ let
     extraConfigLuaPre = "suite_pre_marker = true";
     extraConfigLua = "suite_setup_marker = true";
   };
+  revision = "0123456789abcdef0123456789abcdef01234567";
+  configured = rev: settings: evaluateWith (mkModule rev) { plugins.straps-suite = { enable = true; inherit settings; }; };
+  pinned = configured revision { };
+  withManagement = management: (configured revision { extensions = { inherit management; }; }).extraConfigLua;
+  explicit = withManagement { revisions.straps = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"; };
+  customInstall = evaluateWith (mkModule revision) { plugins.straps-suite = { enable = true; package = custom; }; };
+  expectedSettings = lib.generators.toLua { } { extensions.management.revisions.straps-suite = revision; };
+  managementChecks = [
+    (builtins.length package.dependencies == 14)
+    (!(lib.hasInfix revision customInstall.extraConfigLua))
+    (lib.hasInfix expectedSettings pinned.extraConfigLuaPre)
+    (lib.hasInfix expectedSettings pinned.extraConfigLua)
+    (!(lib.hasInfix "revisions" (configured null { }).extraConfigLua))
+    (!(lib.hasInfix revision (withManagement false)))
+    (!(lib.hasInfix revision (withManagement { revisions = { }; })))
+    (!(lib.hasInfix revision explicit))
+    (lib.hasInfix "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" explicit)
+  ];
+  passes = values: builtins.all (value: value) values;
+  inversions = lib.imap1 (i: _: !(passes (lib.imap1 (j: value: if i == j then !value else value) managementChecks))) managementChecks;
   checks = [
     (enabled.extraPlugins == [ package ])
     (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip straps-message-client ])
@@ -38,7 +59,7 @@ let
     (lib.hasPrefix "suite_setup_marker = true" overridden.extraConfigLua)
     (lib.hasSuffix "})\n" overridden.extraConfigLua)
     (overridden.extraPlugins == [ custom ])
-    (builtins.length package.dependencies == 13)
+    (passes managementChecks && passes inversions)
     (!(enabled.plugins ? straps) && !(enabled.plugins ? buff))
   ];
   makeStartup = mode: nixvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.makeNixvim {
@@ -47,7 +68,7 @@ let
     plugins.straps-suite = {
       enable = true;
       settings = lib.optionalAttrs (mode == "disabled") {
-        extensions = { chartifier = false; diagrams = false; renamer = false; recipes = false; related = false; };
+        extensions = { chartifier = false; diagrams = false; renamer = false; recipes = false; related = false; management = false; };
       };
     };
     extraConfigLuaPre = lib.mkAfter ''

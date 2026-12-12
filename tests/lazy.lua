@@ -58,11 +58,12 @@ if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   vim.opt.runtimepath:prepend(assert(vim.env.STRAPS_SUITE_LAZY, 'missing STRAPS_SUITE_LAZY'))
   local dependencies = {}
   for _, name in ipairs({ 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams',
+    'straps-management',
     'straps-divergent', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }) do
     dependencies[#dependencies + 1] = { name = name, dir = assert(sources[name]), lazy = true }
   end
   local opts = mode == 'disabled' and {
-    extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false },
+    extensions = { chartifier = false, diagrams = false, renamer = false, recipes = false, related = false, management = false },
   } or {}
   require('lazy').setup({ {
     name = 'straps-suite', dir = root, lazy = false, dependencies = dependencies,
@@ -92,6 +93,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = function()
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')
+    check(vim.fn.exists(':StrapsUpdates') == (mode == 'disabled' and 0 or 2), 'management command follows suite settings')
     check(vim.g.loaded_straps_chartifier == true, 'chartifier automatic setup suppressed')
     check(vim.g.loaded_straps_diagrams == true, 'diagrams automatic setup suppressed')
     check(vim.g.loaded_straps_renamer == true, 'renamer automatic setup suppressed')

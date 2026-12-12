@@ -14,7 +14,7 @@ CONTENTS                                                *straps-suite*
     Attention               |straps-suite-attention|
     Health and tests        |straps-suite-health|
 
-straps-suite configures Straps and eleven extensions through one options table.
+straps-suite configures Straps and twelve extensions through one options table.
 It owns their setup order. Complete setup before opening any Straps session.
 
 The default classifier runs in auto mode and discloses each assessed call, its
@@ -74,7 +74,7 @@ The flake input can use github:ducharmemp/straps-suite. Module options are:
     plugins.straps-suite.settings   Shared suite options.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages core, eleven extensions, and compatible Buff. Preparation
+The module packages core, twelve extensions, and compatible Buff. Preparation
 runs through extraConfigLuaPre, followed by setup in extraConfigLua. Both run
 with dependency modules available before dependency plugin scripts. Remove
 separate core, extension, and Buff setup modules to avoid duplicate setup.
@@ -103,6 +103,7 @@ For lazy.nvim, put this spec in one Lua file: >lua
         'ducharmemp/straps-kagi',
         'ducharmemp/straps-renamer',
         'ducharmemp/straps-messaging',
+        'ducharmemp/straps-management',
         'ducharmemp/straps-recipes',
         'ducharmemp/straps-related',
         'ducharmemp/straps-classifier',
@@ -144,7 +145,7 @@ CONFIGURATION                                           *straps-suite-config*
 Only the following top-level options are accepted:
 
 core        Table passed to require('straps').setup(). Suite defaults below.
-extensions  Table keyed by the eleven short names below. false skips suite
+extensions  Table keyed by the twelve short names below. false skips suite
             setup; a table enables setup and supplies its settings.
 browser     Table passed to require('buff').setup(); default {}. Nonempty
             browser settings require extensions.buff to remain enabled.
@@ -154,12 +155,12 @@ attention   Boolean; default true.
 Unknown suite keys and extension names are errors. Tables merge into suite
 defaults. Each upstream extension processes its own settings and unsupported
 options. Disabled dependencies remain installed. Chartifier, Diagrams and
-Renamer automatic plugin files remain suppressed; other upstream commands
-remain available.
+Renamer automatic plugin files remain suppressed. Commands that dependency
+plugin scripts register remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-All eleven extensions default to enabled:
+All twelve extensions default to enabled:
     divergent   straps-divergent: conversation forks.
     exoskeleton straps-exoskeleton: shared org notebooks (Lua straps_collab).
     chartifier  straps-chartifier: numeric charts.
@@ -168,10 +169,19 @@ All eleven extensions default to enabled:
     kagi        straps-kagi: hosted search and page extraction.
     renamer     straps-renamer: model-generated session titles.
     messenger   straps-messaging: encrypted message inbox and composer.
+    management  straps-management: check for Straps updates.
     recipes     straps-recipes: suggestions for recurring read-tool sequences.
     related     straps-related: project-local historical file associations.
     classifier  straps-classifier: auto-mode classification by TypeSafe,
                 Anthropic or OpenAI (best_effort.first_judge).
+
+Run |:StrapsUpdates| to send repository names and installed commit hashes to
+GitHub for comparison. Git checkout discovery requires Git. Automatic checks
+default to off. Set extensions.management.auto_check = true to enable them or
+extensions.management = false to omit the command. Nixvim supplies the suite
+revision for the default package when available. An explicit table in
+extensions.management.revisions replaces the default, including an empty
+table.
 
 Related defaults to extensions.related = {}, delegating defaults to the plugin.
 The plugin defaults to five hints and accepts limits from 1 through 5.

@@ -17,13 +17,13 @@ if vim.env.STRAPS_SUITE_UNIT_CHILD ~= '1' then
     assert(code ~= 0 and output:find('unit assertion ' .. index .. ':', 1, true),
       ('unit counterfactual %d did not fail at its assertion: %s'):format(index, output))
   end
-  print(('straps-suite unit: %d assertions; %d related/recipes assertion counterfactuals passed'):format(total, #counterfactuals))
+  print(('straps-suite unit: %d assertions; %d extension assertion counterfactuals passed'):format(total, #counterfactuals))
   return
 end
 local checks = 0
 local function check(value, message)
   checks = checks + 1
-  if message:find('related', 1, true) or message:find('recipes', 1, true) then
+  if message:find('related', 1, true) or message:find('recipes', 1, true) or message:find('management', 1, true) then
     print('UNIT_COUNTERFACTUAL_ASSERTION=' .. checks)
   end
   if tonumber(vim.env.STRAPS_SUITE_NEGATE) == checks then value = not value end
@@ -47,6 +47,9 @@ check(cfg.extensions.messenger.agent_messages == true, 'messenger phone tools en
 check(cfg.extensions.messenger.agent_drafts == true, 'messenger draft tool enabled')
 check(vim.deep_equal(cfg.extensions.recipes, {}), 'recipes enabled with upstream defaults')
 check(config.resolve({ extensions = { recipes = false } }).extensions.recipes == false, 'recipes opt-out is preserved')
+check(config.resolve({ extensions = { management = false } }).extensions.management == false, 'management opt-out')
+local automatic = config.resolve({ extensions = { management = { auto_check = true } } })
+check(automatic.extensions.management.auto_check == true, 'management automatic checks require opt-in')
 check(vim.deep_equal(cfg.extensions.related, {}), 'related delegates defaults to plugin')
 check(config.resolve({ extensions = { related = { limit = 1 } } }).extensions.related.limit == 1, 'related limit override')
 check(cfg.extensions.classifier.cutoffs == nil, 'no personal hazard bypass')
@@ -84,6 +87,7 @@ for _, item in ipairs(config.modules) do
     calls[#calls + 1] = name
     if setup_error then error('setup exploded') end
     if name == 'renamer' then check(opts.auto.enabled == false, 'rename opts reach module') end
+    if name == 'management' then package.loaded.straps_management.received = opts end
     if name == 'recipes' then package.loaded.straps_recipes.received = opts end
     if name == 'related' then package.loaded.straps_related.received = opts end
     if name == 'classifier' and install_failure then package.loaded.straps_classifier.installed = false end
@@ -105,6 +109,7 @@ rejects(function() suite.setup({ attention = false }) end, 'configuration change
 suite.setup(opts)
 check(calls[1] == 'core' and calls[2] == 'browser', 'core/browser setup order')
 check(calls[#calls] == 'classifier', 'classifier after extensions')
+check(package.loaded.straps_management.received.auto_check == false, 'management defaults to manual checks')
 check(calls[#calls - 2] == 'recipes', 'recipes immediately before related and classifier')
 check(vim.deep_equal(package.loaded.straps_recipes.received, {}), 'recipes upstream defaults reach module')
 check(calls[#calls - 1] == 'related', 'related immediately before classifier')

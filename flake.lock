@@ -108,6 +108,7 @@
         "straps-divergent": "straps-divergent",
         "straps-exoskeleton": "straps-exoskeleton",
         "straps-kagi": "straps-kagi",
+        "straps-management": "straps-management",
         "straps-messaging": "straps-messaging",
         "straps-recipes": "straps-recipes",
         "straps-related": "straps-related",
@@ -247,6 +248,23 @@
         "owner": "ducharmemp",
         "repo": "straps-kagi",
         "rev": "c077d4e19863fefc6957aa1fdaa14aa5d76b0c8c",
+        "type": "github"
+      }
+    },
+    "straps-management": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797106727,
+        "narHash": "sha256-XxS7ZAjwhPn7g2aJX/hbjA98RH/r/tJfdLCCCHAHvPQ=",
+        "owner": "ducharmemp",
+        "repo": "straps-management",
+        "rev": "26202bfa59db7bad7ffabfad5c318956b78b6bf6",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ducharmemp",
+        "repo": "straps-management",
+        "rev": "26202bfa59db7bad7ffabfad5c318956b78b6bf6",
         "type": "github"
       }
     },

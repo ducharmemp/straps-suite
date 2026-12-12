@@ -11,6 +11,7 @@
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/2eccda6a8ce62ad6f48d2d6b0cf8c416b39b0272"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/c8fc81deb7180fec74769224bf15178658ce9ca5"; flake = false; };
     straps-recipes = { url = "github:ducharmemp/straps-recipes/fd0315bbf2e1bca50bb012f6228e068b420b9830"; flake = false; };
+    straps-management = { url = "github:ducharmemp/straps-management/26202bfa59db7bad7ffabfad5c318956b78b6bf6"; flake = false; };
     straps-related = { url = "github:ducharmemp/straps-related/275210e5ffedbe4fbdc62e67ecc3b1cd9032258e"; flake = false; };
     straps-classifier = { url = "github:ducharmemp/straps-classifier/02538683a4f74f589d9eefb9ee25f3e2bf5171bb"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/8618c4dc53f756b07f19533a1cfffdd4bcbd0a73"; flake = false; };
@@ -26,7 +27,7 @@
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "straps-recipes" "straps-related" "buff" ];
+      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "straps-management" "straps-recipes" "straps-related" "buff" ];
       mkMessageClient = pkgs: pkgs.rustPlatform.buildRustPackage rec {
         pname = "straps-message-client";
         src = inputs.straps-messaging + "/rust";
@@ -72,10 +73,15 @@
         dependencies = mkDependencies pkgs;
         meta.license = lib.licenses.mit;
       };
-      suiteModule = { config, lib, pkgs, ... }:
+      suiteModule = mkModule (self.rev or null);
+      mkModule = revision: { config, lib, pkgs, ... }:
         let
           cfg = config.plugins.straps-suite;
-          settings = lib.generators.toLua { } cfg.settings;
+          management = cfg.settings.extensions.management or { };
+          supplyRevision = revision != null && cfg.package == mkSuite pkgs && builtins.isAttrs management && !(management ? revisions);
+          settings = lib.generators.toLua { } (lib.recursiveUpdate cfg.settings (lib.optionalAttrs supplyRevision {
+            extensions.management.revisions.straps-suite = revision;
+          }));
         in {
           options.plugins.straps-suite = {
             enable = lib.mkEnableOption "the coordinated Straps plugin suite";
@@ -132,7 +138,7 @@
         unit = mkTest pkgs "unit" "tests/run.lua";
         integration = mkTest pkgs "integration" "tests/integration.lua";
         lazy = mkTest pkgs "lazy" "tests/lazy.lua";
-        nixvim = import ./tests/nixvim.nix { inherit pkgs; inherit (inputs) nixvim; module = suiteModule; package = mkSuite pkgs; inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) straps-message-client trynix; };
+        nixvim = import ./tests/nixvim.nix { inherit pkgs mkModule; inherit (inputs) nixvim; module = suiteModule; package = mkSuite pkgs; inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) straps-message-client trynix; };
       });
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {

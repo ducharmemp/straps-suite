@@ -1,6 +1,6 @@
 # straps-suite
 
-straps-suite configures Straps and eleven extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
+straps-suite configures Straps and twelve extensions through one options table. It owns setup order, optional keymaps, and attention status. Configure the suite before opening a Straps session.
 
 The default classifier runs in auto mode: it sends each assessed tool call, the tool's source, the working directory, computed facts, your first message in the session, up to eight earlier messages that limit, defer, cancel or sign off on the work, your last four messages, your `ask_user` answers, the last 2000 bytes of the agent message your latest message replies to and any `environment` entries you set to the selected adapter, [TypeSafe](https://typesafe.ai) by default or Anthropic or OpenAI with `best_effort.first_judge`, before the human approval dialog. A call the first judge allows but scores as possibly risky, or blocks without being sure, goes with the same data to a second judge, Anthropic by default (OpenAI when that is your only login); `best_effort.second_judge = false` turns it off. The second judge can stop the first kind and release the second. Shell calls also carry the session's recent commands, files the agent wrote that the command uses, and limiting sentences from `AGENTS.md` and `CLAUDE.md`. A rejected assessed call has still been disclosed. Without a working credential for the first judge, calls requiring assessment are denied; without one for the second, risky calls are denied. Review this disclosure before enabling the suite.
 
@@ -18,6 +18,7 @@ The default classifier runs in auto mode: it sends each assessed tool call, the 
 | `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Encrypted message inbox and composer |
 | `recipes` | [straps-recipes](https://github.com/ducharmemp/straps-recipes) | Suggestions for recurring read-tool sequences |
 | `related` | [straps-related](https://github.com/ducharmemp/straps-related) | Project-local historical file associations |
+| `management` | [straps-management](https://github.com/ducharmemp/straps-management) | Check for Straps updates with `:StrapsUpdates` |
 | `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Auto-mode tool classification by TypeSafe, Anthropic or OpenAI |
 
 All extensions are enabled. Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
@@ -57,7 +58,7 @@ In the Nixvim configuration:
 }
 ```
 
-`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all eleven extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
+`plugins.straps-suite.enable` enables the suite. `settings` supplies the shared options table. `package` overrides the suite package. The module packages Straps, all twelve extensions, and compatible Buff. It calls `prepare(settings)` through `extraConfigLuaPre`, then `setup(settings)` through `extraConfigLua`. Both calls run during editor initialization with dependency modules available; dependency plugin scripts run afterward.
 
 Remove separate Straps, extension, and Buff setup configuration. Do not enable their individual Nixvim setup modules alongside the suite. Install Chromium through your system configuration if browser tools are enabled.
 
@@ -89,6 +90,7 @@ return {
     'ducharmemp/straps-kagi',
     'ducharmemp/straps-renamer',
     'ducharmemp/straps-messaging',
+    'ducharmemp/straps-management',
     'ducharmemp/straps-recipes',
     'ducharmemp/straps-related',
     'ducharmemp/straps-classifier',
@@ -118,14 +120,14 @@ The suite accepts only these top-level keys:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `core` | Table below | Passed to `require('straps').setup()` |
-| `extensions` | All eleven enabled | Each short name accepts `false` or a settings table for that extension |
+| `extensions` | All twelve enabled | Each short name accepts `false` or a settings table for that extension |
 | `browser` | `{}` | Passed to `require('buff').setup()` |
 | `keymaps` | `'<leader>t'` | Mapping prefix; `false` disables suite mappings |
 | `attention` | `true` | Enables suite attention tracking |
 
 Unknown suite keys and extension names are errors. The suite merges settings into its defaults. Use `extensions = { buff = false }` to skip browser tool registration; nonempty `browser` settings require the Buff extension. Each upstream extension processes its own settings, including warnings or errors for unsupported options.
 
-An extension set to `false` skips suite setup; its dependency remains installed. Chartifier, Diagrams and Renamer automatic plugin scripts remain suppressed. Other upstream commands remain available, and collaboration commands can register Exoskeleton tools when invoked. These switches are configuration controls and do not revoke permission or remove installed packages.
+An extension set to `false` skips suite setup; its dependency remains installed. Chartifier, Diagrams and Renamer automatic plugin scripts remain suppressed. Commands that dependency plugin scripts register remain available. Collaboration commands can register Exoskeleton tools when invoked. These switches are configuration controls and do not revoke permission or remove installed packages.
 
 The suite's core defaults are:
 
@@ -170,8 +172,13 @@ In eligible top-level sessions, Recipes can append a suggestion to the third res
 
 Recipes keeps project history in memory for the current Neovim process. It records tool names and run bookkeeping without retaining arguments or result content. It suggests proposing a tool or skill and never installs either or writes to `.straps.lua`. See the [Recipes documentation](https://github.com/ducharmemp/straps-recipes) for eligibility and history limits.
 
-## Related files
+## Update checks
 
+Run `:StrapsUpdates` to check for updates. **Each check sends repository names and installed commit hashes to GitHub.** The suite starts no automatic checks unless you set `extensions.management.auto_check = true`. Set `extensions.management = false` to omit the command. Git checkout discovery requires Git on `PATH`.
+
+Nixvim checks the default suite package as a unit when the flake supplies a revision. For a package override or local input without a revision, supply `extensions.management.revisions` with full commit hashes for official inputs that track the default branch. An explicit map replaces the suite revision, including when the map is empty.
+
+## Related files
 `extensions.related` defaults to `{}`, delegating the limit to the plugin. The plugin defaults to five hints and accepts integers from 1 through 5; lower overrides remain supported. Set `extensions.related = false` to skip registration. Related registers before the classifier. Learning and suggestions remain enabled with the classifier installed; the classifier's tool-call checks remain unchanged.
 
 Eligible top-level sessions learn project-local file associations from saved writes and from successful `read_file` calls paired with visible `glob` matches in the same completed turn. A read and glob can teach the plugin without saving a file. After enough prior turns, `read_file` can append bounded historical path hints. Hints are untrusted data. The Nix package includes the SQLite shared library and substitutes its absolute path into the related plugin. With lazy.nvim, install a loadable SQLite shared library or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See the related plugin documentation for eligibility, storage, and privacy details.
