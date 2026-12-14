@@ -17,7 +17,7 @@ return {
     { 'ducharmemp/straps-render.nvim', commit = '9b92af970038fb52dde7d091ed0fd9eb3eafd465' },
     'ducharmemp/straps-eyecandy',
     'ducharmemp/straps-recipes',
-    { 'ducharmemp/straps-related', commit = 'fe5e7acde956f42920bc1ad4c6bfc7df71929cd5' },
+    { 'ducharmemp/straps-related', commit = '6231cff7f9c37642fd4b9fecb6db27ef37037890' },
     'ducharmemp/straps-classifier',
   },
   init = function(plugin)

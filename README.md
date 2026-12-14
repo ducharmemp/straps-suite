@@ -26,19 +26,19 @@ The default classifier runs in auto mode: it sends each assessed tool call, the 
 
 The suite enables transcript rendering by default. Rendering requires Neovim 0.12 and the Straps parser. Remove `straps` from other Markdown renderers' file types. Open a new session and run `:StrapsRenderRefresh`. Check that `**bold**` appears in bold. Set `extensions.render = false` to disable the renderer on older versions or keep another renderer.
 
-**The suite enables every extension except EyeCandy by default.** Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
+**The suite enables every extension by default.** Automatic renaming is disabled; `:StrapsRenameAuto` remains available and sends a transcript excerpt to the session's provider when invoked. Kagi requests disclose queries and URLs to Kagi and may incur charges. The classifier runs in auto mode, described below. The suite adds no publishing bypass.
 
 ## Tables and EyeCandy
 
 Nixvim, lazy.nvim and vim.pack install both plugins. Tables registers `show_table` and `show_tree` by default. Sort or filter a table, fold a tree or press `gf` on a file reference to open it. Set `extensions.tables = false` to skip registration.
 
-**EyeCandy requires the suite's renderer.** Keep `extensions.render` enabled. The suite sets up EyeCandy after Render. To enable EyeCandy, add the setting for your loader:
+**EyeCandy requires Render.** The suite starts EyeCandy after Render. Disabling Render also disables EyeCandy by default. To keep Render without EyeCandy, use the setting for your loader:
 
 | Loader | Setting |
 | --- | --- |
-| Nixvim | `plugins.straps-suite.settings.extensions.eyecandy = {};` |
-| lazy.nvim | Add `extensions = { eyecandy = {} }` to `opts` |
-| vim.pack | Add `extensions = { eyecandy = {} }` to the table passed to `require('straps_suite.pack').setup()` |
+| Nixvim | `plugins.straps-suite.settings.extensions.eyecandy = false;` |
+| lazy.nvim | Add `extensions = { eyecandy = false }` to `opts` |
+| vim.pack | Add `extensions = { eyecandy = false }` to the table passed to `require('straps_suite.pack').setup()` |
 
 Restart Neovim and run `:StrapsTour` to open the practice buffer.
 
@@ -123,7 +123,7 @@ The suite accepts only these top-level keys:
 | Key | Default | Effect |
 | --- | --- | --- |
 | `core` | Table below | Passed to `require('straps').setup()` |
-| `extensions` | All except `eyecandy` | Each short name accepts `false` or a settings table for that extension |
+| `extensions` | All enabled | Each short name accepts `false` or a settings table for that extension |
 | `browser` | `{}` | Passed to `require('buff').setup()` |
 | `keymaps` | `'<leader>t'` | Mapping prefix; `false` disables suite mappings |
 | `attention` | `true` | Enables suite attention tracking |
@@ -161,7 +161,7 @@ extensions = {
 }
 ```
 
-Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you.** When the classifier objects to a call, Straps asks you whether to run it anyway, even when a grant would otherwise allow it; your grants never answer that prompt. Missing credentials, classifier errors and changes to a session transcript deny calls requiring assessment without asking. The classifier can remove permission; it cannot grant it.
+Auto mode decides from your messages in the session and four default prohibitions: destroying data that cannot be recovered, changing a production or protected system, changing a target nobody named, and doing what you told the agent not to do. It needs no startup scope. **The suite accepts the classifier's risk and disclosure acknowledgements for you.** When the classifier objects to a call while you are present, Straps asks you whether to run it anyway, even when a grant would otherwise allow it. Your grants never answer that prompt. While you are away, the objection goes back to the agent. Missing credentials, classifier errors and changes to a session transcript deny calls requiring assessment without asking. The classifier can remove permission; it cannot grant it.
 
 In a valid session context, stock `spawn`, `spawn_wait`, and `send_message` skip classifier assessment; same-name replacements still require assessment. Core confirmation, guards, and child permission limits still apply. A child can send its task to its provider. The suite does not enable contextual authorization.
 
@@ -182,7 +182,7 @@ Run `:StrapsUpdates` to check for updates. **Each check sends repository names a
 Nixvim checks the default suite package as a unit when the flake supplies a revision. For a package override or local input without a revision, supply `extensions.management.revisions` with full commit hashes for official inputs that track the default branch. An explicit map replaces the suite revision, including when the map is empty.
 
 ## Related files
-The suite enables `semantic_search` for saved Lua files by default. Each search updates the project index in a background process before ranking. **The first search can take minutes.** The agent waits for results. Use `:StrapsRelatedIndex` to preload the index and check `:messages` for the file count. Refreshes run every five minutes while the project stays current. Use `:StrapsRelatedIndex!` to cancel indexing and stop refreshes until the next search or preload. Set `extensions.related.semantic = false` to retain historical hints alone.
+The suite enables `semantic_search` for saved project text files by default. Each search updates the project index in a background process before ranking. **The first search can take minutes.** The agent waits for results. Use `:StrapsRelatedIndex` to preload the index and check `:messages` for the file count. Refreshes run every five minutes while the project stays current. Use `:StrapsRelatedIndex!` to cancel indexing and stop refreshes until the next search or preload. Set `extensions.related.semantic = false` to retain historical hints alone.
 
 Nix includes the helper and CodeRankEmbed files even when you disable search. For lazy.nvim and vim.pack, follow the [helper and model instructions](https://github.com/ducharmemp/straps-related#optional-semantic-search). Place `straps-semantic`, `model.onnx` and `tokenizer.json` under `vim.fn.stdpath('data') .. '/straps-related'` or set absolute paths in `extensions.related.semantic` under `helper`, `model` and `tokenizer`. Keep vectors and file paths under `stdpath('state')/straps-related/semantic` private.
 

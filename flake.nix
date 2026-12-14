@@ -6,22 +6,22 @@
     nixvim.url = "github:nix-community/nixvim/453dc9c5037e6d1bec81d2a51ddacd58a2f44e9c";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
-    straps = { url = "github:ducharmemp/straps/57b3018e0c0699e8fcc73c31e8903d26d2d08e58"; flake = false; };
+    straps = { url = "github:ducharmemp/straps/f63c20a8d4681cbdce310fab79f96fae6c0690c6"; flake = false; };
     straps-tables = { url = "github:ducharmemp/straps-tables/7bf1ba8acc5d0f73b0445f1e5925eac2bfcdaddb"; flake = false; };
-    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/8e27d6191c409c4e169f645bf395941abcf9d634"; flake = false; };
+    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/54bc8d719b454ed77e0bfb1d0a568dac18130ea1"; flake = false; };
     straps-buff = { url = "github:ducharmemp/straps-buff/ad9b72ce8c409821135614f8c5acc34cbe6d8cd0"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/dfd4201fdb88686749fe37ca7a3fd40801198ce0"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/4972fdb2238e6177926c6f279b18079bd771e656"; flake = false; };
     straps-recipes = { url = "github:ducharmemp/straps-recipes/bbe608bb007c03488c93c7c72de1890098381865"; flake = false; };
     straps-management = { url = "github:ducharmemp/straps-management/26202bfa59db7bad7ffabfad5c318956b78b6bf6"; flake = false; };
     straps-render = { url = "github:ducharmemp/straps-render.nvim/9b92af970038fb52dde7d091ed0fd9eb3eafd465"; flake = false; };
-    straps-related = { url = "github:ducharmemp/straps-related/fe5e7acde956f42920bc1ad4c6bfc7df71929cd5"; flake = false; };
-    straps-classifier = { url = "github:ducharmemp/straps-classifier/e34784ada70f6fca43aec10870b6c52600cd901d"; flake = false; };
+    straps-related = { url = "github:ducharmemp/straps-related/6231cff7f9c37642fd4b9fecb6db27ef37037890"; flake = false; };
+    straps-classifier = { url = "github:ducharmemp/straps-classifier/24a21b10a56b73aa55d13c1ca346778cef1bfc1a"; flake = false; };
     straps-divergent = { url = "github:ducharmemp/straps-divergent/91493d468ad1e9562ffcc8f801e8f57d0bede51f"; flake = false; };
     straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/e7891de77c91105a035ceb0657421fcda94010ff"; flake = false; };
     straps-kagi = { url = "github:ducharmemp/straps-kagi/6c6531353fe0e2036417e25b38b2953407c90345"; flake = false; };
     straps-renamer = { url = "github:ducharmemp/straps-renamer/a5ad7262511847659d417a307b4ca1bb5ae47899"; flake = false; };
-    straps-messaging = { url = "github:ducharmemp/straps-messaging/959c4e13aedf162ae186ae8cb0c4bc0a97adfb27"; flake = false; };
+    straps-messaging = { url = "github:ducharmemp/straps-messaging/7813d9912abe1b934c2552fdfce1d98d17849372"; flake = false; };
     buff = { url = "github:ducharmemp/buff.nvim/f1bdd8eb5930eade7de888ae3431eafd0ad126b7"; flake = false; };
   };
 

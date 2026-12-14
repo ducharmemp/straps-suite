@@ -119,6 +119,18 @@ local function exercise()
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
     end
     check((registry.get('tool.semantic_search') ~= nil) == (mode ~= 'disabled'), 'semantic search follows related')
+    local ungrantable = { ['tool.registry_define'] = 'define', ['tool.message_app'] = 'agent_tool', ['tool.ask_app'] = 'agent_tool',
+      ['tool.messenger_draft'] = 'agent_tool', ['tool.buff_screenshot'] = 'agent_tool' }
+    local grantable = { read = true }
+    for _, category in ipairs(registry.call('fn.capability')) do grantable[category] = true end
+    local uncovered = {}
+    for _, name in ipairs(registry.names('tool')) do
+      local category = registry.try_call('fn.capability', name:sub(6), {})
+      if not grantable[category] and ungrantable[name] ~= category then
+        uncovered[#uncovered + 1] = name .. '=' .. tostring(category)
+      end
+    end
+    check(#uncovered == 0, 'tools outside read and grantable categories: ' .. table.concat(uncovered, ', '))
     if mode ~= 'disabled' then
       for _, event in ipairs({ 'on_run_start', 'after_tool', 'after_write', 'on_run_end' }) do
         check(registry.get('hook.' .. event .. '.related') ~= nil, 'related subscriber ' .. event)

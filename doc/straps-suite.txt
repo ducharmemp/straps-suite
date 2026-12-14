@@ -31,7 +31,8 @@ commands, files the agent wrote that the command uses, and limiting sentences
 from AGENTS.md and CLAUDE.md.
 Even a rejected assessed call has been sent. Missing credentials, classifier
 failures and changes to a session transcript deny calls requiring assessment.
-A classifier objection asks you whether to run the call. The classifier can
+A classifier objection asks you whether to run the call while you are
+present; while you are away it goes back to the agent. The classifier can
 remove permission; it cannot grant permission.
 
 ==============================================================================
@@ -156,7 +157,7 @@ other dependency plugin scripts register remain available.
 Collaboration commands can register Exoskeleton tools when invoked. These
 switches do not revoke permissions or remove installed packages.
 
-The suite enables every extension except EyeCandy by default. Rendering
+The suite enables every extension by default. Rendering
 requires Neovim 0.12 and the Straps parser. Remove straps from other Markdown
 renderers' file types or set extensions.render = false to keep another renderer.
 
@@ -181,12 +182,13 @@ Nixvim, lazy.nvim and vim.pack install both Tables and EyeCandy. Tables
 registers show_table and show_tree by default. Press gf on a file reference
 in either view to open it. Set extensions.tables = false to skip registration.
 
-EyeCandy requires extensions.render. The suite sets up EyeCandy after Render.
-To enable EyeCandy, add the setting for your loader:
+EyeCandy requires extensions.render. The suite starts EyeCandy after Render.
+Disabling Render also disables EyeCandy by default. To keep Render without
+EyeCandy, use the setting for your loader:
 
-    Nixvim      plugins.straps-suite.settings.extensions.eyecandy = {};
-    lazy.nvim   Add extensions = { eyecandy = {} } to opts.
-    vim.pack    Add extensions = { eyecandy = {} } to the table passed to
+    Nixvim      plugins.straps-suite.settings.extensions.eyecandy = false;
+    lazy.nvim   Add extensions = { eyecandy = false } to opts.
+    vim.pack    Add extensions = { eyecandy = false } to the table passed to
                 require('straps_suite.pack').setup().
 
 Restart Neovim and run :StrapsTour to open the practice buffer.
@@ -198,10 +200,11 @@ revision for the default package when available. An explicit table in
 extensions.management.revisions replaces the default, including an empty
 table.
 
-Related enables semantic_search by default. Search indexes saved Lua files in
-a background process before ranking. The agent waits for results. Refreshes
-run every five minutes while the project stays current. Use :StrapsRelatedIndex
-to preload the index. Add ! to cancel indexing and stop refreshes.
+Related enables semantic_search by default. Search indexes saved project text
+files in a background process before ranking. The agent waits for results.
+Refreshes run every five minutes while the project stays current. Use
+:StrapsRelatedIndex to preload the index. Add ! to cancel indexing and stop
+refreshes.
 Nix supplies the helper and CodeRankEmbed files. For other installations, put
 straps-semantic, model.onnx and tokenizer.json in stdpath('data') ..
 '/straps-related' or set extensions.related.semantic.helper, .model and
@@ -252,8 +255,8 @@ Auto mode decides from your session messages and four default prohibitions
 (unrecoverable data, production or protected systems, unnamed targets, and
 what you told the agent not to do). The suite accepts the classifier's risk
 and disclosure acknowledgements for you. A classifier objection prompts you
-even when a grant would allow the call. Add restrictions with
-best_effort.operator_scope; name trusted infrastructure (never credential
+while you are present, even when a grant would allow the call. Add
+restrictions with best_effort.operator_scope; name trusted infrastructure (never credential
 values) with best_effort.environment; set classifier = { best_effort = false } for the
 strict classifier. The suite does not enable experimental contextual
 authorization or add a publishing bypass. Review upstream classifier policy

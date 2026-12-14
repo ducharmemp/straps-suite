@@ -129,7 +129,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
     check(vim.g.loaded_straps_chartifier == true, 'chartifier automatic setup suppressed')
     check(vim.g.loaded_straps_diagrams == true, 'diagrams automatic setup suppressed')
     check(vim.g.loaded_straps_tables == true, 'tables automatic setup suppressed')
-    check(require('straps_eyecandy').ready() == (mode == 'eyecandy'), 'EyeCandy runs only on request')
+    check(require('straps_eyecandy').ready() == (mode ~= 'disabled'), 'EyeCandy follows Render by default')
     for _, name in ipairs({ 'tool.show_table', 'tool.show_tree' }) do
       check((registry.get(name) ~= nil) == (mode ~= 'disabled'), name .. ' follows suite settings after VimEnter')
     end
