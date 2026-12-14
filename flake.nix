@@ -2,11 +2,11 @@
   description = "Coordinated setup for the Straps plugin suite";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/3ec636362e1816bc2f0888fa0fa2c69f1bc9e504";
-    nixvim.url = "github:nix-community/nixvim/453dc9c5037e6d1bec81d2a51ddacd58a2f44e9c";
+    nixpkgs.url = "github:NixOS/nixpkgs/ab099c96daef4e8da02084d45a13f89c5cd65d4b";
+    nixvim.url = "github:nix-community/nixvim/7a670a66c735f4d27b61975625582d535ae85644";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
-    straps = { url = "github:ducharmemp/straps/f63c20a8d4681cbdce310fab79f96fae6c0690c6"; flake = false; };
+    straps = { url = "github:ducharmemp/straps/affdbc366a4396f2491bccc2bd9a01b83aed8ee8"; flake = false; };
     straps-tables = { url = "github:ducharmemp/straps-tables/7bf1ba8acc5d0f73b0445f1e5925eac2bfcdaddb"; flake = false; };
     straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/54bc8d719b454ed77e0bfb1d0a568dac18130ea1"; flake = false; };
     straps-buff = { url = "github:ducharmemp/straps-buff/ad9b72ce8c409821135614f8c5acc34cbe6d8cd0"; flake = false; };
