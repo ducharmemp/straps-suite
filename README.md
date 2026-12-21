@@ -1,6 +1,6 @@
 # straps-suite
 
-[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim; the session is an editable buffer, and you or the agent can redefine any tool. straps-suite installs Straps and fifteen extensions and sets them up from one options table.
+[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and sixteen extensions and configure them from one options table.
 
 ![The straps-eyecandy home screen, with a menu to "Start a new chat", take the tour, sign in or quit](https://raw.githubusercontent.com/ducharmemp/straps-eyecandy/main/doc/images/home.png)
 
@@ -10,7 +10,7 @@
 - Charts, diagrams and sortable tables beside the transcript; `gf` opens the files they reference.
 - An agent that operates a Chromium or Chrome browser and searches the web through Kagi.
 - A classifier that rates each agent tool call before it runs and stops or asks about risky ones.
-- Messages and questions from the agent on your phone, through the Android app and your own relay. The phone does not alert you to new messages; open the app and tap `↻` (Refresh inbox) to fetch them.
+- Messages and questions from the agent on your phone, through the Android app and your own relay, and messages from your phone to any open top-level session (up to 64). The phone does not alert you to new messages; open the app and tap `↻` (Refresh inbox) to fetch them.
 - A home screen, a menu, statusline buttons, mouse support and formatted Markdown, for people new to Vim.
 
 ## Try it
@@ -36,14 +36,16 @@ To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#tryn
 | Straps | The URL and request of each `fetch_url` call; whatever a shell command sends; for a ChatGPT or Codex login, the authorization code and refresh token (`:help straps-privacy`) | The hosts the agent names; `auth.openai.com` for a ChatGPT or Codex login | After you approve the call or grant `net` or `exec`; at login and each token refresh | None from Straps |
 | classifier | The tool call and its source, your messages, instruction-file sentences, related calls, files the agent wrote, link targets and file labels, browser tab details, environment entries; your TypeSafe key, to TypeSafe; your Anthropic or OpenAI login from Straps, to the second judge or to a first judge you set to Anthropic or OpenAI; full list: `:help straps-suite-privacy-classifier` | TypeSafe; also Anthropic or OpenAI (the second judge; at `chatgpt.com` with a Codex login) for calls TypeSafe allows but scores as possibly risky, other than reads, and `write_file`, `edit_file` or `patch_file` calls inside the project or a temporary directory, and calls TypeSafe blocks with low confidence | Before each assessed call; every agent tool call except Straps' stock `spawn`, `spawn_wait` and `send_message` is assessed | Usage charges may apply; see TypeSafe's, Anthropic's or OpenAI's pricing |
 | kagi | Search queries with their filters, page URLs and your Kagi API key | Kagi | Each search or page fetch | Usage charges may apply; see Kagi's pricing |
-| messenger | Agent messages with the session title and a per-session thread ID, and messages you send with `:MessengerSend`, encrypted; the relay also sees message sizes, timing, route and message IDs; the HTTPS proxy in front of the relay receives your devices' IP addresses, which the relay program discards | Your relay (a server you host), then your phone; the phone's reply to an `ask_app` question returns to the agent as a tool result, so your session's provider receives its text | When the agent messages or asks you (the suite turns this on); when you run `:MessengerSend`, `:MessengerReceive` or `:MessengerRetry` | Relay hosting |
+| messenger | Agent messages with the session title and a per-session thread ID, messages you send with `:MessengerSend`, and the titles and thread IDs of open sessions, encrypted; the relay also sees message sizes, timing, route and message IDs; the HTTPS proxy in front of the relay receives your devices' IP addresses, which the relay program discards | Your relay (a server you host), then your phone; the phone's reply to an `ask_app` question returns to the agent as a tool result, and a message you send to a session from the phone becomes your input to it, so your session's provider receives both | When the agent messages or asks you (the suite turns this on); when you run `:MessengerSend`, `:MessengerReceive` or `:MessengerRetry`; continuously with `extensions.messenger.watch = true`, which sends a request about every 8 seconds while Neovim runs; and, once the machine is paired, the same request plus a session list when sessions open, close or are renamed and every 30 minutes (the suite turns `inbound_sessions` on) | Relay hosting |
 | renamer | A transcript excerpt | Your session's provider | Only when you run `:StrapsRenameAuto` | Usage charges may apply; see your provider's pricing |
 | divergent | The whole copied transcript, with every request the fork makes | The fork's provider: the source session's, unless a Lua caller of `fn.fork` sets `provider` | When you or the agent fork a session | Usage charges may apply; the copied transcript counts as input tokens on every request |
 | exoskeleton | Notebook diffs and the notebook content the agent reads | Your session's provider, with the session | When the agent reads a notebook or you save one it subscribes to; each save starts a run in every idle subscribed session | Usage charges may apply; each started run uses the session's provider tokens |
+| exoskeleton | Goal title, scope, requirement and check, plus the command, exit code, guarded output and any project path for an assessment, or the claim for a challenge | Your configured reviewer, which can use a different provider from the session | After you approve the request from `collab_goal_assess` or `collab_goal_challenge`. The assessment runs the command before asking | Usage charges may apply |
+| precedent | The question, project-relative paths, line ranges and excerpts from live buffers, including unsaved edits | Your configured provider, by default the session's | When you choose `Send once` after reviewing the request | Usage charges may apply |
 | buff | Ordinary web requests from your browser; page text goes to your provider as tool results | Sites the agent opens; Google services, from the browser itself (measured with Chromium); your session's provider | Browser tool calls | Usage charges may apply; page text counts as input tokens on your provider's requests |
 | management | Repository names and installed commit hashes | GitHub | Only when you run `:StrapsUpdates` | None |
 
-The classifier receives each assessed call before you approve or reject it, so a call you reject has already been sent.
+The classifier sends each assessed call to its judges before you approve or reject the call. Tool inputs can include a Precedent question, search terms and file paths, or an Exoskeleton claim. Precedent and Exoskeleton then ask for separate approval before sending a model request. Declining the model request cannot recall the classifier's disclosures. Your session's provider receives tool results, which can include citations and command output.
 
 The recipes and related extensions keep history in SQLite under Neovim's state directory, and related keeps its semantic index there too. The suite's Nix package downloads the semantic search model and tokenizer from huggingface.co once, at build time; with lazy.nvim or vim.pack you download them yourself (`:help straps-related-semantic-setup`).
 
@@ -117,7 +119,7 @@ Nixvim configuration:
 }
 ```
 
-The module installs Straps, all fifteen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
+The module installs Straps, all sixteen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
 
 ### Build the parser (lazy.nvim and vim.pack)
 
@@ -171,10 +173,11 @@ To turn auto mode off:
 | `buff` | [straps-buff](https://github.com/ducharmemp/straps-buff) | The agent opens and operates web pages in a Chromium or Chrome browser through buff.nvim. |
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | The agent searches the web and reads pages through your Kagi account. |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | A model titles your sessions, so the resume picker and agent dashboard show what each one is about. |
-| `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Send and receive encrypted messages with the Android app through your relay; with `agent_messages` on (straps-suite turns it on), the agent can message or ask you. |
+| `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Send and receive encrypted messages with the Android app through your relay. With `agent_messages` on, the agent can message or ask you; with `inbound_sessions` on, the phone can message any open top-level session. straps-suite turns both on. |
 | `management` | [straps-management](https://github.com/ducharmemp/straps-management) | Checks GitHub for newer commits of Straps and the extensions it knows about, and tells you which to update. |
 | `render` | [straps-render.nvim](https://github.com/ducharmemp/straps-render.nvim) | Shows headings, bold text, tables and code blocks as formatted Markdown in transcripts, without changing the text you edit. |
 | `eyecandy` | [straps-eyecandy](https://github.com/ducharmemp/straps-eyecandy) | Adds a home screen, menus, statusline buttons and mouse support, so you need less Vim knowledge to use Straps. |
+| `precedent` | [straps-precedent](https://github.com/ducharmemp/straps-precedent) | Ask the agent to compare implementations and tests for project conventions and exceptions. Check the cited lines before applying a finding. |
 | `recipes` | [straps-recipes](https://github.com/ducharmemp/straps-recipes) | Adds a note asking the agent to propose a project tool or skill when it uses the same sequence of three different search or read tools across runs. |
 | `related` | [straps-related](https://github.com/ducharmemp/straps-related) | Lists, under each file the agent reads, the files it read or saved together with that file in earlier turns; optional semantic search finds project files by description. |
 | `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Rates agent tool calls with TypeSafe before they run and blocks the ones it rates dangerous; an opt-in mode asks you instead and can add Anthropic or OpenAI as judges (straps-suite turns it on). |

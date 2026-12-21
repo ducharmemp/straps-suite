@@ -21,6 +21,12 @@ function M.check()
     local helper = cfg.extensions.messenger.helper or (messenger.defaults or {}).helper or 'straps-message-client'
     if vim.fn.executable(helper) == 1 then health.ok('Messenger helper ' .. helper .. ' is available')
     else health.warn('Messenger helper ' .. helper .. ' is not executable; install straps-message-client on PATH or set extensions.messenger.helper') end
+    if type(messenger.status) == 'function' then
+      local status = messenger.status()
+      if status == 'running' then health.ok('Messenger phone sessions: running')
+      elseif status == 'off' or status == 'unpaired' then health.info('Messenger phone sessions: ' .. tostring(status))
+      else health.warn('Messenger phone sessions: ' .. tostring(status) .. '; see :help straps-messenger-inbound_sessions') end
+    end
   end
   for _, cmd in ipairs({ 'curl', 'rg', 'gzip' }) do
     if vim.fn.executable(cmd) == 1 then health.ok(cmd .. ' is available') else health.warn(cmd .. ' is missing') end

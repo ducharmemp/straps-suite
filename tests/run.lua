@@ -24,7 +24,8 @@ local checks = 0
 local function check(value, message)
   checks = checks + 1
   if message:find('related', 1, true) or message:find('recipes', 1, true) or message:find('management', 1, true)
-    or message:find('tables', 1, true) or message:find('EyeCandy', 1, true) then
+    or message:find('precedent', 1, true)
+    or message:find('tables', 1, true) or message:find('EyeCandy', 1, true) or message:find('messenger', 1, true) then
     print('UNIT_COUNTERFACTUAL_ASSERTION=' .. checks)
   end
   if tonumber(vim.env.STRAPS_SUITE_NEGATE) == checks then value = not value end
@@ -46,11 +47,14 @@ check(cfg.core.auto_compact_tokens == nil and cfg.core.auto_compact_bytes == nil
 check(cfg.extensions.renamer.auto.enabled == false, 'automatic rename disabled')
 check(cfg.extensions.messenger.agent_messages == true, 'messenger phone tools enabled')
 check(cfg.extensions.messenger.agent_drafts == true, 'messenger draft tool enabled')
+check(cfg.extensions.messenger.inbound_sessions == true, 'messenger phone sessions enabled')
 check(vim.deep_equal(cfg.extensions.tables, {}), 'tables enabled with upstream defaults')
 check(vim.deep_equal(cfg.extensions.eyecandy, {}), 'EyeCandy enabled with upstream defaults')
 check(config.resolve({ extensions = { render = false } }).extensions.eyecandy == false, 'EyeCandy defaults off without render')
 check(config.resolve({ extensions = { eyecandy = false } }).extensions.eyecandy == false, 'EyeCandy accepts an explicit opt-out')
 rejects(function() config.resolve({ extensions = { render = false, eyecandy = {} } }) end, 'EyeCandy requires render')
+check(vim.deep_equal(cfg.extensions.precedent, {}), 'precedent enabled with upstream defaults')
+check(config.resolve({ extensions = { precedent = false } }).extensions.precedent == false, 'precedent opt-out is preserved')
 check(vim.deep_equal(cfg.extensions.recipes, {}), 'recipes enabled with upstream defaults')
 check(config.resolve({ extensions = { recipes = false } }).extensions.recipes == false, 'recipes opt-out is preserved')
 check(config.resolve({ extensions = { management = false } }).extensions.management == false, 'management opt-out')
@@ -97,12 +101,15 @@ for _, item in ipairs(config.modules) do
     if setup_error then error('setup exploded') end
     if name == 'renamer' then check(opts.auto.enabled == false, 'rename opts reach module') end
     if name == 'management' then package.loaded.straps_management.received = opts end
+    if name == 'precedent' then package.loaded.straps_precedent.received = opts end
     if name == 'recipes' then package.loaded.straps_recipes.received = opts end
     if name == 'related' then package.loaded.straps_related.received = opts end
     if name == 'tables' or name == 'eyecandy' then package.loaded[item[2]].received = opts end
     if name == 'classifier' and install_failure then package.loaded.straps_classifier.installed = false end
   end }
 end
+local messenger_status = 'running'
+package.loaded.straps_messenger.status = function() return messenger_status end
 local function fresh()
   package.loaded.straps_suite = nil
   vim.g.loaded_straps_chartifier = nil
@@ -124,6 +131,8 @@ check(calls[#calls] == 'classifier', 'classifier after extensions')
 check(vim.deep_equal(package.loaded.straps_tables.received, {}), 'tables upstream defaults reach module')
 check(vim.tbl_contains(calls, 'eyecandy'), 'EyeCandy setup runs by default')
 check(package.loaded.straps_management.received.auto_check == false, 'management defaults to manual checks')
+check(calls[#calls - 3] == 'precedent', 'precedent immediately before recipes')
+check(vim.deep_equal(package.loaded.straps_precedent.received, {}), 'precedent upstream defaults reach module')
 check(calls[#calls - 2] == 'recipes', 'recipes immediately before related and classifier')
 check(vim.deep_equal(package.loaded.straps_recipes.received, {}), 'recipes upstream defaults reach module')
 check(calls[#calls - 1] == 'related', 'related immediately before classifier')
@@ -170,7 +179,8 @@ check(suite.status().failure:find('setup exploded', 1, true) ~= nil, 'partial fa
 setup_error = false
 suite = fresh()
 calls = {}
-suite.setup(vim.tbl_extend('force', opts, { extensions = { recipes = false, tables = false, eyecandy = {} } }))
+suite.setup(vim.tbl_extend('force', opts, { extensions = { precedent = false, recipes = false, tables = false, eyecandy = {} } }))
+check(not vim.tbl_contains(calls, 'precedent'), 'precedent setup skipped with explicit opt-out')
 check(not vim.tbl_contains(calls, 'tables'), 'tables setup skipped with explicit opt-out')
 check(vim.g.loaded_straps_tables == true, 'tables opt-out suppresses plugin script')
 check(vim.deep_equal(package.loaded.straps_eyecandy.received, {}), 'EyeCandy accepts empty options')
@@ -264,6 +274,17 @@ reports = {}
 require('straps_suite.health').check()
 check(table.concat(reports, '\n'):find('ok:Messenger helper ' .. vim.v.progpath .. ' is available', 1, true) ~= nil,
   'health accepts configured messenger helper')
+check(table.concat(reports, '\n'):find('ok:Messenger phone sessions: running', 1, true) ~= nil, 'health reports messenger phone sessions running')
+messenger_status = 'relay_unsupported'
+reports = {}
+require('straps_suite.health').check()
+check(table.concat(reports, '\n'):find('warn:Messenger phone sessions: relay_unsupported', 1, true) ~= nil,
+  'health warns about a messenger phone sessions problem')
+messenger_status = 'unpaired'
+reports = {}
+require('straps_suite.health').check()
+check(table.concat(reports, '\n'):find('info:Messenger phone sessions: unpaired', 1, true) ~= nil, 'health reports messenger unpaired as info')
+messenger_status = 'running'
 suite.status = function() return { configured = true, configuration = config.resolve({ extensions = { messenger = false } }) } end
 reports = {}
 require('straps_suite.health').check()

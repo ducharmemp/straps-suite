@@ -2,7 +2,7 @@ local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
   'straps-management', 'straps-render', 'straps-eyecandy', 'straps-tables',
-  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-recipes', 'straps-related' }
+  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-precedent', 'straps-recipes', 'straps-related' }
 local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
 local count = 0
@@ -91,7 +91,7 @@ local function exercise()
     end
     local opts = mode == 'disabled' and {
       extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
-        management = false },
+        management = false, precedent = false },
     }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
@@ -105,6 +105,12 @@ local function exercise()
       check(not suite.status().configured, 'conflicting setup must leave suite unconfigured')
       return
     end
+    local helper_calls = 0
+    local system = vim.system
+    vim.system = function(argv, ...)
+      if type(argv) == 'table' and argv[2] == '--state' then helper_calls = helper_calls + 1 end
+      return system(argv, ...)
+    end
     suite.setup(opts)
     local registry = require('straps.registry')
     check(suite.status().configured, 'suite configured after real plugin startup')
@@ -112,8 +118,18 @@ local function exercise()
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
     check(vim.fn.exists(':MessengerReceive') == 2, 'messenger commands registered')
+    vim.api.nvim_exec_autocmds('FocusGained', {})
+    vim.wait(100, function() return false end)
+    check(helper_calls == 0, 'unpaired messenger runs no helper')
+    local messenger = require('straps_messenger')
+    check(type(messenger.status) ~= 'function' or messenger.status() == 'unpaired',
+      'messenger reports phone sessions unpaired when it has the option')
     for _, name in ipairs({ 'message_app', 'ask_app', 'messenger_draft' }) do
       check(registry.get('tool.' .. name) ~= nil, 'messenger tool registered: ' .. name)
+    end
+    check((registry.get('tool.precedent') ~= nil) == (mode ~= 'disabled'), 'precedent registration follows suite settings')
+    if mode ~= 'disabled' then
+      check(registry.call('fn.capability', 'precedent', {}) == 'net', 'precedent requires net')
     end
     for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)

@@ -1,8 +1,8 @@
-*straps-suite.txt*  Install and configure Straps with fifteen extensions
+*straps-suite.txt*  Install and configure Straps with sixteen extensions
 
                                                                 *straps-suite*
-straps-suite installs Straps (|straps|) and fifteen extensions and sets them
-up from one options table. License: MIT.
+With straps-suite, you install Straps (|straps|) and sixteen extensions and
+configure them from one options table. License: MIT.
 
 ==============================================================================
 CONTENTS                                               *straps-suite-contents*
@@ -78,7 +78,8 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
                              discovery
     Chromium or Chrome,      buff                          no
     sandbox enabled
-    Provider login           core, renamer                 no
+    Provider login           core, renamer, precedent,     no
+                             exoskeleton goal reviewers
     Anthropic or OpenAI      classifier second judge       no
     login
     TypeSafe API key         classifier first judge        no
@@ -149,7 +150,7 @@ Module options:
     plugins.straps-suite.settings   The suite options table.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages Straps, all fifteen extensions and the compatible
+The module packages Straps, all sixteen extensions and the compatible
 buff.nvim. It calls prepare(settings) through extraConfigLuaPre, then
 setup(settings) through extraConfigLua. Both calls run during editor
 initialization with the dependency modules available; dependency plugin
@@ -287,8 +288,17 @@ requests:
                  per-session thread ID,   session's         :MessengerSend,
                  and your messages,       provider gets     :MessengerReceive,
                  encrypted; the phone's   the replies       :MessengerRetry
-                 ask_app replies, as
-                 tool results
+                 ask_app replies, as      and your phone    or with the
+                 tool results; the        messages to       watch option, a
+                 titles and thread IDs    sessions          request about
+                 of open sessions,                          every 8 s while
+                 encrypted                                  Neovim runs;
+                                                            once paired, a
+                                                            request about
+                                                            every 8 s and a
+                                                            session list on
+                                                            each change and
+                                                            every 30 min
     buff         browser requests; page   sites the agent   browser tool
                  text as tool results     opens; Google     calls
                                           services, from
@@ -305,6 +315,19 @@ requests:
                  agent reads                                save starts a run
                                                             in each idle
                                                             subscribed session
+    exoskeleton  goal details and a       configured        after you approve
+                 command observation      reviewer          the assessment or
+                 or claim                                   challenge request
+    precedent    question, paths, line    configured        when you choose
+                 ranges and live text     provider          `Send once`
+
+|straps-suite-messenger| describes the messenger watch and phone session
+options.
+Before Precedent or Exoskeleton asks you to send a model request, the
+classifier sends tool inputs to its judges. Inputs can include a question,
+claim, search terms and file paths from nested calls. Declining the model
+request cannot recall those disclosures. Check the endpoint and request
+body before you approve. See |straps-suite-privacy-classifier|.
 
 Costs:
 
@@ -319,7 +342,9 @@ provider    Usage charges may apply to API-key requests; see your
             account's quota. straps-renamer requests, each fork's copied
             transcript, notebook content, the runs a notebook save starts,
             page text from browser tools and context-management summary
-            mode use tokens on your provider account.
+            mode use tokens on your provider account. Precedent and
+            Exoskeleton goal reviews use tokens on the account you configure
+            for each request.
 messenger   straps-messaging needs a relay you host.
 
 CLASSIFIER                                   *straps-suite-privacy-classifier*
@@ -422,13 +447,24 @@ renamer     The suite turns automatic renames off. `:StrapsRenameAuto`
             |straps-renamer-data|.
 messenger   The suite turns on `agent_messages` and `agent_drafts`; both
             are off in a standalone install. The agent's `message_app` and
-            `ask_app` calls send its text, the session title and a random
-            per-session thread ID to your relay, encrypted for your phone.
+            `ask_app` calls send its text, the session title and the
+            session's thread ID to your relay, encrypted for your phone.
             The phone's reply to an `ask_app` question returns to the agent
             as a tool result, so the session's provider receives its text.
             The relay sees message sizes, timing, route and message IDs.
             The HTTPS proxy in front of the relay receives your devices'
-            IP addresses; the relay program discards them.
+            IP addresses; the relay program discards them. With
+            `extensions.messenger.watch = true`, the editor sends a
+            request about every 8 seconds while Neovim runs, so the relay
+            and proxy learn when Neovim is open. The suite also turns on
+            `inbound_sessions`: once the machine is paired, the editor sends
+            the title and thread ID of each open top-level session, up to 64,
+            to the relay, encrypted and padded to a fixed size. It sends the
+            list when the list changes and every 30 minutes. It also sends a
+            waiting request to the relay about every 8 seconds. A message you
+            send to a session from the phone becomes your input to that
+            session and starts or steers it, so the session's provider
+            receives it. Anyone holding the paired phone can do the same.
             `messenger_draft` keeps drafts local. Keys and state live in
             `stdpath('state')/straps-messenger`. See
             |straps-messenger-privacy|.
@@ -449,8 +485,22 @@ divergent   A fork sends the copied transcript to the source session's
             passes as `provider`. See |straps-divergent-data|.
 exoskeleton Notebook diffs and notebook content go to the subscribed
             session's provider; each save starts a run in every idle
-            subscribed session. Usage charges may apply. See
+            subscribed session. After you approve disclosure, the reviewer
+            receives the goal title, scope, requirement and check. A
+            `collab_goal_challenge` request adds the claim. For
+            `collab_goal_assess`, the command runs before the disclosure
+            prompt. The request adds the command, exit code, guarded output
+            and any project path in the observation. Your session's provider
+            can receive claims, proposals and command output in tool results.
+            Set `extensions.exoskeleton.assessment` to change the reviewer's
+            provider or model. See |straps-collab-config| and
             |straps-collab-data|.
+precedent   The model request includes instructions, the question, relative
+            paths, line ranges and excerpts from live buffers, including
+            unsaved edits. Even when Related searches its index on your
+            machine, Precedent can send excerpts from the files it finds.
+            The session's provider receives findings and citations as tool
+            results. See |precedent-results| and |straps-suite-precedent|.
 spawn       A child session can send its task to its provider; see
             |straps-suite-classifier|.
 
@@ -465,7 +515,8 @@ related     SQLite at `stdpath('state')/straps-related/history.sqlite3`
             and vectors). Keep both private.
 exoskeleton Notebooks in `stdpath('data')/straps/collab`.
 management  Last check time in `stdpath('state')/straps-management`.
-messenger   Keys and the plaintext of received messages in
+messenger   Keys, the plaintext of received messages, and the titles and
+            thread IDs of listed sessions in
             `stdpath('state')/straps-messenger`, not encrypted at rest. See
             |straps-messenger-data|.
 kagi,       API keys in `$XDG_CONFIG_HOME/straps/` (default
@@ -491,7 +542,7 @@ The suite accepts only these top-level options:
     ----------  ---------------  ---------------------------------------------
     core        see below        Passed to |straps.setup()|.
                                  See |straps-suite-core|.
-    extensions  all enabled      Keyed by the fifteen short names below.
+    extensions  all enabled      Keyed by the sixteen short names below.
                                  false skips suite setup; a table enables
                                  setup and supplies its settings. See
                                  |straps-suite-extensions|.
@@ -542,8 +593,10 @@ renamer     |straps-renamer| (Lua module straps_renamer)
 messenger   straps-messaging, |straps-messenger| (Lua module
             straps_messenger)
             Send and receive encrypted messages with the Android app
-            through your relay; with `agent_messages` on (straps-suite
-            turns it on), the agent can message or ask you.
+            through your relay. With `agent_messages` on, the agent can
+            message or ask you; with `inbound_sessions` on, the phone can
+            message any open top-level session. straps-suite turns both
+            on.
 management  |straps-management| (Lua module straps_management)
             Checks GitHub for newer commits of Straps and the extensions it
             knows about, and tells you which to update.
@@ -554,6 +607,9 @@ render      straps-render.nvim, |straps-render| (Lua module
 eyecandy    |straps-eyecandy| (Lua module straps_eyecandy)
             Adds a home screen, menus, statusline buttons and mouse
             support, so you need less Vim knowledge to use Straps.
+precedent   |straps-precedent| (Lua module straps_precedent)
+            Ask the agent to compare implementations and tests for project
+            conventions and exceptions. Check the cited lines.
 recipes     |straps-recipes| (Lua module straps_recipes)
             Adds a note asking the agent to propose a project tool or skill
             when it uses the same sequence of three different search or read
@@ -571,7 +627,8 @@ classifier  |straps-classifier| (Lua module straps_classifier)
 The suite enables every extension by default. It changes these upstream
 defaults:
 
-    messenger   agent_messages = true, agent_drafts = true
+    messenger   agent_messages = true, agent_drafts = true,
+                inbound_sessions = true
     management  auto_check = false
     renamer     auto = { enabled = false }
     related     semantic = { helper, model, tokenizer } under
@@ -718,6 +775,17 @@ standalone install. It registers `message_app` and `ask_app` for the paired
 phone and `messenger_draft` for local drafts. Set
 `extensions.messenger.agent_messages = false` to turn off the phone tools,
 or `extensions.messenger.agent_drafts = false` to turn off the draft tool.
+The suite leaves `watch` off; set `extensions.messenger.watch = true` to
+keep a request waiting on the relay and get a notification when messages
+arrive.
+
+The suite turns on `inbound_sessions`. Until the machine is paired, it runs no
+helper. Once paired, the phone lists each open top-level session, up to 64,
+and a message you send to a session from the phone enters it as if you typed
+it: it steers a running session and starts an idle one. The extension then
+keeps a request waiting on the relay even with `watch` off. Set
+`extensions.messenger.inbound_sessions = false` to turn it off. See
+|straps-messenger-inbound_sessions|.
 
 The extension runs `straps-message-client` from PATH and keeps its state in
 `stdpath('state') .. '/straps-messenger'`. The Nixvim module and `trynix`
@@ -772,6 +840,29 @@ straps-eyecandy, use the setting for your loader:
 Restart Neovim and run |:StrapsTour| to open the practice buffer. See
 |straps-eyecandy|.
 
+PRECEDENT                                            *straps-suite-precedent*
+
+`extensions.precedent` defaults to {}. The suite sets up straps-precedent
+before straps-recipes. Set `extensions.precedent = false` to skip tool
+registration. By default, Precedent uses the session's provider and model.
+To choose another model, supply its provider and model ID: >lua
+    extensions = { precedent = { provider = 'openai', model = 'my-model' } }
+<
+Use `openai`, `anthropic` or `llamacpp`. Replace `my-model` with an ID your
+provider supports. Omit `model` to let Straps select one for the provider.
+Check the destination and model in the disclosure prompt.
+
+Use a top-level session without contextual authorization or spawn gating.
+Use Straps with `straps.model_request` and the stock `read_file` tool.
+`precedent` requires `net` permission. Discovery runs the stock `grep` tool on
+saved files and replaces the session's findings. To skip discovery, give
+project-relative line ranges under Neovim's global working directory.
+`semantic = true` adds Related's local search when both tools use the same
+project root. Omit `scope` and `ranges` for semantic search.
+
+Precedent selects up to eight live excerpts. The encoded request must fit
+in 32 KiB. A sample can miss exceptions. Check the cited lines before
+applying a finding. See |precedent-search| and |straps-suite-privacy|.
 RECIPES                                                *straps-suite-recipes*
 
 `extensions.recipes` defaults to {}. The suite sets up straps-recipes
@@ -937,7 +1028,8 @@ and compatibility with the old StrapsZellij globals are deferred.
 Run `:checkhealth straps_suite`. It reports:
 - whether suite setup completed, and the setup error if it failed
 - whether each enabled extension is installed
-- whether the messenger helper is executable
+- whether the messenger helper is executable, and the state of messenger's
+  phone sessions (|straps-messenger-inbound_sessions|)
 - whether curl, rg and gzip are on PATH
 - the classifier's own health check, after setup completes
 - the context management mode and budget warnings
@@ -1044,15 +1136,20 @@ Run `:checkhealth straps_suite` to check the result.
 
 PHONE MESSAGING                               *straps-suite-upgrade-messaging*
 
-Update Android first for agent conversations. Older apps leave v3 messages
-queued. With Nixvim or trynix, update the suite to get the helper and plugin
-together. For separate installs, update straps-message-client before the
-straps-messaging plugin in lazy.nvim or vim.pack. Older helpers reject
-thread_id.
+Update Android first: agent conversations and phone sessions need the new app,
+and older apps leave v3 messages queued. Then update the relay: phone session
+lists need the relay's latest slot, its overwritable store for the session
+list. With Nixvim or trynix, update the suite to get the helper, Straps and
+the plugin together. For separate installs, update straps-message-client
+before the straps-messaging plugin and Straps in lazy.nvim or vim.pack. Older
+helpers reject `thread_id` and have no sync command, so the phone lists no
+sessions. Each session that was open before the
+upgrade shows on the phone as a new conversation.
 
 To verify the upgrade, send two message_app updates from one live session and
 one from another session with the same title. Refresh the phone inbox. Expect
-two conversations, with both updates from the first session together.
+two conversations, with both updates from the first session together. To
+verify phone sessions, follow the phone-session check in the same procedure.
 
 A conversation is the set of messages that share a `thread_id`. The full
 upgrade procedure is in the straps-messaging repository:
