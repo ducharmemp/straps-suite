@@ -6,9 +6,9 @@
     nixvim.url = "github:nix-community/nixvim/7a670a66c735f4d27b61975625582d535ae85644";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
-    straps = { url = "github:ducharmemp/straps/9a1f895f138da0a901bd3103a483266cccc87ff6"; flake = false; };
+    straps = { url = "github:ducharmemp/straps/5de7d10a2b3b54071ad0a04ce162d394c5a43403"; flake = false; };
     straps-tables = { url = "github:ducharmemp/straps-tables/580f546633e9f7514b1b41a40b287782940e217e"; flake = false; };
-    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/b4440752e6b7d91a3330e0ae1aa22fda4c0394b7"; flake = false; };
+    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/1ab48f4a0650ebe70784793a0f4a4559b654a500"; flake = false; };
     straps-buff = { url = "github:ducharmemp/straps-buff/cd426b1837af7ca1275920b90e6c334cc7250563"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/ed05f6f98843cee144d1e9cdb67472ac9c726f6e"; flake = false; };
     straps-diagrams = { url = "github:ducharmemp/straps-diagrams/30eae6bb5f676b4a223c0c10de372bef762a46a8"; flake = false; };

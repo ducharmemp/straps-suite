@@ -837,6 +837,9 @@ straps-eyecandy, use the setting for your loader:
     vim.pack    Add extensions = { eyecandy = false } to the table passed to
                 require('straps_suite.pack').setup().
 
+The critter, a small animated belt in the chat, is off by default. To turn it
+on, set `extensions.eyecandy = { critter = true }`.
+
 Restart Neovim and run |:StrapsTour| to open the practice buffer. See
 |straps-eyecandy|.
 
