@@ -635,7 +635,8 @@ defaults:
                 `stdpath('data')/straps-related` (Nix: the packaged files)
     classifier  best_effort = { enabled = true, acknowledge_risk = true,
                 disclosure_approved = true, auto = true }
-    eyecandy    false when extensions.render is false
+    eyecandy    critter = true; the whole extension is false when
+                extensions.render is false
 
 TURN AN EXTENSION OFF                                  *straps-suite-disable*
 
@@ -837,8 +838,9 @@ straps-eyecandy, use the setting for your loader:
     vim.pack    Add extensions = { eyecandy = false } to the table passed to
                 require('straps_suite.pack').setup().
 
-The critter, a small animated belt in the chat, is off by default. To turn it
-on, set `extensions.eyecandy = { critter = true }`.
+The suite turns on the critter, a small animated belt in the chat, which
+straps-eyecandy leaves off by default. To turn it off, set
+`extensions.eyecandy = { critter = false }`.
 
 Restart Neovim and run |:StrapsTour| to open the practice buffer. See
 |straps-eyecandy|.

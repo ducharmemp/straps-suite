@@ -43,7 +43,7 @@ function M.resolve(opts)
       messenger = { agent_messages = true, agent_drafts = true, inbound_sessions = true },
       management = { auto_check = false },
       render = {},
-      eyecandy = vim.tbl_get(opts, 'extensions', 'render') ~= false and {} or false,
+      eyecandy = vim.tbl_get(opts, 'extensions', 'render') ~= false and { critter = true } or false,
       precedent = {},
       recipes = {}, related = { semantic = semantic_defaults() }, renamer = { auto = { enabled = false } },
       classifier = { best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true } } },
