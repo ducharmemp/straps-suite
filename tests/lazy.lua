@@ -67,7 +67,7 @@ if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   end })
   local opts = mode == 'disabled' and {
     extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
-      management = false, precedent = false, render = false },
+      management = false, everything = false, precedent = false, render = false },
   } or mode == 'eyecandy' and { extensions = { eyecandy = {} } } or {}
   if vim.env.STRAPS_SUITE_MANAGER == 'pack' then
     sources['straps-suite'] = root
@@ -118,7 +118,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
     if vim.env.STRAPS_SUITE_STARTUP_NVIM then
       check(vim.g.suite_configured_before_dependencies == true, 'Nixvim setup precedes dependency plugin scripts')
     else
-      check(discovered == 18, 'manager discovered all suite dependencies')
+      check(discovered == 19, 'manager discovered all suite dependencies')
       check(pin == 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7', 'manager requested compatible Buff')
       check(render_pin == 'a305789e4613dcf01f418106e8b40e9101bd4ff7', 'manager requested compatible Render')
     end
@@ -155,6 +155,10 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
         count = count + 1
       end
     end
+    for _, name in ipairs({ 'tool.everything_open', 'tool.everything_edit', 'fn.everything_adapter.github-issues' }) do
+      check((registry.get(name) ~= nil) == (mode ~= 'disabled'), name .. ' follows suite settings')
+    end
+    check(vim.fn.exists(':StrapsEverything') == (mode == 'disabled' and 0 or 2), 'everything command follows suite settings')
     check((registry.get('tool.precedent') ~= nil) == (mode ~= 'disabled'), 'precedent registration follows suite settings')
     if mode ~= 'disabled' then
       check(registry.call('fn.capability', 'precedent', {}) == 'net', 'precedent requires net')

@@ -1,12 +1,13 @@
 # straps-suite
 
-[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and sixteen extensions and configure them from one options table.
+[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and seventeen extensions and configure them from one options table.
 
 ![The straps-eyecandy home screen, with a menu to "Start a new chat", take the tour, sign in or quit](https://raw.githubusercontent.com/ducharmemp/straps-eyecandy/main/doc/images/home.png)
 
 ## What you get
 
 - Session forks, and shared notebooks that you and the agent both edit.
+- GitHub issues and other remote lists as buffers you edit; `:w` shows the commands and `Y` runs them.
 - Charts, diagrams and sortable tables beside the transcript; `gf` opens the files they reference.
 - An agent that operates a Chromium or Chrome browser and searches the web through Kagi.
 - A classifier that rates each agent tool call before it runs and stops or asks about risky ones.
@@ -43,6 +44,7 @@ To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#tryn
 | exoskeleton | Goal title, scope, requirement and check, plus the command, exit code, guarded output and any project path for an assessment, or the claim for a challenge | Your configured reviewer, which can use a different provider from the session | After you approve the request from `collab_goal_assess` or `collab_goal_challenge`. The assessment runs the command before asking | Usage charges may apply |
 | precedent | The question, project-relative paths, line ranges and excerpts from live buffers, including unsaved edits | Your configured provider, by default the session's | When you choose `Send once` after reviewing the request | Usage charges may apply |
 | buff | Ordinary web requests from your browser; page text goes to your provider as tool results | Sites the agent opens; Google services, from the browser itself (measured with Chromium); your session's provider | Browser tool calls | Usage charges may apply; page text counts as input tokens on your provider's requests |
+| everything | The requests its adapter's commands make; for GitHub issues, the repository name and the titles and states you change, under your `gh` login. The buffer text, including edits you have not written, goes to your provider when the agent opens or edits the list | The service the adapter uses, GitHub for the included one; your session's provider | When you or the agent open or reload a list, and when you approve a write with `Y`; tool calls | Usage charges may apply; rows count as input tokens on your provider's requests |
 | management | Repository names and installed commit hashes | GitHub | Only when you run `:StrapsUpdates` | None |
 
 The classifier sends each assessed call to its judges before you approve or reject the call. Tool inputs can include a Precedent question, search terms and file paths, or an Exoskeleton claim. Precedent and Exoskeleton then ask for separate approval before sending a model request. Declining the model request cannot recall the classifier's disclosures. Your session's provider receives tool results, which can include citations and command output.
@@ -65,6 +67,7 @@ For one extension each (to skip an extension, set its key to `false` in `extensi
 - A Kagi API key (`:StrapsKagiLogin`), for `kagi`.
 - The [Android app](https://github.com/ducharmemp/straps-messaging-android), [a relay](https://github.com/ducharmemp/straps-messaging#get-started) and the `straps-message-client` helper, for `messenger`. The suite installs neither the app nor the relay; Nix provides the helper.
 - The semantic search helper, model and tokenizer, for `related`. Nix provides them. For lazy.nvim and vim.pack, follow [straps-related's semantic search setup](https://github.com/ducharmemp/straps-related#optional-semantic-search).
+- The GitHub CLI, `gh`, with a login, for GitHub issues in `everything`. The suite does not install it.
 - Git, for `management` update checks of plugins installed as Git checkouts.
 
 `:help straps-suite-requirements` lists each item with the extension that needs it, what the classifier does without the second judge's login, and how to turn the second judge off.
@@ -119,7 +122,7 @@ Nixvim configuration:
 }
 ```
 
-The module installs Straps, all sixteen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
+The module installs Straps, all seventeen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
 
 ### Build the parser (lazy.nvim and vim.pack)
 
@@ -177,6 +180,7 @@ To turn auto mode off:
 | `management` | [straps-management](https://github.com/ducharmemp/straps-management) | Checks GitHub for newer commits of Straps and the extensions it knows about, and tells you which to update. |
 | `render` | [straps-render.nvim](https://github.com/ducharmemp/straps-render.nvim) | Shows headings, bold text, tables and code blocks as formatted Markdown in transcripts, without changing the text you edit. |
 | `eyecandy` | [straps-eyecandy](https://github.com/ducharmemp/straps-eyecandy) | Adds a home screen, menus, statusline buttons and mouse support, so you need less Vim knowledge to use Straps. |
+| `everything` | [straps-everything](https://github.com/ducharmemp/straps-everything) | Opens a remote list, such as GitHub issues, as a text buffer that you or the agent edit. `:w` shows the commands, and they run after you press `Y`. The agent can write adapters for other services. |
 | `precedent` | [straps-precedent](https://github.com/ducharmemp/straps-precedent) | Ask the agent to compare implementations and tests for project conventions and exceptions. Check the cited lines before applying a finding. |
 | `recipes` | [straps-recipes](https://github.com/ducharmemp/straps-recipes) | Adds a note asking the agent to propose a project tool or skill when it uses the same sequence of three different search or read tools across runs. |
 | `related` | [straps-related](https://github.com/ducharmemp/straps-related) | Lists, under each file the agent reads, the files it read or saved together with that file in earlier turns; optional semantic search finds project files by description. |

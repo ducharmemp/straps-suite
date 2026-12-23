@@ -1,0 +1,20 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "enabledManagers": ["nix"],
+  "nix": { "enabled": true },
+  "packageRules": [
+    {
+      "matchManagers": ["nix"],
+      "matchFileNames": ["flake.nix"],
+      "matchDepNames": [
+        "straps", "straps-chartifier", "straps-classifier", "straps-diagrams", "straps-divergent",
+        "straps-exoskeleton", "straps-eyecandy", "straps-kagi", "straps-management", "straps-precedent",
+        "straps-recipes", "straps-renamer", "straps-tables"
+      ],
+      "matchUpdateTypes": ["digest"],
+      "groupName": "Straps plugins",
+      "automerge": true,
+      "platformAutomerge": false
+    }
+  ]
+}

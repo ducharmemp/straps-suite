@@ -1,7 +1,7 @@
 local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
-  'straps-management', 'straps-render', 'straps-eyecandy', 'straps-tables',
+  'straps-management', 'straps-render', 'straps-eyecandy', 'straps-everything', 'straps-tables',
   'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-precedent', 'straps-recipes', 'straps-related' }
 local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
 local mode = vim.env.STRAPS_SUITE_MODE
@@ -61,6 +61,7 @@ local function exercise()
   vim.fn.mkdir(vim.env.HOME, 'p')
   vim.fn.mkdir(vim.env.XDG_RUNTIME_DIR, 'p', 448)
   local ok, err = xpcall(function()
+    vim.o.packpath = vim.env.VIMRUNTIME
     local sources
     if vim.env.STRAPS_SUITE_SOURCES and vim.env.STRAPS_SUITE_SOURCES ~= '' then
       sources = vim.json.decode(vim.env.STRAPS_SUITE_SOURCES)
@@ -91,7 +92,7 @@ local function exercise()
     end
     local opts = mode == 'disabled' and {
       extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
-        management = false, precedent = false },
+        management = false, everything = false, precedent = false },
     }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
@@ -127,6 +128,10 @@ local function exercise()
     for _, name in ipairs({ 'message_app', 'ask_app', 'messenger_draft' }) do
       check(registry.get('tool.' .. name) ~= nil, 'messenger tool registered: ' .. name)
     end
+    for _, name in ipairs({ 'tool.everything_open', 'tool.everything_edit', 'fn.everything_adapter.github-issues' }) do
+      check((registry.get(name) ~= nil) == (mode ~= 'disabled'), name .. ' follows suite settings')
+    end
+    check(vim.fn.exists(':StrapsEverything') == (mode == 'disabled' and 0 or 2), 'everything command follows suite settings')
     check((registry.get('tool.precedent') ~= nil) == (mode ~= 'disabled'), 'precedent registration follows suite settings')
     if mode ~= 'disabled' then
       check(registry.call('fn.capability', 'precedent', {}) == 'net', 'precedent requires net')

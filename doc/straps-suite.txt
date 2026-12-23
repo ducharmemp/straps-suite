@@ -1,8 +1,8 @@
-*straps-suite.txt*  Install and configure Straps with sixteen extensions
+*straps-suite.txt*  Install and configure Straps with seventeen extensions
 
                                                                 *straps-suite*
-With straps-suite, you install Straps (|straps|) and sixteen extensions and
-configure them from one options table. License: MIT.
+With straps-suite, you install Straps (|straps|) and seventeen extensions
+and configure them from one options table. License: MIT.
 
 ==============================================================================
 CONTENTS                                               *straps-suite-contents*
@@ -76,6 +76,8 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
     model and tokenizer
     Git                      management checkout           no
                              discovery
+    GitHub CLI (gh), logged  everything, for GitHub        no
+    in                       issues
     Chromium or Chrome,      buff                          no
     sandbox enabled
     Provider login           core, renamer, precedent,     no
@@ -150,7 +152,7 @@ Module options:
     plugins.straps-suite.settings   The suite options table.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages Straps, all sixteen extensions and the compatible
+The module packages Straps, all seventeen extensions and the compatible
 buff.nvim. It calls prepare(settings) through extraConfigLuaPre, then
 setup(settings) through extraConfigLua. Both calls run during editor
 initialization with the dependency modules available; dependency plugin
@@ -306,6 +308,11 @@ requests:
                                           itself; the
                                           session's
                                           provider
+    everything   the adapter commands'    the service, such  opening a list;
+                 requests, such as issue  as GitHub; the     reloading it; a
+                 titles; buffer text      session's          write after you
+                 with unwritten edits,    provider           press `Y`; agent
+                 as tool results                             tool calls
     management   repository names and     GitHub            :StrapsUpdates
                  installed commit hashes
     divergent    the whole copied         the fork's        each request a
@@ -495,6 +502,14 @@ exoskeleton Notebook diffs and notebook content go to the subscribed
             Set `extensions.exoskeleton.assessment` to change the reviewer's
             provider or model. See |straps-collab-config| and
             |straps-collab-data|.
+everything  An adapter's list command runs when you or the agent open a
+            list, when you reload it, and before and after the commands
+            of each write you approve. Other commands run after you
+            press `Y`. The GitHub adapter uses your `gh` login. The
+            session's provider receives the buffer text, including edits
+            you have not written, from `everything_open`, and the
+            pending changes from `everything_edit`. See
+            |straps-everything|.
 precedent   The model request includes instructions, the question, relative
             paths, line ranges and excerpts from live buffers, including
             unsaved edits. Even when Related searches its index on your
@@ -542,7 +557,8 @@ The suite accepts only these top-level options:
     ----------  ---------------  ---------------------------------------------
     core        see below        Passed to |straps.setup()|.
                                  See |straps-suite-core|.
-    extensions  all enabled      Keyed by the sixteen short names below.
+    extensions  all enabled      Keyed by the seventeen short names
+                                 below.
                                  false skips suite setup; a table enables
                                  setup and supplies its settings. See
                                  |straps-suite-extensions|.
@@ -607,6 +623,10 @@ render      straps-render.nvim, |straps-render| (Lua module
 eyecandy    |straps-eyecandy| (Lua module straps_eyecandy)
             Adds a home screen, menus, statusline buttons and mouse
             support, so you need less Vim knowledge to use Straps.
+everything  |straps-everything| (Lua module straps_everything)
+            Opens a remote list, such as GitHub issues, as a text buffer
+            that you or the agent edit. `:w` shows the commands, and they
+            run after you press `Y`.
 precedent   |straps-precedent| (Lua module straps_precedent)
             Ask the agent to compare implementations and tests for project
             conventions and exceptions. Check the cited lines.
@@ -845,6 +865,24 @@ straps-eyecandy leaves off by default. To turn it off, set
 Restart Neovim and run |:StrapsTour| to open the practice buffer. See
 |straps-eyecandy|.
 
+EVERYTHING                                          *straps-suite-everything*
+
+`extensions.everything` defaults to {}. The suite sets up straps-everything
+before straps-precedent. Set `extensions.everything = false` to skip its tools,
+skill, adapter and command. To open the issues of a repository: >vim
+    :StrapsEverything github-issues owner/repo
+<
+The agent opens a list with `everything_open` (`exec` permission) and edits it
+with `everything_edit` (`edit` permission). It has no tool that applies the
+edits; run |:w| and press `Y`. Approving the agent's definition of a new
+adapter runs its source once, and that prompt shows only the start of the
+source. `:StrapsEverything` then shows the full source and asks you to accept
+it before the adapter can open a list. See |straps-everything|.
+
+The classifier reads the `target` of `everything_open` as a file path. If an
+adapter's target is a URL, the classifier objects each time the agent opens
+it. Open the buffer yourself with `:StrapsEverything`.
+
 PRECEDENT                                            *straps-suite-precedent*
 
 `extensions.precedent` defaults to {}. The suite sets up straps-precedent
@@ -857,7 +895,7 @@ Use `openai`, `anthropic` or `llamacpp`. Replace `my-model` with an ID your
 provider supports. Omit `model` to let Straps select one for the provider.
 Check the destination and model in the disclosure prompt.
 
-Use a top-level session without contextual authorization or spawn gating.
+Use a top-level session without spawn gating.
 Use Straps with `straps.model_request` and the stock `read_file` tool.
 `precedent` requires `net` permission. Discovery runs the stock `grep` tool on
 saved files and replaces the session's findings. To skip discovery, give
@@ -975,10 +1013,8 @@ plugin tool with the same name still requires assessment. Core
 confirmation, guards and child permission limits still apply. A child can
 send its task to its provider.
 
-The suite does not enable contextual authorization
-(|straps-classifier-contextual|) and adds no publishing bypass. Read the
-classifier documentation before changing its policy. See
-|straps-classifier|.
+The suite adds no publishing bypass. Read the classifier documentation
+before changing its policy. See |straps-classifier|.
 
 ==============================================================================
 8. KEYMAPS                                              *straps-suite-keymaps*
