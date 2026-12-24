@@ -3,7 +3,8 @@ local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
   'straps-management', 'straps-render', 'straps-eyecandy', 'straps-everything', 'straps-tables',
   'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-precedent', 'straps-recipes', 'straps-related' }
-local modes = { 'defaults', 'disabled', 'related', 'late', 'conflict' }
+local modes = { 'defaults', 'manual', 'disabled', 'related', 'late', 'conflict', 'skipped', 'missing classifier', 'failed classifier' }
+local omitted = { skipped = 'straps-kagi', ['missing classifier'] = 'straps-classifier' }
 local mode = vim.env.STRAPS_SUITE_MODE
 local count = 0
 local offset = tonumber(vim.env.STRAPS_SUITE_OFFSET) or 0
@@ -78,7 +79,7 @@ local function exercise()
     for _, name in ipairs(names) do
       local path = sources[name]
       assert(type(path) == 'string' and vim.fn.isdirectory(path .. '/lua') == 1, 'missing runtime: ' .. name)
-      vim.opt.runtimepath:append(path)
+      if name ~= omitted[mode] then vim.opt.runtimepath:append(path) end
     end
     vim.opt.runtimepath:append(suite_root)
     local suite = require('straps_suite')
@@ -90,10 +91,37 @@ local function exercise()
       check(not suite.status().prepared, 'late preparation must leave suite unprepared')
       return
     end
+    local function check_runs_stop(cause)
+      local registry = require('straps.registry')
+      vim.cmd('Straps -- fixture request')
+      local session = vim.api.nvim_get_current_buf()
+      local call, requests, notices, notify = registry.call, 0, {}, vim.notify
+      registry.call = function(name, ...)
+        if name == 'fn.provider' then requests = requests + 1; error('offline fixture must not dispatch') end
+        return call(name, ...)
+      end
+      vim.notify = function(message)
+        if vim.startswith(message, 'straps-suite: ') then
+          notices[#notices + 1] = message
+          error('fixture notice failed')
+        end
+      end
+      require('straps.loop').start(session)
+      vim.wait(5000, function() return not require('straps.loop').running(session) end, 5)
+      registry.call, vim.notify = call, notify
+      check(vim.b[session].straps_session == true, 'a session opens without the classifier')
+      check(registry.get('hook.guard.classifier') == nil, 'classifier guard absent')
+      check(requests == 0, 'run without the classifier sends no provider request')
+      check(vim.b[session].straps_run_reason == 'cancelled', 'run without the classifier is cancelled')
+      check(#notices == 1 and notices[1]:find(cause, 1, true) ~= nil, 'notice gives the first cause of the cancelled run')
+      check(notices[1]:find('Fix it or set extensions.classifier = false, then restart Neovim.', 1, true) ~= nil,
+        'notice gives both remedies with a restart')
+    end
     local opts = mode == 'disabled' and {
       extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
         management = false, everything = false, precedent = false },
     }
+      or mode == 'manual' and { extensions = { renamer = { auto = { enabled = false } } } }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
@@ -106,6 +134,44 @@ local function exercise()
       check(not suite.status().configured, 'conflicting setup must leave suite unconfigured')
       return
     end
+    if mode == 'missing classifier' or mode == 'failed classifier' then
+      if mode == 'failed classifier' then
+        require('straps_classifier.entries').register_guard = function() error('guard refused') end
+      end
+      local accepted, failure = pcall(suite.setup, opts)
+      check(not accepted, 'setup must fail without the classifier')
+      local reason = mode == 'missing classifier' and "module 'straps_classifier' not found" or 'classifier installation failed'
+      check(tostring(failure):find(reason, 1, true) ~= nil, 'classifier diagnostic')
+      check(suite.status().configured == false and suite.status().failure ~= nil, 'classifier failure recorded')
+      local changed = vim.tbl_extend('force', opts, { extensions = { classifier = false } })
+      local again, conflict = pcall(suite.setup, changed)
+      check(not again and tostring(conflict):find('configuration changed', 1, true) ~= nil, 'opting out needs a restart')
+      check_runs_stop(reason)
+      return
+    end
+    if mode == 'skipped' then
+      local recipes, notices, notify = require('straps_recipes'), {}, vim.notify
+      local setup = recipes.setup
+      recipes.setup = function(...) setup(...); error('stopped after registration') end
+      vim.notify = function(message) notices[#notices + 1] = message end
+      suite.setup(opts)
+      vim.notify = notify
+      local registry, status = require('straps.registry'), suite.status()
+      check(status.configured, 'suite configured with skipped extensions')
+      check(vim.tbl_count(status.skipped) == 2, 'two extensions skipped')
+      check(status.skipped.kagi:find("module 'straps_kagi' not found$") ~= nil, 'missing kagi skipped')
+      check(status.skipped.recipes:find('stopped after registration$') ~= nil, 'failing recipes skipped')
+      check(#notices == 1 and notices[1]:find('extensions.kagi = false', 1, true) ~= nil
+        and notices[1]:find('extensions.recipes = false', 1, true) ~= nil, 'one notice names both skipped extensions')
+      check(registry.get('tool.search') == nil, 'missing kagi has no tool')
+      for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
+        check(registry.get('hook.' .. event .. '.recipes') == nil, 'failing recipes leaves no subscriber ' .. event)
+      end
+      check(registry.get('hook.after_tool.related') ~= nil, 'extension after the failing one is set up')
+      check(registry.get('hook.guard.classifier') ~= nil, 'classifier guard installed with skipped extensions')
+      check(registry.get('hook.on_run_start.straps_suite') == nil, 'skipped extensions leave runs enabled')
+      return
+    end
     local helper_calls = 0
     local system = vim.system
     vim.system = function(argv, ...)
@@ -115,6 +181,27 @@ local function exercise()
     suite.setup(opts)
     local registry = require('straps.registry')
     check(suite.status().configured, 'suite configured after real plugin startup')
+    if mode == 'defaults' or mode == 'manual' then
+      local renamer = require('straps_renamer')
+      local path = temporary .. '/saved.straps'
+      vim.fn.writefile({ '%%[straps:user]%%', 'name this session' }, path)
+      local saved = vim.fn.bufadd(path)
+      vim.fn.bufload(saved)
+      vim.b[saved].straps_session = true
+      local attempts, target, original = 0, nil, renamer.rename
+      renamer.rename = function(bufnr) attempts, target = attempts + 1, bufnr; return true end
+      vim.api.nvim_exec_autocmds('User', { pattern = 'StrapsRunStart', data = { bufnr = saved } })
+      renamer.rename = original
+      if mode == 'manual' then
+        check(attempts == 0, 'opting out prevents a run-start rename attempt')
+        check(renamer.config.auto.enabled == false, 'renamer receives the opt-out')
+        check(vim.fn.exists(':StrapsRenameAuto') == 2, 'opting out keeps the manual command')
+        return
+      end
+      check(attempts == 1, 'first run attempts one rename by default')
+      check(target == saved, 'run-start rename targets the saved session')
+      check(renamer.config.auto.enabled == true, 'automatic renaming enabled by default')
+    end
     check(vim.fn.exists(':StrapsUpdates') == (mode == 'disabled' and 0 or 2), 'management command follows suite settings')
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
@@ -125,8 +212,9 @@ local function exercise()
     local messenger = require('straps_messenger')
     check(type(messenger.status) ~= 'function' or messenger.status() == 'unpaired',
       'messenger reports phone sessions unpaired when it has the option')
-    for _, name in ipairs({ 'message_app', 'ask_app', 'messenger_draft' }) do
-      check(registry.get('tool.' .. name) ~= nil, 'messenger tool registered: ' .. name)
+    check(registry.get('tool.messenger_draft') ~= nil, 'messenger draft tool registered')
+    for _, name in ipairs({ 'message_app', 'ask_app' }) do
+      check(registry.get('tool.' .. name) == nil, 'unexpected messenger tool: ' .. name)
     end
     for _, name in ipairs({ 'tool.everything_open', 'tool.everything_edit', 'fn.everything_adapter.github-issues' }) do
       check((registry.get(name) ~= nil) == (mode ~= 'disabled'), name .. ' follows suite settings')
@@ -140,7 +228,7 @@ local function exercise()
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
     end
     check((registry.get('tool.semantic_search') ~= nil) == (mode ~= 'disabled'), 'semantic search follows related')
-    local ungrantable = { ['tool.registry_define'] = 'define', ['tool.message_app'] = 'agent_tool', ['tool.ask_app'] = 'agent_tool',
+    local ungrantable = { ['tool.registry_define'] = 'define',
       ['tool.messenger_draft'] = 'agent_tool', ['tool.buff_screenshot'] = 'agent_tool' }
     local grantable = { read = true }
     for _, category in ipairs(registry.call('fn.capability')) do grantable[category] = true end
@@ -254,19 +342,6 @@ local function exercise()
     end
     registry.set_active_scope(previous_scope)
     vim.cmd.cd(vim.fn.fnameescape(suite_root))
-    local renamer = require('straps_renamer')
-    check(renamer.config.auto.enabled == false, 'automatic renaming disabled by default')
-    local requests, original = 0, renamer.rename
-    renamer.rename = function() requests = requests + 1; return false end
-    local path = temporary .. '/saved.straps'
-    vim.fn.writefile({ '%%[straps:user]%%', 'name this session' }, path)
-    local saved = vim.fn.bufadd(path)
-    vim.fn.bufload(saved)
-    vim.b[saved].straps_session = true
-    vim.api.nvim_exec_autocmds('User', { pattern = 'StrapsRunStart', data = { bufnr = saved } })
-    vim.wait(20, function() return false end)
-    renamer.rename = original
-    check(requests == 0, 'run-start event sends no automatic rename request')
     check(require('buff').state() == 'stopped', 'setup does not start Buff')
     local core = require('straps')
     check(core.config.context_management.enabled == true, 'context management enabled')

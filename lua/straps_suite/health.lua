@@ -8,7 +8,10 @@ function M.check()
   if suite.configured then health.ok('Suite setup completed') else health.warn('Suite setup has not completed') end
   local cfg = suite.configuration or require('straps_suite.config').resolve()
   for _, item in ipairs(require('straps_suite.config').modules) do
-    if cfg.extensions[item[1]] ~= false then
+    local reason = suite.skipped and suite.skipped[item[1]]
+    if reason then
+      health.error(item[1] .. ' was not set up: ' .. reason, 'Fix it or set extensions.' .. item[1] .. ' = false, then restart Neovim.')
+    elseif cfg.extensions[item[1]] ~= false then
       if #vim.api.nvim_get_runtime_file('lua/' .. item[2] .. '/init.lua', false) > 0 then
         health.ok(item[1] .. ' is installed')
       else

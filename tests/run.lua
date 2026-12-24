@@ -25,7 +25,10 @@ local function check(value, message)
   checks = checks + 1
   if message:find('related', 1, true) or message:find('recipes', 1, true) or message:find('management', 1, true)
     or message:find('precedent', 1, true) or message:find('everything', 1, true)
-    or message:find('tables', 1, true) or message:find('EyeCandy', 1, true) or message:find('messenger', 1, true) then
+    or message:find('tables', 1, true) or message:find('EyeCandy', 1, true) or message:find('messenger', 1, true)
+    or message:find('skipped', 1, true) or message:find('stops runs', 1, true)
+    or message:find('title', 1, true) or message:find('judge', 1, true) or message:find('review', 1, true)
+    or message:find('models', 1, true) or message:find('automatic rename', 1, true) then
     print('UNIT_COUNTERFACTUAL_ASSERTION=' .. checks)
   end
   if tonumber(vim.env.STRAPS_SUITE_NEGATE) == checks then value = not value end
@@ -44,8 +47,11 @@ check(cfg.core.context_management.trigger == 0.85, 'trigger')
 check(cfg.core.context_management.target == 0.7, 'target')
 check(cfg.core.context_management.reserve_tokens == 4096, 'retrieval reserve')
 check(cfg.core.auto_compact_tokens == nil and cfg.core.auto_compact_bytes == nil, 'legacy thresholds unset')
-check(cfg.extensions.renamer.auto.enabled == false, 'automatic rename disabled')
-check(cfg.extensions.messenger.agent_messages == true, 'messenger phone tools enabled')
+check(cfg.extensions.renamer.auto.enabled == true, 'automatic rename enabled by default')
+local manual = config.resolve({ extensions = { renamer = { auto = { enabled = false } } } })
+check(manual.extensions.renamer.auto.enabled == false, 'automatic rename opt-out is preserved')
+check(cfg.extensions.messenger.session_sync == true, 'messenger session sync enabled')
+check(not cfg.extensions.messenger.agent_messages, 'messenger phone tools disabled')
 check(cfg.extensions.messenger.agent_drafts == true, 'messenger draft tool enabled')
 check(cfg.extensions.messenger.inbound_sessions == true, 'messenger phone sessions enabled')
 check(vim.deep_equal(cfg.extensions.tables, {}), 'tables enabled with upstream defaults')
@@ -56,7 +62,7 @@ check(config.resolve({ extensions = { eyecandy = false } }).extensions.eyecandy 
 rejects(function() config.resolve({ extensions = { render = false, eyecandy = {} } }) end, 'EyeCandy requires render')
 check(vim.deep_equal(cfg.extensions.everything, {}), 'everything enabled with upstream defaults')
 check(config.resolve({ extensions = { everything = false } }).extensions.everything == false, 'everything opt-out is preserved')
-check(vim.deep_equal(cfg.extensions.precedent, {}), 'precedent enabled with upstream defaults')
+check(vim.deep_equal(cfg.extensions.precedent, { model = 'session' }), 'precedent enabled with the session model')
 check(config.resolve({ extensions = { precedent = false } }).extensions.precedent == false, 'precedent opt-out is preserved')
 check(vim.deep_equal(cfg.extensions.recipes, {}), 'recipes enabled with upstream defaults')
 check(config.resolve({ extensions = { recipes = false } }).extensions.recipes == false, 'recipes opt-out is preserved')
@@ -69,8 +75,22 @@ check(vim.deep_equal(cfg.extensions.related.semantic, { helper = dir .. 'straps-
 check(vim.deep_equal(config.resolve({ extensions = { related = { semantic = false } } }).extensions.related, {}), 'related history alone')
 check(config.resolve({ extensions = { related = { limit = 1 } } }).extensions.related.limit == 1, 'related limit override')
 check(cfg.extensions.classifier.cutoffs == nil, 'no personal hazard bypass')
-check(vim.deep_equal(cfg.extensions.classifier, { best_effort = { enabled = true, acknowledge_risk = true,
-  disclosure_approved = true, auto = true } }), 'auto classifier with no other classifier settings')
+check(vim.deep_equal(cfg.extensions.classifier.best_effort, { enabled = true, acknowledge_risk = true,
+  disclosure_approved = true, auto = true }), 'auto classifier settings')
+local ext = cfg.extensions
+check(vim.deep_equal(ext.classifier.models, { typesafe = 'jev-latest', openai = 'gpt-6-luna', anthropic = 'claude-sonnet-5-6' }),
+  'suite supplies all classifier models')
+check(ext.renamer.openai_model == 'gpt-6-luna' and ext.renamer.anthropic_model == 'claude-sonnet-5-6', 'title models')
+check(ext.renamer.codex_model == 'session' and ext.renamer.llamacpp_model == 'session', 'session titles on Codex and llama.cpp')
+check(ext.precedent.model == 'session', 'precedent follows the session')
+check(vim.deep_equal(ext.exoskeleton.assessment, { openai = { model = 'gpt-6.1-sol', effort = 'low' },
+  anthropic = { model = 'claude-sonnet-5-6' }, llamacpp = { model = 'session' } }), 'review defaults')
+local custom = config.resolve({ extensions = { renamer = { openai_model = 'titles' }, classifier = { models = { openai = 'judge' } },
+  exoskeleton = { assessment = { openai = { model = 'review' } } }, precedent = { model = 'examples' } } }).extensions
+check(custom.renamer.openai_model == 'titles' and custom.renamer.codex_model == 'session', 'title override preserves other routes')
+check(custom.classifier.models.openai == 'judge' and custom.classifier.models.typesafe == 'jev-latest', 'judge override preserves TypeSafe')
+check(custom.exoskeleton.assessment.openai.model == 'review' and custom.exoskeleton.assessment.openai.effort == 'low', 'review effort persists')
+check(custom.precedent.model == 'examples', 'precedent model override')
 local strict = config.resolve({ extensions = { classifier = { best_effort = false } } })
 check(strict.extensions.classifier.best_effort == false, 'strict classifier on request')
 local narrowed = config.resolve({ extensions = { classifier = { best_effort = { operator_scope = 'Never touch prod.' } } } })
@@ -91,18 +111,30 @@ rejects(function() config.resolve({ attention = 'yes' }) end, 'must be boolean')
 rejects(function() config.resolve({ extensions = { buff = false }, browser = { headless = true } }) end, 'require the Buff extension')
 rejects(function() config.resolve(false) end, 'must be a table')
 
-local calls, frozen, install_failure, setup_error = {}, false, false, false
-package.loaded['straps.registry'] = { trusted_setup_allowed = function() return not frozen end }
+local calls, frozen, install_failure, setup_error, partial = {}, false, false, false, nil
+local entries, guards = {}, {}
+package.loaded['straps.registry'] = {
+  trusted_setup_allowed = function() return not frozen end,
+  names = function() return vim.tbl_keys(entries) end,
+  guard_entries = function() return vim.deepcopy(guards) end,
+  define = function(spec) entries[spec.name] = spec end,
+  remove = function(name) entries[name] = nil end,
+}
 package.loaded.straps = { setup = function(opts) calls[#calls + 1] = 'core'; package.loaded.straps.config = opts end }
 package.loaded['straps.context_management'] = { account = function() end }
 package.loaded['buff.api'] = { version = function() return 1 end, client = function() error('must not start') end }
-package.loaded.buff = { setup = function(opts) calls[#calls + 1] = 'browser'; check(opts.headless == true, 'browser opts') end }
+package.loaded.buff = { setup = function(opts) calls[#calls + 1] = 'browser'; package.loaded.buff.received = opts end }
 for _, item in ipairs(config.modules) do
   local name = item[1]
   package.loaded[item[2]] = { installed = true, setup = function(opts)
     calls[#calls + 1] = name
     if setup_error then error('setup exploded') end
-    if name == 'renamer' then check(opts.auto.enabled == false, 'rename opts reach module') end
+    if partial and partial.name == name then
+      entries['tool.partial'] = { name = 'tool.partial' }
+      if partial.guard then guards[#guards + 1] = { name = 'hook.guard.partial' } end
+      error('stopped halfway\ntraceback line')
+    end
+    if name == 'renamer' then package.loaded.straps_renamer.received = opts end
     if name == 'management' then package.loaded.straps_management.received = opts end
     if name == 'everything' then package.loaded.straps_everything.received = opts end
     if name == 'precedent' then package.loaded.straps_precedent.received = opts end
@@ -131,6 +163,9 @@ check(vim.g.loaded_straps_tables == true, 'prepare suppresses tables automatic s
 rejects(function() suite.setup({ attention = false }) end, 'configuration changed')
 suite.setup(opts)
 check(calls[1] == 'core' and calls[2] == 'browser', 'core/browser setup order')
+check(vim.deep_equal(suite.status().skipped, {}), 'no extension skipped by default')
+check(package.loaded.buff.received.headless == true, 'browser opts')
+check(package.loaded.straps_renamer.received.auto.enabled == true, 'rename opts reach module')
 check(calls[#calls] == 'classifier', 'classifier after extensions')
 check(vim.deep_equal(package.loaded.straps_tables.received, {}), 'tables upstream defaults reach module')
 check(vim.tbl_contains(calls, 'eyecandy'), 'EyeCandy setup runs by default')
@@ -138,7 +173,7 @@ check(package.loaded.straps_management.received.auto_check == false, 'management
 check(calls[#calls - 4] == 'everything', 'everything immediately before precedent')
 check(vim.deep_equal(package.loaded.straps_everything.received, {}), 'everything upstream defaults reach module')
 check(calls[#calls - 3] == 'precedent', 'precedent immediately before recipes')
-check(vim.deep_equal(package.loaded.straps_precedent.received, {}), 'precedent upstream defaults reach module')
+check(vim.deep_equal(package.loaded.straps_precedent.received, { model = 'session' }), 'precedent model setting reaches module')
 check(calls[#calls - 2] == 'recipes', 'recipes immediately before related and classifier')
 check(vim.deep_equal(package.loaded.straps_recipes.received, {}), 'recipes upstream defaults reach module')
 check(calls[#calls - 1] == 'related', 'related immediately before classifier')
@@ -169,11 +204,11 @@ frozen = true
 rejects(function() suite.setup(opts) end, 'precede sessions')
 check(not suite.status().prepared, 'preflight failure precedes mutation')
 frozen = false
-package.loaded['buff.api'].version = function() return 2 end
-rejects(function() suite.setup(opts) end, 'Buff API v1')
-package.loaded['buff.api'].version = function() return 1 end
+local run_hook = 'hook.on_run_start.straps_suite'
+check(entries[run_hook] ~= nil, 'preflight failure stops runs')
 install_failure = true
 rejects(function() suite.setup(opts) end, 'classifier installation failed')
+check(entries[run_hook] ~= nil, 'classifier failure stops runs')
 rejects(function() suite.setup(opts) end, 'previous setup failed')
 check(suite.status().configured == false, 'failed setup incomplete')
 install_failure = false
@@ -183,6 +218,113 @@ setup_error = true
 rejects(function() suite.setup(opts) end, 'setup exploded')
 check(suite.status().failure:find('setup exploded', 1, true) ~= nil, 'partial failure recorded')
 setup_error = false
+
+local notify, notices, stopped = vim.notify, {}, nil
+vim.notify = function(message, level) notices[#notices + 1] = { message = message, level = level } end
+package.loaded['straps.loop'] = { stop = function(bufnr) stopped = bufnr end }
+local function restart()
+  entries, guards, calls, notices, partial = { ['tool.core'] = { name = 'tool.core' } }, {}, {}, {}, nil
+  return fresh()
+end
+local function without(module, step)
+  local loaded = package.loaded[module]
+  package.loaded[module] = nil
+  package.preload[module] = function() error('absent ' .. module .. '\nsecond line', 0) end
+  step()
+  package.preload[module] = nil
+  package.loaded[module] = loaded
+end
+suite = restart()
+without('straps_kagi', function() suite.setup(opts) end)
+check(suite.status().configured == true, 'suite configured with skipped kagi')
+check(not vim.tbl_contains(calls, 'kagi') and vim.tbl_contains(calls, 'renamer') and calls[#calls] == 'classifier',
+  'extensions after skipped kagi are set up')
+check(vim.deep_equal(suite.status().skipped, { kagi = 'absent straps_kagi' }), 'status names skipped kagi with one error line')
+suite.setup(opts)
+check(#notices == 1 and notices[1].level == vim.log.levels.ERROR, 'one notice for skipped kagi')
+check(notices[1].message == 'straps-suite: kagi was not set up: absent straps_kagi. Fix it or set extensions.kagi = false, then restart Neovim.',
+  'notice for skipped kagi gives the reason and the option')
+check(entries[run_hook] == nil, 'skipped kagi leaves runs enabled')
+suite = restart()
+without('straps-render', function() suite.setup(opts) end)
+check(not vim.tbl_contains(calls, 'eyecandy'), 'eyecandy skipped without render')
+check(suite.status().skipped.eyecandy == 'it requires render, which was not set up', 'status explains skipped eyecandy')
+check(#notices == 1 and notices[1].message:find('eyecandy was not set up: it requires render', 1, true) ~= nil,
+  'notice explains skipped eyecandy')
+suite = restart()
+package.loaded['buff.api'].version = function() return 2 end
+suite.setup(opts)
+package.loaded['buff.api'].version = function() return 1 end
+check(suite.status().skipped.buff:find('Buff API v1 is required$') ~= nil, 'incompatible Buff skipped')
+check(not vim.tbl_contains(calls, 'browser') and not vim.tbl_contains(calls, 'buff'), 'skipped Buff leaves the browser unconfigured')
+suite = restart()
+local configure_browser = package.loaded.buff.setup
+package.loaded.buff.setup = function() error('browser setup failed') end
+local survived = pcall(suite.setup, opts)
+package.loaded.buff.setup = configure_browser
+check(survived and suite.status().configured, 'suite configured with skipped Buff after a browser setup error')
+check(vim.tbl_count(suite.status().skipped) == 1 and suite.status().skipped.buff:find('browser setup failed$') ~= nil,
+  'browser setup error is the reason for skipped Buff')
+check(not vim.tbl_contains(calls, 'buff') and vim.tbl_contains(calls, 'kagi') and calls[#calls] == 'classifier',
+  'extensions after skipped Buff are set up')
+suite = restart()
+package.loaded.straps_classifier.installed = true
+local keymaps, installed_before = require('straps_suite.keymaps'), install_failure
+local map = keymaps.setup
+install_failure = false
+keymaps.setup = function() error('keymaps failed') end
+rejects(function() suite.setup(opts) end, 'keymaps failed')
+keymaps.setup, install_failure = map, installed_before
+check(calls[#calls] == 'classifier' and suite.status().failure:find('keymaps failed', 1, true) ~= nil,
+  'keymap failure that stops runs in no session follows classifier setup')
+check(entries[run_hook] == nil, 'failure after classifier setup stops runs in no session')
+suite = restart()
+partial = { name = 'related' }
+suite.setup(opts)
+check(suite.status().skipped.related:find('stopped halfway$') ~= nil, 'failing related skipped')
+check(entries['tool.partial'] == nil, 'entries that skipped related registered are removed')
+check(entries['tool.core'] ~= nil, 'entries registered before skipped related stay')
+suite = restart()
+partial = { name = 'related', guard = true }
+rejects(function() suite.setup(opts) end, 'related changed the tool-call guards before its setup failed')
+check(suite.status().configured == false and entries[run_hook] ~= nil, 'partly installed guard stops runs')
+suite = restart()
+without('straps_classifier', function() rejects(function() suite.setup(opts) end, 'absent straps_classifier') end)
+check(#calls == 0, 'missing classifier stops runs before core setup')
+check(entries[run_hook] ~= nil, 'missing classifier stops runs')
+check(suite.status().failure:find('absent straps_classifier', 1, true) ~= nil, 'status reports the missing classifier that stops runs')
+suite.stop_run({ bufnr = 7 })
+check(stopped == 7, 'run hook stops runs in the starting session')
+check(#notices == 1 and notices[1].message:find('before the classifier was installed: absent straps_classifier.'
+  .. ' Fix it or set extensions.classifier = false, then restart Neovim.', 1, true) ~= nil, 'notice explains what stops runs')
+local record = vim.notify
+vim.notify = function() error('notify broke') end
+pcall(suite.stop_run, { bufnr = 8 })
+vim.notify = record
+check(stopped == 8, 'run hook stops runs when the notice raises an error')
+install_failure = false
+package.loaded.straps_classifier.installed = true
+suite.setup(opts)
+check(suite.status().configured and suite.status().failure == nil and entries[run_hook] == nil, 'later success no longer stops runs')
+rejects(function() suite.setup({ keymaps = '' }) end, 'nonempty prefix')
+check(entries[run_hook] == nil, 'rejected options after success stops runs in no session')
+suite = restart()
+install_failure = true
+rejects(function() suite.setup(opts) end, 'classifier installation failed')
+rejects(function() suite.setup({ extensions = { classifier = false } }) end, 'configuration changed')
+suite.stop_run({ bufnr = 9 })
+check(entries[run_hook] ~= nil and notices[1].message:find('classifier installation failed', 1, true) ~= nil
+  and not notices[1].message:find('configuration changed', 1, true), 'a later setup keeps the first cause that stops runs')
+install_failure = false
+package.loaded.straps_classifier.installed = true
+suite = restart()
+rejects(function() suite.prepare({ wrong = true }) end, 'unknown option')
+check(entries[run_hook] ~= nil, 'invalid option stops runs')
+suite = restart()
+rejects(function() suite.setup({ wrong = true, extensions = { classifier = false } }) end, 'unknown option')
+check(entries[run_hook] == nil, 'invalid option without the classifier stops runs in no session')
+package.loaded['straps.loop'] = nil
+vim.notify = notify
 suite = fresh()
 calls = {}
 suite.setup(vim.tbl_extend('force', opts, { extensions = { everything = false, precedent = false, recipes = false, tables = false, eyecandy = {} } }))
@@ -269,6 +411,11 @@ package.loaded['straps_classifier.health'] = { check = function() reports[#repor
 require('straps_suite.health').check()
 check(table.concat(reports, '\n'):find('New context management is disabled', 1, true) ~= nil, 'health reports default disabled')
 local original_status = suite.status
+suite.status = function() return { configured = true, configuration = config.resolve(), skipped = { kagi = 'absent straps_kagi' } } end
+reports = {}
+require('straps_suite.health').check()
+check(vim.tbl_contains(reports, 'error:kagi was not set up: absent straps_kagi'), 'health reports skipped kagi as an error')
+check(not table.concat(reports, '\n'):find('kagi is', 1, true), 'health reports skipped kagi once')
 package.loaded.straps_messenger.defaults = { helper = 'straps-suite-missing-helper' }
 suite.status = function() return { configured = true, configuration = config.resolve() } end
 reports = {}

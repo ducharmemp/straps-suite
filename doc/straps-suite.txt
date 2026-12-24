@@ -232,9 +232,24 @@ Reproduce the two phases that the three methods above use:
 
 Calling only setup() after the dependency plugin scripts have run is too
 late. Identical repeated calls do nothing. Changed options after prepare()
-or setup() require a restart. A partial setup failure also requires a
-restart, because setup does not roll back registration. An enabled
-dependency that is missing raises an error.
+or setup() require a restart.
+
+When an enabled extension is missing or its setup raises an error, setup()
+skips it and sets up the others. It removes the registry entries that the
+extension had added; commands and autocommands it had created stay until
+you restart. One notice gives each skipped extension's name, the first line
+of its error and the option that turns it off. `:checkhealth straps_suite`
+reports the same. When `render` is skipped, the suite also skips `eyecandy`,
+which requires it. Restart Neovim after you fix the extension or turn it off.
+
+An error in Straps core, in the classifier or in the options stops setup()
+or prepare(), and so does an extension that fails after it adds or changes a
+tool-call guard. Until the classifier is installed, the suite then stops
+every run before its first model request and says why, because the
+classifier would not check the run's tool calls. The notice keeps the first
+error, even after a later setup() call fails. Fix that error or set
+`extensions.classifier = false`, then restart Neovim. When Neovim starts with
+`extensions.classifier = false`, runs start after such an error.
 
 Finish setup before you open any session. Once a session exists, Straps
 accepts no new guard entries (`hook.guard.*`), and the classifier installs
@@ -283,18 +298,20 @@ requests:
     kagi         search queries, page     Kagi              each search or
                  URLs and your Kagi API                     fetch call
                  key
-    renamer      a transcript excerpt     the session's     :StrapsRenameAuto
-                                          provider
-    messenger    agent messages with the  your relay, then  message_app or
-                 session title and a      your phone; the   ask_app calls,
-                 per-session thread ID,   session's         :MessengerSend,
-                 and your messages,       provider gets     :MessengerReceive,
-                 encrypted; the phone's   the replies       :MessengerRetry
-                 ask_app replies, as      and your phone    or with the
-                 tool results; the        messages to       watch option, a
-                 titles and thread IDs    sessions          request about
-                 of open sessions,                          every 8 s while
-                 encrypted                                  Neovim runs;
+    renamer      a transcript excerpt     the session's     first run start,
+                                          provider          every third run
+                                                            end, or
+                                                            :StrapsRenameAuto
+    messenger    messages, replies,       your relay, then  new messages and
+                 questions, permission    your phone; the   prompts after
+                 requests with tool       session's         pairing;
+                 inputs, session titles   provider gets     :MessengerSend,
+                 and thread IDs,          answers and       :MessengerReceive,
+                 encrypted                messages from     :MessengerRetry
+                                          your phone        or with watch,
+                                                            a request about
+                                                            every 8 s while
+                                                            Neovim runs;
                                                             once paired, a
                                                             request about
                                                             every 8 s and a
@@ -447,17 +464,18 @@ OTHER EXTENSIONS                             *straps-suite-privacy-extensions*
 
 kagi        Queries, target URLs and your Kagi API key reach Kagi. Usage
             charges may apply; see Kagi's pricing. See |straps-kagi-data|.
-renamer     The suite turns automatic renames off. `:StrapsRenameAuto`
-            sends a transcript excerpt to the session's provider when you
-            run it: up to 12000 bytes of your messages and the agent's,
-            with each tool name and the first 160 bytes of its input. See
-            |straps-renamer-data|.
-messenger   The suite turns on `agent_messages` and `agent_drafts`; both
-            are off in a standalone install. The agent's `message_app` and
-            `ask_app` calls send its text, the session title and the
-            session's thread ID to your relay, encrypted for your phone.
-            The phone's reply to an `ask_app` question returns to the agent
-            as a tool result, so the session's provider receives its text.
+renamer     By default, renamer sends a transcript excerpt to the session's
+            provider when a saved session's first run starts and after every
+            third run. |:StrapsRenameAuto| sends the same kind of excerpt:
+            up to 12000 bytes of your messages and the agent's, with each
+            tool name and the first 160 bytes of its input. See
+            |straps-renamer-data| and |straps-suite-renamer|.
+messenger   After pairing, `session_sync` sends your messages, agent replies,
+            questions and permission requests to your relay, encrypted for
+            your phone. Tool inputs in permission requests can contain
+            secrets. Anyone with access to the paired app can approve or
+            deny requests and answer questions. The session's provider
+            receives your answers.
             The relay sees message sizes, timing, route and message IDs.
             The HTTPS proxy in front of the relay receives your devices'
             IP addresses; the relay program discards them. With
@@ -465,13 +483,13 @@ messenger   The suite turns on `agent_messages` and `agent_drafts`; both
             request about every 8 seconds while Neovim runs, so the relay
             and proxy learn when Neovim is open. The suite also turns on
             `inbound_sessions`: once the machine is paired, the editor sends
-            the title and thread ID of each open top-level session, up to 64,
-            to the relay, encrypted and padded to a fixed size. It sends the
+            session titles and thread IDs to the relay, encrypted for your
+            phone. With session sync, the list includes subagents. It sends the
             list when the list changes and every 30 minutes. It also sends a
             waiting request to the relay about every 8 seconds. A message you
             send to a session from the phone becomes your input to that
             session and starts or steers it, so the session's provider
-            receives it. Anyone holding the paired phone can do the same.
+            receives it. A chat message cannot approve a permission request.
             `messenger_draft` keeps drafts local. Keys and state live in
             `stdpath('state')/straps-messenger`. See
             |straps-messenger-privacy|.
@@ -609,10 +627,9 @@ renamer     |straps-renamer| (Lua module straps_renamer)
 messenger   straps-messaging, |straps-messenger| (Lua module
             straps_messenger)
             Send and receive encrypted messages with the Android app
-            through your relay. With `agent_messages` on, the agent can
-            message or ask you; with `inbound_sessions` on, the phone can
-            message any open top-level session. straps-suite turns both
-            on.
+            through your relay. Use the paired phone to read conversations,
+            answer questions, approve or deny permission requests and send
+            input to open sessions. See |straps-suite-messenger|.
 management  |straps-management| (Lua module straps_management)
             Checks GitHub for newer commits of Straps and the extensions it
             knows about, and tells you which to update.
@@ -644,13 +661,33 @@ classifier  |straps-classifier| (Lua module straps_classifier)
             instead and can add Anthropic or OpenAI as judges
             (straps-suite turns it on).
 
-The suite enables every extension by default. It changes these upstream
-defaults:
+                                                     *straps-suite-models*
+The suite sets these options under `extensions`. Override one provider at a
+time. The value `session` follows the selected provider's session model.
+Classifier requires model IDs. An explicit judge model overrides its provider
+setting.
 
-    messenger   agent_messages = true, agent_drafts = true,
+    renamer.openai_model                     gpt-6-luna
+    renamer.anthropic_model                  claude-sonnet-5-6
+    renamer.codex_model                      session
+    renamer.llamacpp_model                   session
+    precedent.model                          session
+    exoskeleton.assessment.openai.model       gpt-6.1-sol
+    exoskeleton.assessment.anthropic.model    claude-sonnet-5-6
+    exoskeleton.assessment.llamacpp.model     session
+    classifier.models.typesafe               jev-latest
+    classifier.models.openai                 gpt-6-luna
+    classifier.models.anthropic              claude-sonnet-5-6
+
+Changing the OpenAI reviewer model keeps `effort = 'low'`. Set
+`extensions.exoskeleton.assessment.openai.effort = 'off'` to omit effort.
+
+The suite enables every extension by default. Besides the models above, it
+changes these upstream defaults:
+
+    messenger   session_sync = true, agent_drafts = true,
                 inbound_sessions = true
     management  auto_check = false
-    renamer     auto = { enabled = false }
     related     semantic = { helper, model, tokenizer } under
                 `stdpath('data')/straps-related` (Nix: the packaged files)
     classifier  best_effort = { enabled = true, acknowledge_risk = true,
@@ -783,29 +820,36 @@ Kagi's pricing and |straps-kagi|.
 
 RENAMER                                                *straps-suite-renamer*
 
-The suite sets `extensions.renamer.auto.enabled = false`, so sessions are not
-renamed automatically. |:StrapsRenameAuto| stays available and sends a
-transcript excerpt to the session's provider when you run it. prepare() stops
-the straps-renamer plugin script from registering; setup() registers it. See
-|straps-renamer|.
+By default, renamer requests a title for a saved session when its first run
+starts and after every third run. It skips subagents and keeps titles you
+set by hand. Each request sends a transcript excerpt to the session's
+provider and may incur charges. See |straps-renamer-data|.
+
+Set `extensions.renamer.auto.enabled = false` to stop automatic requests
+and keep |:StrapsRenameAuto|. Set `extensions.renamer = false` to disable
+renamer, including the command. prepare() suppresses the plugin script;
+setup() registers the extension when enabled. See |straps-renamer|.
 
 MESSENGER                                            *straps-suite-messenger*
 
-The suite turns on `agent_messages` and `agent_drafts`, which are off in a
-standalone install. It registers `message_app` and `ask_app` for the paired
-phone and `messenger_draft` for local drafts. Set
-`extensions.messenger.agent_messages = false` to turn off the phone tools,
-or `extensions.messenger.agent_drafts = false` to turn off the draft tool.
+The suite turns on `session_sync`. After pairing, read new messages and
+agent replies on your phone. Use the app's controls to answer questions or
+approve or deny permission requests. To stop sending conversations and
+prompts to the phone, set `extensions.messenger.session_sync = false`.
+
+The suite registers `messenger_draft` for local drafts. Set
+`extensions.messenger.agent_drafts = false` to turn off the draft tool.
+The suite leaves `message_app` and `ask_app` off.
 The suite leaves `watch` off; set `extensions.messenger.watch = true` to
 keep a request waiting on the relay and get a notification when messages
 arrive.
 
 The suite turns on `inbound_sessions`. Until the machine is paired, it runs no
-helper. Once paired, the phone lists each open top-level session, up to 64,
-and a message you send to a session from the phone enters it as if you typed
-it: it steers a running session and starts an idle one. The extension then
-keeps a request waiting on the relay even with `watch` off. Set
-`extensions.messenger.inbound_sessions = false` to turn it off. See
+helper. Once paired, the phone lists open sessions. Send a message to a
+session from the phone to steer a running session or start an idle one.
+The extension polls the relay even with `watch` off. Session sync requires
+inbound sessions. To turn both off, set `session_sync = false` and
+`inbound_sessions = false` under `extensions.messenger`. See
 |straps-messenger-inbound_sessions|.
 
 The extension runs `straps-message-client` from PATH and keeps its state in
@@ -885,9 +929,9 @@ it. Open the buffer yourself with `:StrapsEverything`.
 
 PRECEDENT                                            *straps-suite-precedent*
 
-`extensions.precedent` defaults to {}. The suite sets up straps-precedent
-before straps-recipes. Set `extensions.precedent = false` to skip tool
-registration. By default, Precedent uses the session's provider and model.
+`extensions.precedent` defaults to { model = 'session' }. The suite sets up
+straps-precedent before straps-recipes. Set `extensions.precedent = false` to
+skip tool registration. By default, Precedent uses the session's provider and model.
 To choose another model, supply its provider and model ID: >lua
     extensions = { precedent = { provider = 'openai', model = 'my-model' } }
 <
@@ -1068,7 +1112,8 @@ and compatibility with the old StrapsZellij globals are deferred.
 
 Run `:checkhealth straps_suite`. It reports:
 - whether suite setup completed, and the setup error if it failed
-- whether each enabled extension is installed
+- whether each enabled extension is installed, and the error of each
+  extension that setup skipped
 - whether the messenger helper is executable, and the state of messenger's
   phone sessions (|straps-messenger-inbound_sessions|)
 - whether curl, rg and gzip are on PATH
@@ -1102,12 +1147,26 @@ renamer plugin scripts; restart Neovim"
     A session opened, or a tool ran, before setup(). Run setup() during
     startup.
 
-"module 'straps_...' not found" or "straps-suite: missing setup in ..."
-    An enabled extension is not installed. Install it, or set its key to
-    false in `extensions`.
+"straps-suite: ... was not set up: ..."
+    The named extension is missing or its setup raised the quoted error. The
+    other extensions work. Install or fix the extension or set its key to
+    false in `extensions`, then restart Neovim. `module 'straps_...' not
+    found` and `missing setup in ...` mean that it is not installed. "it
+    requires render" means that eyecandy was skipped because render was.
+
+"straps-suite: run stopped because setup failed before the classifier was
+installed: ..."
+    Setup stopped at the quoted error, so the classifier would not check the
+    run's tool calls. Fix the error, or set `extensions.classifier = false`
+    to run without the classifier, then restart Neovim.
+
+"straps-suite: ... changed the tool-call guards before its setup failed: ..."
+    The named extension left a guard partly installed. Fix the quoted error
+    or set its key to false in `extensions`, then restart Neovim.
 
 "straps-suite: Buff API v1 is required"
-    The installed buff.nvim is not the pinned revision. Install
+    The suite skipped `buff`, because the installed buff.nvim is not the
+    pinned revision. Install
     f1bdd8eb5930eade7de888ae3431eafd0ad126b7, or set
     `extensions.buff = false`.
 
@@ -1187,10 +1246,11 @@ helpers reject `thread_id` and have no sync command, so the phone lists no
 sessions. Each session that was open before the
 upgrade shows on the phone as a new conversation.
 
-To verify the upgrade, send two message_app updates from one live session and
-one from another session with the same title. Refresh the phone inbox. Expect
-two conversations, with both updates from the first session together. To
-verify phone sessions, follow the phone-session check in the same procedure.
+To verify the upgrade, send two messages in one live session and one in
+another session with the same title. Refresh the phone inbox. Expect two
+conversations, with both messages from the first session together. Deny a
+pending permission request on the phone and check that Neovim dismisses the
+prompt without running the tool.
 
 A conversation is the set of messages that share a `thread_id`. The full
 upgrade procedure is in the straps-messaging repository:
@@ -1210,12 +1270,16 @@ require('straps_suite').setup({opts})              *straps_suite.setup()*
                                                    *straps-suite.setup()*
     After the dependencies load, set up core, buff.nvim, the enabled
     extensions, the mappings and the attention status. Calls prepare()
-    first if it has not run. Use the same options as prepare(). An enabled
-    dependency that is missing raises an error. Returns the module.
+    first if it has not run. Use the same options as prepare(). Skips an
+    extension that is missing or fails, with one notice. Raises an error
+    when core or the classifier fails; see |straps-suite-lifecycle|.
+    Returns the module.
 
 require('straps_suite').status()                  *straps_suite.status()*
-    Return a table with `prepared`, `configured`, `failure`,
-    `configuration` (the resolved options) and `suppressed`.
+    Return a table with `prepared`, `configured`, `failure`, `skipped`,
+    `configuration` (the resolved options) and `suppressed`. `failure` is
+    the error that stopped setup. `skipped` maps the name of each extension
+    that setup skipped to the first line of its error.
 
 require('straps_suite.pack').setup({opts})
     See |straps_suite.pack.setup()|.

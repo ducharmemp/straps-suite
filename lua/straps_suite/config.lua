@@ -25,6 +25,8 @@ local function semantic_defaults()
   return { helper = dir .. '/straps-semantic', model = dir .. '/model.onnx', tokenizer = dir .. '/tokenizer.json' }
 end
 
+local sonnet, luna = 'claude-sonnet-5-6', 'gpt-6-luna'
+
 function M.resolve(opts)
   assert(opts == nil or type(opts) == 'table', 'straps-suite: options must be a table')
   opts = opts or {}
@@ -40,15 +42,20 @@ function M.resolve(opts)
     core = { max_spawn_depth = 4, compact_keep_turns = 2,
       context_management = { enabled = false, mode = 'mechanical', trigger = 0.85, target = 0.7, keep_turns = 2,
         reserve_tokens = 4096, minimum_savings = 128, idle_compaction = false } },
-    extensions = { divergent = {}, exoskeleton = {}, chartifier = {}, diagrams = {}, tables = {}, buff = {}, kagi = {},
-      messenger = { agent_messages = true, agent_drafts = true, inbound_sessions = true },
+    extensions = { divergent = {}, chartifier = {}, diagrams = {}, tables = {}, buff = {}, kagi = {},
+      exoskeleton = { assessment = { openai = { model = 'gpt-6.1-sol', effort = 'low' },
+        anthropic = { model = sonnet }, llamacpp = { model = 'session' } } },
+      messenger = { session_sync = true, agent_drafts = true, inbound_sessions = true },
       management = { auto_check = false },
       render = {},
       eyecandy = vim.tbl_get(opts, 'extensions', 'render') ~= false and { critter = true } or false,
       everything = {},
-      precedent = {},
-      recipes = {}, related = { semantic = semantic_defaults() }, renamer = { auto = { enabled = false } },
-      classifier = { best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true } } },
+      precedent = { model = 'session' },
+      recipes = {}, related = { semantic = semantic_defaults() },
+      renamer = { auto = { enabled = true }, openai_model = luna, anthropic_model = sonnet, codex_model = 'session',
+        llamacpp_model = 'session' },
+      classifier = { models = { typesafe = 'jev-latest', openai = luna, anthropic = sonnet },
+        best_effort = { enabled = true, acknowledge_risk = true, disclosure_approved = true, auto = true } } },
     browser = {}, keymaps = '<leader>t', attention = true,
   }
   for key, value in pairs(opts.extensions or {}) do

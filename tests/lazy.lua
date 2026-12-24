@@ -120,7 +120,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
     else
       check(discovered == 19, 'manager discovered all suite dependencies')
       check(pin == 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7', 'manager requested compatible Buff')
-      check(render_pin == 'a305789e4613dcf01f418106e8b40e9101bd4ff7', 'manager requested compatible Render')
+      check(render_pin == '9cc70c902d59dc77f081224ce83e5af65fee2bdb', 'manager requested compatible Render')
     end
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
@@ -181,7 +181,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
       check(registry.get('tool.show_chart') ~= nil, 'chartifier tool registered')
       check(registry.get('tool.show_diagram') ~= nil, 'diagrams tool registered')
       check(registry.get('fn.renamer_excerpt') ~= nil, 'renamer function registered')
-      check(require('straps_renamer').config.auto.enabled == false, 'automatic renaming disabled by default')
+      check(require('straps_renamer').config.auto.enabled == true, 'automatic renaming enabled by default')
     end
     check(vim.fn.exists(':StrapsRenderRefresh') == (mode == 'disabled' and 0 or 2), 'renderer follows suite settings')
     if vim.env.STRAPS_SUITE_STARTUP_NVIM and mode == 'defaults' then

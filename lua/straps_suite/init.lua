@@ -1,7 +1,32 @@
 local M = {}
-local prepared, completed, failure
+local prepared, completed, failure, refusal, classified
+local skipped = {}
 local specs = require('straps_suite.config')
 local suppressed = false
+
+local function first_line(err)
+  return (vim.trim(tostring(err)):match('^[^\n]*'):gsub('[%s:]+$', ''))
+end
+
+local function refuse_runs(opts, err)
+  refusal = refusal or tostring(err)
+  if classified or vim.tbl_get(type(opts) == 'table' and opts or {}, 'extensions', 'classifier') == false then return end
+  local found, registry = pcall(require, 'straps.registry')
+  if not found then return end
+  local stopped, why = pcall(registry.define, { name = 'hook.on_run_start.straps_suite', kind = 'hook',
+    doc = 'Stop every run, because straps-suite setup failed before the classifier was installed.',
+    source = 'return function(ctx) return require("straps_suite").stop_run(ctx) end',
+  }, { scope = 'global' })
+  if not stopped then return 'straps-suite could not stop runs without the classifier: ' .. tostring(why) end
+end
+
+local function fatal(opts, step)
+  local ok, result = pcall(step)
+  if ok then return result end
+  if completed then error(result, 0) end
+  local unprotected = refuse_runs(opts, result)
+  error(unprotected and tostring(result) .. '\n' .. unprotected or result, 0)
+end
 
 local function configuration(opts)
   local cfg = specs.resolve(opts)
@@ -10,7 +35,7 @@ local function configuration(opts)
   return cfg
 end
 
-function M.prepare(opts)
+local function prepare(opts)
   local cfg = configuration(opts)
   if prepared then return M end
   assert(not vim.g.loaded_straps_chartifier and not vim.g.loaded_straps_diagrams and not vim.g.loaded_straps_tables
@@ -25,21 +50,44 @@ function M.prepare(opts)
   return M
 end
 
+function M.prepare(opts)
+  return fatal(opts, function() return prepare(opts) end)
+end
+
+local function load(module)
+  local ok, result = pcall(require, module)
+  if not ok then error(result, 0) end
+  return result
+end
+
+local function load_extension(name, module)
+  local extension = load(module)
+  assert(type(extension) == 'table' and type(extension.setup) == 'function', 'straps-suite: missing setup in ' .. module)
+  if name == 'buff' then
+    local api = load('buff.api')
+    assert(type(api.version) == 'function' and api.version() == 1 and type(api.client) == 'function',
+      'straps-suite: Buff API v1 is required')
+    load('buff')
+  end
+  return extension
+end
+
 local function preflight(cfg)
   local registry = require('straps.registry')
   assert(registry.trusted_setup_allowed(), 'straps-suite: setup must precede sessions and guard freezing')
   local loaded = { core = require('straps') }
+  skipped = {}
   for _, item in ipairs(specs.modules) do
-    if cfg.extensions[item[1]] ~= false then
-      loaded[item[1]] = require(item[2])
-      assert(type(loaded[item[1]].setup) == 'function', 'straps-suite: missing setup in ' .. item[2])
+    local name = item[1]
+    if cfg.extensions[name] ~= false then
+      local ok, extension = pcall(load_extension, name, item[2])
+      if ok then
+        loaded[name] = extension
+      else
+        if name == 'classifier' then error(extension, 0) end
+        skipped[name] = first_line(extension)
+      end
     end
-  end
-  if cfg.extensions.buff ~= false then
-    local api = require('buff.api')
-    assert(type(api.version) == 'function' and api.version() == 1 and type(api.client) == 'function',
-      'straps-suite: Buff API v1 is required')
-    loaded.browser = require('buff')
   end
   if cfg.core.context_management.enabled then
     assert(type(require('straps.context_management').account) == 'function', 'straps-suite: core lacks context management')
@@ -47,33 +95,82 @@ local function preflight(cfg)
   return loaded
 end
 
-function M.setup(opts)
-  local cfg = configuration(opts)
-  if completed then return M end
-  local loaded = preflight(cfg)
-  if not prepared then M.prepare(opts) end
-  local ok, err = pcall(function()
-    loaded.core.setup(vim.deepcopy(cfg.core))
-    if loaded.browser then loaded.browser.setup(vim.deepcopy(cfg.browser)) end
-    for _, item in ipairs(specs.modules) do
-      local name = item[1]
-      if loaded[name] then
-        loaded[name].setup(vim.deepcopy(cfg.extensions[name]))
-        if name == 'classifier' then
-          assert(loaded[name].installed, 'straps-suite: classifier installation failed: ' .. tostring(loaded[name].install_error))
-        end
+local function try_extension(name, step)
+  local registry = require('straps.registry')
+  local guards, present = registry.guard_entries(), {}
+  for _, entry in ipairs(registry.names()) do present[entry] = true end
+  local ok, err = pcall(step)
+  if ok then return end
+  assert(vim.deep_equal(registry.guard_entries(), guards),
+    ('straps-suite: %s changed the tool-call guards before its setup failed: %s'):format(name, tostring(err)))
+  for _, entry in ipairs(registry.names()) do
+    if not present[entry] then registry.remove(entry, { scope = 'global' }) end
+  end
+  skipped[name] = first_line(err)
+end
+
+local function setup_extensions(cfg, loaded)
+  if loaded.buff then
+    try_extension('buff', function() require('buff').setup(vim.deepcopy(cfg.browser)) end)
+  end
+  for _, item in ipairs(specs.modules) do
+    local name = item[1]
+    if name == 'eyecandy' and loaded.eyecandy and skipped.render then
+      skipped.eyecandy = 'it requires render, which was not set up'
+    end
+    if loaded[name] and not skipped[name] then
+      local function run() loaded[name].setup(vim.deepcopy(cfg.extensions[name])) end
+      if name == 'classifier' then
+        run()
+        assert(loaded[name].installed, 'straps-suite: classifier installation failed: ' .. tostring(loaded[name].install_error))
+        classified = true
+      else
+        try_extension(name, run)
       end
     end
-    require('straps_suite.keymaps').setup(cfg.keymaps)
-    if cfg.attention then require('straps_suite.attention').setup() end
+  end
+end
+
+local function notify_skipped()
+  local lines = {}
+  for _, item in ipairs(specs.modules) do
+    local reason = skipped[item[1]]
+    if reason then
+      lines[#lines + 1] = ('straps-suite: %s was not set up: %s. Fix it or set extensions.%s = false, then restart Neovim.')
+        :format(item[1], reason, item[1])
+    end
+  end
+  if #lines > 0 then vim.notify(table.concat(lines, '\n'), vim.log.levels.ERROR) end
+end
+
+function M.setup(opts)
+  return fatal(opts, function()
+    local cfg = configuration(opts)
+    if completed then return M end
+    local loaded = preflight(cfg)
+    if not prepared then prepare(opts) end
+    local ok, err = pcall(function()
+      loaded.core.setup(vim.deepcopy(cfg.core))
+      setup_extensions(cfg, loaded)
+      require('straps_suite.keymaps').setup(cfg.keymaps)
+      if cfg.attention then require('straps_suite.attention').setup() end
+    end)
+    if not ok then failure = tostring(err); error(err, 0) end
+    if refusal then require('straps.registry').remove('hook.on_run_start.straps_suite', { scope = 'global' }) end
+    completed, refusal = true, nil
+    notify_skipped()
+    return M
   end)
-  if not ok then failure = tostring(err); error(err, 0) end
-  completed = true
-  return M
+end
+
+function M.stop_run(ctx)
+  require('straps.loop').stop(ctx.bufnr)
+  vim.notify('straps-suite: run stopped because setup failed before the classifier was installed: ' .. first_line(refusal)
+    .. '. Fix it or set extensions.classifier = false, then restart Neovim.', vim.log.levels.ERROR)
 end
 
 function M.status()
-  return { prepared = prepared ~= nil, configured = completed == true, failure = failure,
+  return { prepared = prepared ~= nil, configured = completed == true, failure = failure or refusal, skipped = vim.deepcopy(skipped),
     configuration = prepared and vim.deepcopy(prepared) or nil, suppressed = suppressed }
 end
 

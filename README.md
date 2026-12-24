@@ -11,7 +11,7 @@
 - Charts, diagrams and sortable tables beside the transcript; `gf` opens the files they reference.
 - An agent that operates a Chromium or Chrome browser and searches the web through Kagi.
 - A classifier that rates each agent tool call before it runs and stops or asks about risky ones.
-- Messages and questions from the agent on your phone, through the Android app and your own relay, and messages from your phone to any open top-level session (up to 64). The phone does not alert you to new messages; open the app and tap `↻` (Refresh inbox) to fetch them.
+- Read conversations, answer questions and approve or deny permission requests in the paired Android app through your own relay. Send messages to open sessions. The phone does not alert you to new messages; open the app and tap `↻` (Refresh inbox) to fetch them.
 - A home screen, a menu, statusline buttons, mouse support and formatted Markdown, for people new to Vim.
 
 ## Try it
@@ -37,8 +37,8 @@ To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#tryn
 | Straps | The URL and request of each `fetch_url` call; whatever a shell command sends; for a ChatGPT or Codex login, the authorization code and refresh token (`:help straps-privacy`) | The hosts the agent names; `auth.openai.com` for a ChatGPT or Codex login | After you approve the call or grant `net` or `exec`; at login and each token refresh | None from Straps |
 | classifier | The tool call and its source, your messages, instruction-file sentences, related calls, files the agent wrote, link targets and file labels, browser tab details, environment entries; your TypeSafe key, to TypeSafe; your Anthropic or OpenAI login from Straps, to the second judge or to a first judge you set to Anthropic or OpenAI; full list: `:help straps-suite-privacy-classifier` | TypeSafe; also Anthropic or OpenAI (the second judge; at `chatgpt.com` with a Codex login) for calls TypeSafe allows but scores as possibly risky, other than reads, and `write_file`, `edit_file` or `patch_file` calls inside the project or a temporary directory, and calls TypeSafe blocks with low confidence | Before each assessed call; every agent tool call except Straps' stock `spawn`, `spawn_wait` and `send_message` is assessed | Usage charges may apply; see TypeSafe's, Anthropic's or OpenAI's pricing |
 | kagi | Search queries with their filters, page URLs and your Kagi API key | Kagi | Each search or page fetch | Usage charges may apply; see Kagi's pricing |
-| messenger | Agent messages with the session title and a per-session thread ID, messages you send with `:MessengerSend`, and the titles and thread IDs of open sessions, encrypted; the relay also sees message sizes, timing, route and message IDs; the HTTPS proxy in front of the relay receives your devices' IP addresses, which the relay program discards | Your relay (a server you host), then your phone; the phone's reply to an `ask_app` question returns to the agent as a tool result, and a message you send to a session from the phone becomes your input to it, so your session's provider receives both | When the agent messages or asks you (the suite turns this on); when you run `:MessengerSend`, `:MessengerReceive` or `:MessengerRetry`; continuously with `extensions.messenger.watch = true`, which sends a request about every 8 seconds while Neovim runs; and, once the machine is paired, the same request plus a session list when sessions open, close or are renamed and every 30 minutes (the suite turns `inbound_sessions` on) | Relay hosting |
-| renamer | A transcript excerpt | Your session's provider | Only when you run `:StrapsRenameAuto` | Usage charges may apply; see your provider's pricing |
+| messenger | Your messages, agent replies, questions, permission requests with tool inputs, session titles and thread IDs, encrypted. The relay sees message sizes, timing, route and message IDs. The HTTPS proxy receives your devices' IP addresses, which the relay program discards. | Your relay, then your paired phone. Anyone with access to the app can answer questions, approve or deny requests and send session input. The session's provider receives your answers and messages. | Once paired, `session_sync` sends new conversations and prompts as they occur. `inbound_sessions` requests messages about every 8 seconds and sends the session list on changes and every 30 minutes. Both default to on. `:MessengerSend`, `:MessengerReceive`, `:MessengerRetry` and the optional `watch` setting also contact the relay. | Relay hosting |
+| renamer | A transcript excerpt | Your session's provider | By default, when a saved session's first run starts and after every third run; also when you run `:StrapsRenameAuto`. Set `extensions.renamer.auto.enabled = false` to stop automatic requests | Usage charges may apply; see your provider's pricing |
 | divergent | The whole copied transcript, with every request the fork makes | The fork's provider: the source session's, unless a Lua caller of `fn.fork` sets `provider` | When you or the agent fork a session | Usage charges may apply; the copied transcript counts as input tokens on every request |
 | exoskeleton | Notebook diffs and the notebook content the agent reads | Your session's provider, with the session | When the agent reads a notebook or you save one it subscribes to; each save starts a run in every idle subscribed session | Usage charges may apply; each started run uses the session's provider tokens |
 | exoskeleton | Goal title, scope, requirement and check, plus the command, exit code, guarded output and any project path for an assessment, or the claim for a challenge | Your configured reviewer, which can use a different provider from the session | After you approve the request from `collab_goal_assess` or `collab_goal_challenge`. The assessment runs the command before asking | Usage charges may apply |
@@ -164,6 +164,12 @@ To turn auto mode off:
 
 `:help straps-suite-config` covers every option and the settings the suite changes for each extension.
 
+### Extension models
+
+The suite sets model IDs in `lua/straps_suite/config.lua`. Override one provider without changing the others. For example, set `extensions.renamer.openai_model = 'session'` to use the session model for OpenAI API titles. Codex uses `extensions.renamer.codex_model`.
+
+See `:help straps-suite-models` for each default. Upgrade the suite and its plugins together. Older plugins can send `session` as a literal model ID or reject the classifier's `models` option.
+
 ## Included extensions
 
 | Key | Extension | What it does |
@@ -176,7 +182,7 @@ To turn auto mode off:
 | `buff` | [straps-buff](https://github.com/ducharmemp/straps-buff) | The agent opens and operates web pages in a Chromium or Chrome browser through buff.nvim. |
 | `kagi` | [straps-kagi](https://github.com/ducharmemp/straps-kagi) | The agent searches the web and reads pages through your Kagi account. |
 | `renamer` | [straps-renamer](https://github.com/ducharmemp/straps-renamer) | A model titles your sessions, so the resume picker and agent dashboard show what each one is about. |
-| `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Send and receive encrypted messages with the Android app through your relay. With `agent_messages` on, the agent can message or ask you; with `inbound_sessions` on, the phone can message any open top-level session. straps-suite turns both on. |
+| `messenger` | [straps-messaging](https://github.com/ducharmemp/straps-messaging) | Read conversations, answer questions and approve or deny permission requests on your paired phone (`session_sync`). Send input to open sessions (`inbound_sessions`). The suite turns both options on. |
 | `management` | [straps-management](https://github.com/ducharmemp/straps-management) | Checks GitHub for newer commits of Straps and the extensions it knows about, and tells you which to update. |
 | `render` | [straps-render.nvim](https://github.com/ducharmemp/straps-render.nvim) | Shows headings, bold text, tables and code blocks as formatted Markdown in transcripts, without changing the text you edit. |
 | `eyecandy` | [straps-eyecandy](https://github.com/ducharmemp/straps-eyecandy) | Adds a home screen, menus, statusline buttons and mouse support, so you need less Vim knowledge to use Straps. |
