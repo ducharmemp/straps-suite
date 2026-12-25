@@ -49,7 +49,7 @@ To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#tryn
 
 The classifier sends each assessed call to its judges before you approve or reject the call. Tool inputs can include a Precedent question, search terms and file paths, or an Exoskeleton claim. Precedent and Exoskeleton then ask for separate approval before sending a model request. Declining the model request cannot recall the classifier's disclosures. Your session's provider receives tool results, which can include citations and command output.
 
-The recipes and related extensions keep history in SQLite under Neovim's state directory, and related keeps its semantic index there too. The suite's Nix package downloads the semantic search model and tokenizer from huggingface.co once, at build time; with lazy.nvim or vim.pack you download them yourself (`:help straps-related-semantic-setup`).
+The recipes and related extensions keep history in SQLite under Neovim's state directory, and related keeps its semantic index there too. At the first agent run in a project, related starts a background process that reads the project's files and builds this index on your CPU. Set `extensions.related.semantic.preload = false` to index only after a search or `:StrapsRelatedIndex`. The suite's Nix package downloads the semantic search model and tokenizer from huggingface.co once, at build time; with lazy.nvim or vim.pack you download them yourself (`:help straps-related-semantic-setup`).
 
 ## Requirements
 

@@ -119,7 +119,7 @@ local function exercise()
     end
     local opts = mode == 'disabled' and {
       extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
-        management = false, everything = false, precedent = false },
+        management = false, everything = false, precedent = false, messenger = { agent_messages = true, agent_drafts = true } },
     }
       or mode == 'manual' and { extensions = { renamer = { auto = { enabled = false } } } }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
@@ -212,8 +212,11 @@ local function exercise()
     local messenger = require('straps_messenger')
     check(type(messenger.status) ~= 'function' or messenger.status() == 'unpaired',
       'messenger reports phone sessions unpaired when it has the option')
-    check(registry.get('tool.messenger_draft') ~= nil, 'messenger draft tool registered')
-    for _, name in ipairs({ 'message_app', 'ask_app' }) do
+    local settings = suite.status().configuration.extensions.messenger
+    for _, key in ipairs({ 'agent_messages', 'agent_drafts' }) do
+      check(settings[key] == nil, 'unexpected messenger setting: ' .. key)
+    end
+    for _, name in ipairs({ 'message_app', 'ask_app', 'messenger_draft' }) do
       check(registry.get('tool.' .. name) == nil, 'unexpected messenger tool: ' .. name)
     end
     for _, name in ipairs({ 'tool.everything_open', 'tool.everything_edit', 'fn.everything_adapter.github-issues' }) do
@@ -228,8 +231,7 @@ local function exercise()
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
     end
     check((registry.get('tool.semantic_search') ~= nil) == (mode ~= 'disabled'), 'semantic search follows related')
-    local ungrantable = { ['tool.registry_define'] = 'define',
-      ['tool.messenger_draft'] = 'agent_tool', ['tool.buff_screenshot'] = 'agent_tool' }
+    local ungrantable = { ['tool.registry_define'] = 'define', ['tool.buff_screenshot'] = 'agent_tool' }
     local grantable = { read = true }
     for _, category in ipairs(registry.call('fn.capability')) do grantable[category] = true end
     local uncovered = {}

@@ -19,7 +19,7 @@ return {
     'ducharmemp/straps-everything',
     'ducharmemp/straps-precedent',
     'ducharmemp/straps-recipes',
-    { 'ducharmemp/straps-related', commit = '0352e1d204d67403c5a76f41432308376f910166' },
+    { 'ducharmemp/straps-related', commit = '77ce67229a8d659d2348c42204877f4e19dc556f' },
     'ducharmemp/straps-classifier',
   },
   init = function(plugin)

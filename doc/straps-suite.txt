@@ -490,9 +490,8 @@ messenger   After pairing, `session_sync` sends your messages, agent replies,
             send to a session from the phone becomes your input to that
             session and starts or steers it, so the session's provider
             receives it. A chat message cannot approve a permission request.
-            `messenger_draft` keeps drafts local. Keys and state live in
-            `stdpath('state')/straps-messenger`. See
-            |straps-messenger-privacy|.
+            Keys and state live in `stdpath('state')/straps-messenger`.
+            See |straps-messenger-privacy|.
 management  Each check sends repository names and installed commit hashes
             to GitHub, without credentials. The suite starts no automatic
             checks. See |straps-management-privacy|.
@@ -685,8 +684,7 @@ Changing the OpenAI reviewer model keeps `effort = 'low'`. Set
 The suite enables every extension by default. Besides the models above, it
 changes these upstream defaults:
 
-    messenger   session_sync = true, agent_drafts = true,
-                inbound_sessions = true
+    messenger   session_sync = true, inbound_sessions = true
     management  auto_check = false
     related     semantic = { helper, model, tokenizer } under
                 `stdpath('data')/straps-related` (Nix: the packaged files)
@@ -837,9 +835,8 @@ agent replies on your phone. Use the app's controls to answer questions or
 approve or deny permission requests. To stop sending conversations and
 prompts to the phone, set `extensions.messenger.session_sync = false`.
 
-The suite registers `messenger_draft` for local drafts. Set
-`extensions.messenger.agent_drafts = false` to turn off the draft tool.
-The suite leaves `message_app` and `ask_app` off.
+Use |:MessengerDraft| to write a local draft. Run |:MessengerSend| in the
+split to review the text and confirm sending.
 The suite leaves `watch` off; set `extensions.messenger.watch = true` to
 keep a request waiting on the relay and get a notification when messages
 arrive.
@@ -975,14 +972,19 @@ for eligibility and history limits.
 RELATED                                                *straps-suite-related*
 
 The suite turns on semantic search (the `semantic_search` tool) for saved
-project text files. Each search updates the project index in a background
-process before ranking. The first search can take minutes, and the agent
-waits for results. Run
-|:StrapsRelatedIndex| to preload the index and check |:messages| for the
-file count. Refreshes run every five minutes while the project stays
-current. Run `:StrapsRelatedIndex!` to cancel indexing and stop refreshes
-until the next search or preload. Set `extensions.related.semantic = false`
-to keep historical hints alone.
+project text files. The first agent run in a project starts a low-priority
+background process that builds the index, and refreshes run every five minutes
+while the project stays current. The first index of a large project can take
+more than an hour. Searches work during that time and state how many files the
+index covers. Indexing skips your home directory, the directories above it,
+and hidden directories without a project marker (|straps-related-excluded|).
+
+Run |:StrapsRelatedIndex| to index now and see the file count in |:messages|.
+Run `:StrapsRelatedIndex!` to stop indexing until you run
+|:StrapsRelatedIndex| or restart Neovim. Set
+`extensions.related.semantic.preload = false` to index only after a search or
+the command. Set `extensions.related.semantic = false` to keep historical
+hints alone.
 
 Nix includes the helper and the CodeRankEmbed files even when you turn
 search off. For lazy.nvim and vim.pack, follow the helper and model steps in

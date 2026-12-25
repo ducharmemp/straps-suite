@@ -51,8 +51,11 @@ check(cfg.extensions.renamer.auto.enabled == true, 'automatic rename enabled by 
 local manual = config.resolve({ extensions = { renamer = { auto = { enabled = false } } } })
 check(manual.extensions.renamer.auto.enabled == false, 'automatic rename opt-out is preserved')
 check(cfg.extensions.messenger.session_sync == true, 'messenger session sync enabled')
-check(not cfg.extensions.messenger.agent_messages, 'messenger phone tools disabled')
-check(cfg.extensions.messenger.agent_drafts == true, 'messenger draft tool enabled')
+local legacy = config.resolve({ extensions = { messenger = { agent_messages = true, agent_drafts = true } } })
+for _, key in ipairs({ 'agent_messages', 'agent_drafts' }) do
+  check(cfg.extensions.messenger[key] == nil, 'messenger defaults omit ' .. key)
+  check(legacy.extensions.messenger[key] == nil, 'messenger ignores ' .. key .. ' = true')
+end
 check(cfg.extensions.messenger.inbound_sessions == true, 'messenger phone sessions enabled')
 check(vim.deep_equal(cfg.extensions.tables, {}), 'tables enabled with upstream defaults')
 check(vim.deep_equal(cfg.extensions.eyecandy, { critter = true }), 'EyeCandy enabled with the critter')

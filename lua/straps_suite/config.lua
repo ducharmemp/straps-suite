@@ -45,7 +45,7 @@ function M.resolve(opts)
     extensions = { divergent = {}, chartifier = {}, diagrams = {}, tables = {}, buff = {}, kagi = {},
       exoskeleton = { assessment = { openai = { model = 'gpt-6.1-sol', effort = 'low' },
         anthropic = { model = sonnet }, llamacpp = { model = 'session' } } },
-      messenger = { session_sync = true, agent_drafts = true, inbound_sessions = true },
+      messenger = { session_sync = true, inbound_sessions = true },
       management = { auto_check = false },
       render = {},
       eyecandy = vim.tbl_get(opts, 'extensions', 'render') ~= false and { critter = true } or false,
@@ -63,6 +63,11 @@ function M.resolve(opts)
     assert(value == false or type(value) == 'table', 'straps-suite: extension ' .. key .. ' must be false or a table')
   end
   cfg = vim.tbl_deep_extend('force', cfg, vim.deepcopy(opts))
+  local messenger = cfg.extensions.messenger
+  if messenger then
+    messenger.agent_drafts = nil
+    messenger.agent_messages = nil
+  end
   if cfg.extensions.related and cfg.extensions.related.semantic == false then cfg.extensions.related.semantic = nil end
   assert(cfg.extensions.buff ~= false or next(cfg.browser) == nil, 'straps-suite: browser settings require the Buff extension')
   assert(cfg.extensions.eyecandy == false or cfg.extensions.render ~= false, 'straps-suite: EyeCandy requires render')
