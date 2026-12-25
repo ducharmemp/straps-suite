@@ -6,24 +6,26 @@
     nixvim.url = "github:nix-community/nixvim/7a670a66c735f4d27b61975625582d535ae85644";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
-    straps = { url = "github:ducharmemp/straps/0704ecb53698debee302fe6fe0e3710ce46d6432"; flake = false; };
-    straps-tables = { url = "github:ducharmemp/straps-tables/79a2ee094e924bf0c03a233cd5faa3b17109b3d0"; flake = false; };
-    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/f212f8ad88b46b311159b18d13d83eb0c19dc857"; flake = false; };
+    straps = { url = "github:ducharmemp/straps/c5b24f071cb715893a4e0ea394b288a037df92f3"; flake = false; };
+    straps-tables = { url = "github:ducharmemp/straps-tables/5a39cf2b79c14d9502f266a0bc6ed39fb22939c8"; flake = false; };
+    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/3e05f8522d90acd326716f4c6c604b79e205362d"; flake = false; };
     straps-buff = { url = "github:ducharmemp/straps-buff/b15421b2d4386744703d1369e16f13df48dffa34"; flake = false; };
     straps-chartifier = { url = "github:ducharmemp/straps-chartifier/e284962d93d236a8fa3aa812faea34bd2cfcca4a"; flake = false; };
-    straps-diagrams = { url = "github:ducharmemp/straps-diagrams/32eba387c221712bf898fec458484cd5ea6ef050"; flake = false; };
-    straps-everything = { url = "github:ducharmemp/straps-everything/f3656b686378aab639d53e802ed864a1e9a879dc"; flake = false; };
-    straps-precedent = { url = "github:ducharmemp/straps-precedent/be3c5af9b7d156d5f27034b6aad163e33f79ec72"; flake = false; };
-    straps-recipes = { url = "github:ducharmemp/straps-recipes/a690d2b9d067cf3c956c17b7d2b4af1fa30e7ab4"; flake = false; };
-    straps-management = { url = "github:ducharmemp/straps-management/085d4705aeb4c29522e416820ecf2ec99ae6868a"; flake = false; };
-    straps-render = { url = "github:ducharmemp/straps-render.nvim/1d1118eefdf1fa7a39f8b92329bc162561d799a4"; flake = false; };
-    straps-related = { url = "github:ducharmemp/straps-related/962ef0f54e9dc4690e0d69bc6f35fd77bd7f3012"; flake = false; };
-    straps-classifier = { url = "github:ducharmemp/straps-classifier/d50019f13c0fbcefd65076637523c70f64611c42"; flake = false; };
-    straps-divergent = { url = "github:ducharmemp/straps-divergent/9289c0bf7c214356ecef875de0263a661f0b94f6"; flake = false; };
-    straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/38241a6491cd8b8363ba6a3a74f2549cd58213b5"; flake = false; };
-    straps-kagi = { url = "github:ducharmemp/straps-kagi/df280baa210cbb3ac21a54aeec73db2e6b9227a2"; flake = false; };
+    straps-diagrams = { url = "github:ducharmemp/straps-diagrams/ed6a10a8b6f645dd7617f0e537e65fcc52f6f438"; flake = false; };
+    straps-everything = { url = "github:ducharmemp/straps-everything/a6b7ab856fac3edccfadd7f6a51c6ad206c61a14"; flake = false; };
+    straps-precedent = { url = "github:ducharmemp/straps-precedent/0836b065b9b088bf9cd09714fb1b1d10b37f8ad0"; flake = false; };
+    straps-brief = { url = "github:ducharmemp/straps-brief/ce0648f9921c7a4bbf7d959a122ee07b18bc5553"; flake = false; };
+    straps-recipes = { url = "github:ducharmemp/straps-recipes/91e52ae38369e0ee180897e479dee2df1a51156a"; flake = false; };
+    straps-management = { url = "github:ducharmemp/straps-management/4f82d15064df348d0c4bd47f09cbd18660f2eefe"; flake = false; };
+    straps-render = { url = "github:ducharmemp/straps-render.nvim/96a4f3ca3c8e22bd2988766e6722016e77c03c8b"; flake = false; };
+    straps-related = { url = "github:ducharmemp/straps-related/42e4a9f80c73ae678a6c9d562226e140e96bdb8f"; flake = false; };
+    straps-classifier = { url = "github:ducharmemp/straps-classifier/fa1cdc179d4681305bdf40116e6ec4b008cbd3cd"; flake = false; };
+    straps-divergent = { url = "github:ducharmemp/straps-divergent/52dce99fbcd81304ce8f6a7053edb4f9beb87433"; flake = false; };
+    straps-org = { url = "github:ducharmemp/straps-org/63436d8f02dab94c182188fcfc125bfaf27beafe"; flake = false; };
+    straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/3e62a2c7ec6ee2e81ead9c3bae2641825464a372"; flake = false; };
+    straps-kagi = { url = "github:ducharmemp/straps-kagi/889cf1dd8bfa5181eae61a0b5d7f437a983d6c91"; flake = false; };
     straps-renamer = { url = "github:ducharmemp/straps-renamer/a88f79ccd8b1c438433044528b776eff3cf90ba5"; flake = false; };
-    straps-messaging = { url = "github:ducharmemp/straps-messaging/2ba9e5af6b48c86f4bbba70f050ad21bb700db67"; flake = false; };
+    straps-messaging = { url = "github:ducharmemp/straps-messaging/1510abf4d89399c282fe0c8ffabd76c296e47589"; flake = false; };
     buff = { url = "github:ducharmemp/buff.nvim/f1bdd8eb5930eade7de888ae3431eafd0ad126b7"; flake = false; };
   };
 
@@ -32,7 +34,7 @@
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
       forAllSystems = f: lib.genAttrs systems (system: f nixpkgs.legacyPackages.${system});
-      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-tables" "straps-divergent" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "straps-management" "straps-render" "straps-eyecandy" "straps-everything" "straps-precedent" "straps-recipes" "straps-related" "buff" ];
+      names = [ "straps" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-tables" "straps-divergent" "straps-org" "straps-exoskeleton" "straps-kagi" "straps-renamer" "straps-messaging" "straps-management" "straps-render" "straps-eyecandy" "straps-everything" "straps-precedent" "straps-brief" "straps-recipes" "straps-related" "buff" ];
       mkMessageClient = pkgs: pkgs.rustPlatform.buildRustPackage rec {
         pname = "straps-message-client";
         src = inputs.straps-messaging + "/rust";
@@ -69,6 +71,7 @@
             version = inputs.${name}.shortRev or "pinned";
             src = inputs.${name};
             dependencies = [ corePlugin buffPlugin ];
+            nvimSkipModules = lib.optionals (name == "straps-org") [ "straps-org.search_process" "straps-org.pandoc_filter" ];
           }) (lib.subtractLists ([ "straps" "buff" ] ++ sqlitePlugins) names);
         in [ corePlugin buffPlugin ] ++ map (mkSqlitePlugin pkgs) sqlitePlugins ++ extensions;
       semantic = pkgs: let

@@ -1,6 +1,6 @@
 # straps-suite
 
-[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and seventeen extensions and configure them from one options table.
+[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and eighteen extensions and configure them from one options table.
 
 ![The straps-eyecandy home screen, with a menu to "Start a new chat", take the tour, sign in or quit](https://raw.githubusercontent.com/ducharmemp/straps-eyecandy/main/doc/images/home.png)
 
@@ -23,7 +23,7 @@ read -rs TYPESAFE_API_KEY && export TYPESAFE_API_KEY
 nix run github:ducharmemp/straps-suite#trynix
 ```
 
-The suite's `trynix` opens Neovim on the home screen. Choose "Sign in" or run `:StrapsLogin` to give the agent a model. Run `:checkhealth straps_suite` to check the setup.
+The suite's `trynix` opens Neovim on the home screen. Choose "Sign in" and a provider to give the agent a model. Run `:checkhealth straps_suite` to check the setup.
 
 To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#trynix`. That `trynix` opens plain Straps, with no classifier, no extensions and no home screen; run `:StrapsLogin`, then `:Straps`.
 
@@ -40,14 +40,15 @@ To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#tryn
 | messenger | Your messages, agent replies, questions, permission requests with tool inputs, session titles and thread IDs, encrypted. The relay sees message sizes, timing, route and message IDs. The HTTPS proxy receives your devices' IP addresses, which the relay program discards. | Your relay, then your paired phone. Anyone with access to the app can answer questions, approve or deny requests and send session input. The session's provider receives your answers and messages. | Once paired, `session_sync` sends new conversations and prompts as they occur. `inbound_sessions` requests messages about every 8 seconds and sends the session list on changes and every 30 minutes. Both default to on. `:MessengerSend`, `:MessengerReceive`, `:MessengerRetry` and the optional `watch` setting also contact the relay. | Relay hosting |
 | renamer | A transcript excerpt | Your session's provider | By default, when a saved session's first run starts and after every third run; also when you run `:StrapsRenameAuto`. Set `extensions.renamer.auto.enabled = false` to stop automatic requests | Usage charges may apply; see your provider's pricing |
 | divergent | The whole copied transcript, with every request the fork makes | The fork's provider: the source session's, unless a Lua caller of `fn.fork` sets `provider` | When you or the agent fork a session | Usage charges may apply; the copied transcript counts as input tokens on every request |
-| exoskeleton | Notebook diffs and the notebook content the agent reads | Your session's provider, with the session | When the agent reads a notebook or you save one it subscribes to; each save starts a run in every idle subscribed session | Usage charges may apply; each started run uses the session's provider tokens |
+| org | Notebook diffs, and the Org files and notebooks the agent reads | Your session's provider, with the session | When the agent reads a notebook or you save one it subscribes to; each save starts a run in every idle subscribed session, up to five times until you write to it | Usage charges may apply; each started run uses the session's provider tokens |
 | exoskeleton | Goal title, scope, requirement and check, plus the command, exit code, guarded output and any project path for an assessment, or the claim for a challenge | Your configured reviewer, which can use a different provider from the session | After you approve the request from `collab_goal_assess` or `collab_goal_challenge`. The assessment runs the command before asking | Usage charges may apply |
 | precedent | The question, project-relative paths, line ranges and excerpts from live buffers, including unsaved edits | Your configured provider, by default the session's | When you choose `Send once` after reviewing the request | Usage charges may apply |
+| brief | Child task and all candidate excerpts with citations, including paths and command output | Your configured provider, by default the session's | In model mode when you choose `Send once` | Usage charges may apply |
 | buff | Ordinary web requests from your browser; page text goes to your provider as tool results | Sites the agent opens; Google services, from the browser itself (measured with Chromium); your session's provider | Browser tool calls | Usage charges may apply; page text counts as input tokens on your provider's requests |
 | everything | The requests its adapter's commands make; for GitHub issues, the repository name and the titles and states you change, under your `gh` login. The buffer text, including edits you have not written, goes to your provider when the agent opens or edits the list | The service the adapter uses, GitHub for the included one; your session's provider | When you or the agent open or reload a list, and when you approve a write with `Y`; tool calls | Usage charges may apply; rows count as input tokens on your provider's requests |
 | management | Repository names and installed commit hashes | GitHub | Only when you run `:StrapsUpdates` | None |
 
-The classifier sends each assessed call to its judges before you approve or reject the call. Tool inputs can include a Precedent question, search terms and file paths, or an Exoskeleton claim. Precedent and Exoskeleton then ask for separate approval before sending a model request. Declining the model request cannot recall the classifier's disclosures. Your session's provider receives tool results, which can include citations and command output.
+The classifier sends each assessed call to its judges before you approve or reject the call. Tool inputs can include a Brief task and block numbers, a Precedent question, search terms and file paths, or an Exoskeleton claim. Brief, Precedent and Exoskeleton then ask for separate approval before sending a model request. Declining the model request cannot recall the classifier's disclosures. Your session's provider receives tool results, which can include citations and command output.
 
 The recipes and related extensions keep history in SQLite under Neovim's state directory, and related keeps its semantic index there too. At the first agent run in a project, related starts a background process that reads the project's files and builds this index on your CPU. Set `extensions.related.semantic.preload = false` to index only after a search or `:StrapsRelatedIndex`. The suite's Nix package downloads the semantic search model and tokenizer from huggingface.co once, at build time; with lazy.nvim or vim.pack you download them yourself (`:help straps-related-semantic-setup`).
 
@@ -122,7 +123,7 @@ Nixvim configuration:
 }
 ```
 
-The module installs Straps, all seventeen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
+The module installs Straps, all eighteen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
 
 ### Build the parser (lazy.nvim and vim.pack)
 
@@ -137,7 +138,7 @@ The module installs Straps, all seventeen extensions, buff.nvim and the runtime 
 
 ## Quick start
 
-1. Start Neovim without a file name. On the home screen, choose "Sign in" the first time to give the agent a model, then choose "Start a new chat". A session opens with the cursor in the composer, the draft area at the end of the buffer.
+1. Start Neovim without a file name. On the home screen, choose "Sign in" and a provider the first time to give the agent a model, then choose "Start a new chat". A session opens with the cursor in the composer, the draft area at the end of the buffer.
 2. Type a request, then click `Send` in the statusline or press Ctrl-S. The agent's replies appear under `Cinch`, the name Straps gives the agent.
 3. Press F2 for the menu. `:StrapsTour` teaches the basics in a practice buffer that sends nothing.
 
@@ -175,7 +176,8 @@ See `:help straps-suite-models` for each default. Upgrade the suite and its plug
 | Key | Extension | What it does |
 | --- | --- | --- |
 | `divergent` | [straps-divergent](https://github.com/ducharmemp/straps-divergent) | Fork a session into a new one that keeps the full transcript, from `:StrapsFork` or the agent's `fork` tool. |
-| `exoskeleton` | [straps-exoskeleton](https://github.com/ducharmemp/straps-exoskeleton) | Open shared Org-format notebooks that you and the agent both edit, for questions, code changes and evidence. |
+| `org` | [straps-org](https://github.com/ducharmemp/straps-org) | Edit Org files and shared notebooks, for you and the agent. Remove orgmode.nvim before you use it. |
+| `exoskeleton` | [straps-exoskeleton](https://github.com/ducharmemp/straps-exoskeleton) | Work on a goal in a shared notebook, with evidence and review. It requires `org`. |
 | `chartifier` | [straps-chartifier](https://github.com/ducharmemp/straps-chartifier) | The agent draws numeric results as text charts in a split beside the transcript. |
 | `diagrams` | [straps-diagrams](https://github.com/ducharmemp/straps-diagrams) | The agent draws flow and sequence diagrams as text; press `gf` on a node to open the file it references. |
 | `tables` | [straps-tables](https://github.com/ducharmemp/straps-tables) | The agent shows results as sortable, filterable tables and foldable trees; `gf` opens referenced files. |
@@ -188,6 +190,7 @@ See `:help straps-suite-models` for each default. Upgrade the suite and its plug
 | `eyecandy` | [straps-eyecandy](https://github.com/ducharmemp/straps-eyecandy) | Adds a home screen, menus, statusline buttons and mouse support, so you need less Vim knowledge to use Straps. |
 | `everything` | [straps-everything](https://github.com/ducharmemp/straps-everything) | Opens a remote list, such as GitHub issues, as a text buffer that you or the agent edit. `:w` shows the commands, and they run after you press `Y`. The agent can write adapters for other services. |
 | `precedent` | [straps-precedent](https://github.com/ducharmemp/straps-precedent) | Ask the agent to compare implementations and tests for project conventions and exceptions. Check the cited lines before applying a finding. |
+| `brief` | [straps-brief](https://github.com/ducharmemp/straps-brief) | Preview a child task with cited transcript excerpts. Select evidence in input order or ask a model to rank it. |
 | `recipes` | [straps-recipes](https://github.com/ducharmemp/straps-recipes) | Adds a note asking the agent to propose a project tool or skill when it uses the same sequence of three different search or read tools across runs. |
 | `related` | [straps-related](https://github.com/ducharmemp/straps-related) | Lists, under each file the agent reads, the files it read or saved together with that file in earlier turns; optional semantic search finds project files by description. |
 | `classifier` | [straps-classifier](https://github.com/ducharmemp/straps-classifier) | Rates agent tool calls with TypeSafe before they run and blocks the ones it rates dangerous; an opt-in mode asks you instead and can add Anthropic or OpenAI as judges (straps-suite turns it on). |

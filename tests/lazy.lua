@@ -67,7 +67,7 @@ if not vim.env.STRAPS_SUITE_STARTUP_NVIM then
   end })
   local opts = mode == 'disabled' and {
     extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
-      management = false, everything = false, precedent = false, render = false },
+      management = false, everything = false, precedent = false, brief = false, render = false },
   } or mode == 'eyecandy' and { extensions = { eyecandy = {} } } or {}
   if vim.env.STRAPS_SUITE_MANAGER == 'pack' then
     sources['straps-suite'] = root
@@ -118,9 +118,9 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
     if vim.env.STRAPS_SUITE_STARTUP_NVIM then
       check(vim.g.suite_configured_before_dependencies == true, 'Nixvim setup precedes dependency plugin scripts')
     else
-      check(discovered == 19, 'manager discovered all suite dependencies')
+      check(discovered == 21, 'manager discovered all suite dependencies')
       check(pin == 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7', 'manager requested compatible Buff')
-      check(render_pin == '1d1118eefdf1fa7a39f8b92329bc162561d799a4', 'manager requested compatible Render')
+      check(render_pin == '96a4f3ca3c8e22bd2988766e6722016e77c03c8b', 'manager requested compatible Render')
     end
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
@@ -134,7 +134,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
       check((registry.get(name) ~= nil) == (mode ~= 'disabled'), name .. ' follows suite settings after VimEnter')
     end
     check(vim.g.loaded_straps_renamer == true, 'renamer automatic setup suppressed')
-    for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.buff_operate', 'tool.search', 'hook.guard.classifier' }) do
+    for _, marker in ipairs({ 'tool.fork', 'tool.org_start', 'tool.collab_goal_status', 'tool.buff_operate', 'tool.search', 'hook.guard.classifier' }) do
       check(registry.get(marker) ~= nil, 'registered ' .. marker)
     end
     check(require('buff').state() == 'stopped', 'no browser started')
@@ -160,8 +160,10 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
     end
     check(vim.fn.exists(':StrapsEverything') == (mode == 'disabled' and 0 or 2), 'everything command follows suite settings')
     check((registry.get('tool.precedent') ~= nil) == (mode ~= 'disabled'), 'precedent registration follows suite settings')
+    check((registry.get('tool.brief') ~= nil) == (mode ~= 'disabled'), 'brief registration follows suite settings')
     if mode ~= 'disabled' then
       check(registry.call('fn.capability', 'precedent', {}) == 'net', 'precedent requires net')
+      check(registry.call('fn.capability', 'brief', {}) == 'net', 'brief requires net')
     end
     for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)

@@ -1,7 +1,7 @@
-*straps-suite.txt*  Install and configure Straps with seventeen extensions
+*straps-suite.txt*  Install and configure Straps with eighteen extensions
 
                                                                 *straps-suite*
-With straps-suite, you install Straps (|straps|) and seventeen extensions
+With straps-suite, you install Straps (|straps|) and eighteen extensions
 and configure them from one options table. License: MIT.
 
 ==============================================================================
@@ -81,7 +81,7 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
     Chromium or Chrome,      buff                          no
     sandbox enabled
     Provider login           core, renamer, precedent,     no
-                             exoskeleton goal reviewers
+                             brief, exoskeleton reviewers
     Anthropic or OpenAI      classifier second judge       no
     login
     TypeSafe API key         classifier first judge        no
@@ -152,7 +152,7 @@ Module options:
     plugins.straps-suite.settings   The suite options table.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages Straps, all seventeen extensions and the compatible
+The module packages Straps, all eighteen extensions and the compatible
 buff.nvim. It calls prepare(settings) through extraConfigLuaPre, then
 setup(settings) through extraConfigLua. Both calls run during editor
 initialization with the dependency modules available; dependency plugin
@@ -258,8 +258,8 @@ one.
 ==============================================================================
 4. QUICK START                                      *straps-suite-quickstart*
 
-1. Run |:StrapsLogin| to sign in to a provider, or choose "Sign in" on the
-   home screen. Set `TYPESAFE_API_KEY` for the classifier
+1. On the home screen, choose "Sign in" and a provider. Or run |:StrapsLogin|,
+   and |:StrapsProvider| to use a provider other than Anthropic. Set `TYPESAFE_API_KEY` for the classifier
    (|straps-suite-requirements|).
 2. Press `<leader>tn` or run |:Straps|. A session opens in a split with the
    cursor in the composer, the draft area below the `you · draft` header
@@ -334,9 +334,9 @@ requests:
                  installed commit hashes
     divergent    the whole copied         the fork's        each request a
                  transcript               provider          fork makes
-    exoskeleton  notebook diffs and the   the session's     with the session's
-                 notebook content the     provider          requests; each
-                 agent reads                                save starts a run
+    org          notebook diffs, and the  the session's     with the session's
+                 Org files the agent      provider          requests; each
+                 reads                                      save starts a run
                                                             in each idle
                                                             subscribed session
     exoskeleton  goal details and a       configured        after you approve
@@ -344,12 +344,14 @@ requests:
                  or claim                                   challenge request
     precedent    question, paths, line    configured        when you choose
                  ranges and live text     provider          `Send once`
+    brief        task, citations and      configured        model mode after
+                 all candidate excerpts   provider          `Send once`
 
 |straps-suite-messenger| describes the messenger watch and phone session
 options.
-Before Precedent or Exoskeleton asks you to send a model request, the
-classifier sends tool inputs to its judges. Inputs can include a question,
-claim, search terms and file paths from nested calls. Declining the model
+Before Brief, Precedent or Exoskeleton asks you to send a model request,
+the classifier sends assessed tool inputs to its judges. Inputs can include
+a task, block numbers, a claim or paths from nested calls. Declining the model
 request cannot recall those disclosures. Check the endpoint and request
 body before you approve. See |straps-suite-privacy-classifier|.
 
@@ -366,7 +368,7 @@ provider    Usage charges may apply to API-key requests; see your
             account's quota. straps-renamer requests, each fork's copied
             transcript, notebook content, the runs a notebook save starts,
             page text from browser tools and context-management summary
-            mode use tokens on your provider account. Precedent and
+            mode use tokens on your provider account. Brief, Precedent and
             Exoskeleton goal reviews use tokens on the account you configure
             for each request.
 messenger   straps-messaging needs a relay you host.
@@ -507,10 +509,12 @@ buff        The browser that the agent operates sends ordinary web requests
 divergent   A fork sends the copied transcript to the source session's
             provider, or to the provider that a Lua caller of `fn.fork`
             passes as `provider`. See |straps-divergent-data|.
-exoskeleton Notebook diffs and notebook content go to the subscribed
-            session's provider; each save starts a run in every idle
-            subscribed session. After you approve disclosure, the reviewer
-            receives the goal title, scope, requirement and check. A
+org         Notebook diffs go to the subscribed session's provider, and so
+            do the Org files that the agent reads. Each save starts a run in
+            every idle subscribed session, up to five times until you write
+            to it.
+exoskeleton After you approve disclosure, the reviewer receives the goal
+            title, scope, requirement and check. A
             `collab_goal_challenge` request adds the claim. For
             `collab_goal_assess`, the command runs before the disclosure
             prompt. The request adds the command, exit code, guarded output
@@ -533,6 +537,9 @@ precedent   The model request includes instructions, the question, relative
             machine, Precedent can send excerpts from the files it finds.
             The session's provider receives findings and citations as tool
             results. See |precedent-results| and |straps-suite-precedent|.
+brief       Model mode sends all candidates, even those the preview omits.
+            Remove secrets before selecting excerpts. Local mode skips the
+            selection request. See |straps-suite-brief|.
 spawn       A child session can send its task to its provider; see
             |straps-suite-classifier|.
 
@@ -545,7 +552,7 @@ related     SQLite at `stdpath('state')/straps-related/history.sqlite3`
             (file association history) and the semantic index under
             `stdpath('state')/straps-related/semantic` (file paths, hashes
             and vectors). Keep both private.
-exoskeleton Notebooks in `stdpath('data')/straps/collab`.
+org         Notebooks in `stdpath('data')/straps/collab`.
 management  Last check time in `stdpath('state')/straps-management`.
 messenger   Keys, the plaintext of received messages, and the titles and
             thread IDs of listed sessions in
@@ -574,7 +581,7 @@ The suite accepts only these top-level options:
     ----------  ---------------  ---------------------------------------------
     core        see below        Passed to |straps.setup()|.
                                  See |straps-suite-core|.
-    extensions  all enabled      Keyed by the seventeen short names
+    extensions  all enabled      Keyed by the eighteen short names
                                  below.
                                  false skips suite setup; a table enables
                                  setup and supplies its settings. See
@@ -602,9 +609,11 @@ suite's settings for it.
 divergent   |straps-divergent| (Lua module straps-divergent)
             Fork a session into a new one that keeps the full transcript,
             from `:StrapsFork` or the agent's `fork` tool.
+org         straps-org (Lua module straps-org)
+            Edit Org files and shared notebooks, for you and the agent.
 exoskeleton |straps-exoskeleton| (Lua module straps_collab)
-            Open shared Org-format notebooks that you and the agent both
-            edit, for questions, code changes and evidence.
+            Work on a goal in a shared notebook, with evidence and review.
+            It requires org.
 chartifier  |straps-chartifier| (Lua module straps_chartifier)
             The agent draws numeric results as text charts in a split
             beside the transcript.
@@ -646,6 +655,9 @@ everything  |straps-everything| (Lua module straps_everything)
 precedent   |straps-precedent| (Lua module straps_precedent)
             Ask the agent to compare implementations and tests for project
             conventions and exceptions. Check the cited lines.
+brief       |straps-brief| (Lua module straps_brief)
+            Preview a child task with cited transcript excerpts. Select
+            evidence in input order or ask a model to rank it.
 recipes     |straps-recipes| (Lua module straps_recipes)
             Adds a note asking the agent to propose a project tool or skill
             when it uses the same sequence of three different search or read
@@ -671,6 +683,9 @@ setting.
     renamer.codex_model                      session
     renamer.llamacpp_model                   session
     precedent.model                          session
+    brief.models.openai                      gpt-6-luna
+    brief.models.anthropic                   claude-sonnet-5-6
+    brief.models.llamacpp                    session
     exoskeleton.assessment.openai.model       gpt-6.1-sol
     exoskeleton.assessment.anthropic.model    claude-sonnet-5-6
     exoskeleton.assessment.llamacpp.model     session
@@ -704,8 +719,9 @@ In Nixvim: >nix
 An extension set to false skips suite setup; its package stays installed.
 Commands that dependency plugin scripts register stay available. The
 exoskeleton collaboration commands can register straps-exoskeleton tools
-when you run them. These switches are configuration controls; they do not
-revoke permission or remove installed packages.
+when you run them, unless `extensions.org` is false too. These switches are
+configuration controls; they do not revoke permission or remove installed
+packages.
 
 CORE DEFAULTS                                              *straps-suite-core*
 
@@ -771,11 +787,28 @@ DIVERGENT                                          *straps-suite-divergent*
 
 No suite settings. See |straps-divergent|.
 
+ORG                                                      *straps-suite-org*
+
+`extensions.org` takes the options of require('straps-org').setup(), such as
+files, notes and prefix. The default keys are below <Leader>o. A key that you
+mapped before stays yours: one message names it, and `:checkhealth straps-org`
+lists it. If you call that setup() yourself, your options stay and the
+suite's have no effect. Remove orgmode.nvim, because it and straps-org both
+act on Org files.
+
+With `extensions.org = false`, prepare() sets `vim.g.straps_org_disabled`.
+Then straps-org defines no :Org command, maps no keys and leaves Org files
+alone.
+A setup() call of yours to straps-org switches it on again.
+
 EXOSKELETON                                      *straps-suite-exoskeleton*
 
 The Lua module is `straps_collab` and the help file is straps-collab.txt. The
-collaboration commands can register straps-exoskeleton tools when you run
-them, even with `extensions.exoskeleton = false`. See |straps-exoskeleton|.
+suite sets this extension up only if org was set up, by the suite or by you.
+The collaboration commands can register straps-exoskeleton tools when you run
+them, even with `extensions.exoskeleton = false`. With `extensions.org =
+false` and no setup of straps-org by you, they refuse. See
+|straps-exoskeleton|.
 
 CHARTIFIER, DIAGRAMS                                *straps-suite-chartifier*
                                                       *straps-suite-diagrams*
@@ -927,7 +960,7 @@ it. Open the buffer yourself with `:StrapsEverything`.
 PRECEDENT                                            *straps-suite-precedent*
 
 `extensions.precedent` defaults to { model = 'session' }. The suite sets up
-straps-precedent before straps-recipes. Set `extensions.precedent = false` to
+straps-precedent before straps-brief. Set `extensions.precedent = false` to
 skip tool registration. By default, Precedent uses the session's provider and model.
 To choose another model, supply its provider and model ID: >lua
     extensions = { precedent = { provider = 'openai', model = 'my-model' } }
@@ -947,6 +980,20 @@ project root. Omit `scope` and `ranges` for semantic search.
 Precedent selects up to eight live excerpts. The encoded request must fit
 in 32 KiB. A sample can miss exceptions. Check the cited lines before
 applying a finding. See |precedent-search| and |straps-suite-privacy|.
+
+BRIEF                                                    *straps-suite-brief*
+
+The suite registers `brief` before Recipes. Set `extensions.brief = false`
+to skip registration. Model mode follows the session provider. Override one
+provider's model without changing the others: >lua
+    extensions = { brief = { models = { anthropic = 'session' } } }
+<
+Set `brief.provider` to force a provider. An explicit `brief.model` takes
+precedence over `brief.models`. Both modes require `net`.
+Ask the agent to preview a child task with cited transcript excerpts.
+Local mode uses candidate order. Model mode requires a parentless session
+and disclosure approval. Check the preview for missing requirements before
+passing it to `spawn`. See |straps-brief| and |straps-suite-privacy|.
 RECIPES                                                *straps-suite-recipes*
 
 `extensions.recipes` defaults to {}. The suite sets up straps-recipes
@@ -1235,6 +1282,11 @@ With lazy.nvim or vim.pack, rebuild the Straps tree-sitter parser
 or |straps-suite-pack|, then restart Neovim.
 
 Run `:checkhealth straps_suite` to check the result.
+
+The version that adds straps-org needs two steps of yours: remove
+orgmode.nvim before the update, and restart every running Neovim after it. The
+first start rewrites saved sessions that name the old notebook tools and keeps
+a backup of each. See |straps-collab-upgrade|.
 
 PHONE MESSAGING                               *straps-suite-upgrade-messaging*
 

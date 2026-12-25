@@ -33,7 +33,7 @@ let
   customInstall = evaluateWith (mkModule revision) { plugins.straps-suite = { enable = true; package = custom; }; };
   expectedSettings = lib.generators.toLua { } { extensions.management.revisions.straps-suite = revision; };
   managementChecks = [
-    (builtins.length package.dependencies == 19)
+    (builtins.length package.dependencies == 21)
     (!(lib.hasInfix revision customInstall.extraConfigLua))
     (lib.hasInfix expectedSettings pinned.extraConfigLuaPre)
     (lib.hasInfix expectedSettings pinned.extraConfigLua)
@@ -69,7 +69,7 @@ let
       enable = true;
       settings = lib.optionalAttrs (mode == "disabled") {
         extensions = { chartifier = false; diagrams = false; tables = false; renamer = false; recipes = false; related = false;
-          management = false; everything = false; precedent = false; render = false; };
+          management = false; everything = false; precedent = false; brief = false; render = false; };
       } // lib.optionalAttrs (mode == "eyecandy") { extensions.eyecandy = { }; };
     };
     extraConfigLuaPre = lib.mkAfter ''

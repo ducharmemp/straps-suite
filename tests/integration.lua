@@ -2,9 +2,10 @@ local script = vim.fn.fnamemodify(debug.getinfo(1, 'S').source:sub(2), ':p')
 local suite_root = vim.fn.fnamemodify(script, ':h:h')
 local names = { 'straps', 'buff', 'straps-buff', 'straps-chartifier', 'straps-classifier', 'straps-diagrams', 'straps-divergent',
   'straps-management', 'straps-render', 'straps-eyecandy', 'straps-everything', 'straps-tables',
-  'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-precedent', 'straps-recipes', 'straps-related' }
-local modes = { 'defaults', 'manual', 'disabled', 'related', 'late', 'conflict', 'skipped', 'missing classifier', 'failed classifier' }
-local omitted = { skipped = 'straps-kagi', ['missing classifier'] = 'straps-classifier' }
+  'straps-brief',
+  'straps-org', 'straps-exoskeleton', 'straps-kagi', 'straps-renamer', 'straps-messaging', 'straps-precedent', 'straps-recipes', 'straps-related' }
+local modes = { 'defaults', 'manual', 'disabled', 'related', 'late', 'conflict', 'skipped', 'missing org', 'own org', 'without org', 'missing classifier', 'failed classifier' }
+local omitted = { skipped = 'straps-kagi', ['missing classifier'] = 'straps-classifier', ['missing org'] = 'straps-org' }
 local mode = vim.env.STRAPS_SUITE_MODE
 local count = 0
 local offset = tonumber(vim.env.STRAPS_SUITE_OFFSET) or 0
@@ -119,10 +120,12 @@ local function exercise()
     end
     local opts = mode == 'disabled' and {
       extensions = { chartifier = false, diagrams = false, tables = false, renamer = false, recipes = false, related = false,
-        management = false, everything = false, precedent = false, messenger = { agent_messages = true, agent_drafts = true } },
+        management = false, everything = false, precedent = false, brief = false, messenger = { agent_messages = true, agent_drafts = true } },
     }
       or mode == 'manual' and { extensions = { renamer = { auto = { enabled = false } } } }
       or mode == 'related' and { extensions = { related = { limit = 1 } } }
+      or mode == 'without org' and { extensions = { org = false } }
+      or mode == 'own org' and { extensions = { org = { prefix = '<Leader>x' } } }
       or { core = { context_management = { enabled = true } } }
     suite.prepare(opts)
     check(vim.g.loaded_straps_tables == true, 'prepare suppresses the tables plugin script')
@@ -170,6 +173,39 @@ local function exercise()
       check(registry.get('hook.after_tool.related') ~= nil, 'extension after the failing one is set up')
       check(registry.get('hook.guard.classifier') ~= nil, 'classifier guard installed with skipped extensions')
       check(registry.get('hook.on_run_start.straps_suite') == nil, 'skipped extensions leave runs enabled')
+      return
+    end
+    if mode == 'missing org' or mode == 'without org' or mode == 'own org' then
+      local notices, notify = {}, vim.notify
+      vim.notify = function(message) notices[#notices + 1] = message end
+      if mode == 'own org' then require('straps-org').setup({ prefix = '<Leader>z' }) end
+      suite.setup(opts)
+      vim.notify = notify
+      local registry, status = require('straps.registry'), suite.status()
+      check(status.configured and registry.get('hook.guard.classifier') ~= nil, 'suite configured with ' .. mode)
+      local function guarded()
+        return vim.iter(registry.guard_entries()):any(function(entry) return entry.name == 'hook.guard.straps_org' end)
+      end
+      if mode == 'own org' then
+        check(vim.deep_equal(status.skipped, {}), 'own org skips nothing')
+        check(vim.deep_equal(notices, { 'straps-suite: straps-org was set up already, so these options have no effect' }), 'own org gives one notice')
+        check(require('straps-org.config').options().prefix == '<Leader>z', 'own org keeps the options of the user')
+        check(guarded() and registry.get('tool.org_start') ~= nil and registry.get('tool.collab_goal_status') ~= nil, 'own org has notebooks and goals')
+        return
+      end
+      local reason = mode == 'missing org' and 'it requires org, which was not set up' or 'it requires org, and extensions.org is false'
+      check(status.skipped.exoskeleton == reason, mode .. ' skips exoskeleton')
+      check((status.skipped.org ~= nil) == (mode == 'missing org'), mode .. ' as a skipped extension')
+      check(#notices == 1 and notices[1]:find('exoskeleton was not set up: ' .. reason, 1, true) ~= nil, mode .. ' gives one notice')
+      check(not guarded(), mode .. ' defines no guard')
+      check((vim.g.straps_org_disabled == true) == (mode == 'without org'), mode .. ' and the switch of straps-org')
+      vim.cmd('filetype plugin on')
+      vim.cmd('edit ' .. vim.fn.tempname() .. '.org')
+      check(vim.bo.filetype == 'org' and vim.fn.exists(':Org') == 0, mode .. ' defines no :Org')
+      check(vim.fn.maparg('<Leader>oa', 'n', false, true).callback == nil and vim.fn.maparg('<Leader>o', 'n', false, true).callback == nil, mode .. ' maps no keys')
+      for _, entry in ipairs({ 'tool.org_read', 'tool.org_start', 'tool.collab_goal_status', 'fn.system_prompt_layer.collab' }) do
+        check(registry.get(entry) == nil, mode .. ' defines no ' .. entry)
+      end
       return
     end
     local helper_calls = 0
@@ -224,8 +260,10 @@ local function exercise()
     end
     check(vim.fn.exists(':StrapsEverything') == (mode == 'disabled' and 0 or 2), 'everything command follows suite settings')
     check((registry.get('tool.precedent') ~= nil) == (mode ~= 'disabled'), 'precedent registration follows suite settings')
+    check((registry.get('tool.brief') ~= nil) == (mode ~= 'disabled'), 'brief registration follows suite settings')
     if mode ~= 'disabled' then
       check(registry.call('fn.capability', 'precedent', {}) == 'net', 'precedent requires net')
+      check(registry.call('fn.capability', 'brief', {}) == 'net', 'brief requires net')
     end
     for _, event in ipairs({ 'on_run_start', 'after_tool', 'on_run_end' }) do
       check((registry.get('hook.' .. event .. '.recipes') ~= nil) == (mode ~= 'disabled'), 'recipes subscriber ' .. event)
@@ -301,7 +339,7 @@ local function exercise()
       check(require('straps').config.context_management.enabled == false, 'context management disabled by default')
       return
     end
-    for _, marker in ipairs({ 'tool.fork', 'tool.collab_start', 'tool.show_chart', 'tool.show_diagram',
+    for _, marker in ipairs({ 'tool.fork', 'tool.org_start', 'tool.collab_goal_status', 'tool.show_chart', 'tool.show_diagram',
       'tool.show_table', 'tool.show_tree',
       'tool.buff_operate', 'tool.search', 'fn.renamer_excerpt', 'hook.guard.classifier' }) do
       check(registry.get(marker) ~= nil, 'extension registry marker ' .. marker)

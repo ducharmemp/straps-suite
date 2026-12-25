@@ -2,6 +2,7 @@ local M = {}
 
 M.modules = {
   { 'divergent', 'straps-divergent' },
+  { 'org', 'straps-org' },
   { 'exoskeleton', 'straps_collab' },
   { 'chartifier', 'straps_chartifier' },
   { 'diagrams', 'straps_diagrams' },
@@ -15,6 +16,7 @@ M.modules = {
   { 'eyecandy', 'straps_eyecandy' },
   { 'everything', 'straps_everything' },
   { 'precedent', 'straps_precedent' },
+  { 'brief', 'straps_brief' },
   { 'recipes', 'straps_recipes' },
   { 'related', 'straps_related' },
   { 'classifier', 'straps_classifier' },
@@ -42,7 +44,7 @@ function M.resolve(opts)
     core = { max_spawn_depth = 4, compact_keep_turns = 2,
       context_management = { enabled = false, mode = 'mechanical', trigger = 0.85, target = 0.7, keep_turns = 2,
         reserve_tokens = 4096, minimum_savings = 128, idle_compaction = false } },
-    extensions = { divergent = {}, chartifier = {}, diagrams = {}, tables = {}, buff = {}, kagi = {},
+    extensions = { divergent = {}, chartifier = {}, diagrams = {}, tables = {}, buff = {}, kagi = {}, org = {},
       exoskeleton = { assessment = { openai = { model = 'gpt-6.1-sol', effort = 'low' },
         anthropic = { model = sonnet }, llamacpp = { model = 'session' } } },
       messenger = { session_sync = true, inbound_sessions = true },
@@ -51,6 +53,7 @@ function M.resolve(opts)
       eyecandy = vim.tbl_get(opts, 'extensions', 'render') ~= false and { critter = true } or false,
       everything = {},
       precedent = { model = 'session' },
+      brief = { models = { openai = luna, anthropic = sonnet, llamacpp = 'session' } },
       recipes = {}, related = { semantic = semantic_defaults() },
       renamer = { auto = { enabled = true }, openai_model = luna, anthropic_model = sonnet, codex_model = 'session',
         llamacpp_model = 'session' },

@@ -24,6 +24,7 @@ local checks = 0
 local function check(value, message)
   checks = checks + 1
   if message:find('related', 1, true) or message:find('recipes', 1, true) or message:find('management', 1, true)
+    or message:find('brief', 1, true)
     or message:find('precedent', 1, true) or message:find('everything', 1, true)
     or message:find('tables', 1, true) or message:find('EyeCandy', 1, true) or message:find('messenger', 1, true)
     or message:find('skipped', 1, true) or message:find('stops runs', 1, true)
@@ -67,6 +68,10 @@ check(vim.deep_equal(cfg.extensions.everything, {}), 'everything enabled with up
 check(config.resolve({ extensions = { everything = false } }).extensions.everything == false, 'everything opt-out is preserved')
 check(vim.deep_equal(cfg.extensions.precedent, { model = 'session' }), 'precedent enabled with the session model')
 check(config.resolve({ extensions = { precedent = false } }).extensions.precedent == false, 'precedent opt-out is preserved')
+check(vim.deep_equal(cfg.extensions.brief, { models = { openai = 'gpt-6-luna', anthropic = 'claude-sonnet-5-6',
+  llamacpp = 'session' } }), 'brief follows the session provider with suite model defaults')
+local selection = config.resolve({ extensions = { brief = { models = { openai = 'custom' } } } }).extensions.brief.models
+check(selection.openai == 'custom' and selection.anthropic == 'claude-sonnet-5-6', 'brief preserves other provider defaults')
 check(vim.deep_equal(cfg.extensions.recipes, {}), 'recipes enabled with upstream defaults')
 check(config.resolve({ extensions = { recipes = false } }).extensions.recipes == false, 'recipes opt-out is preserved')
 check(config.resolve({ extensions = { management = false } }).extensions.management == false, 'management opt-out')
@@ -89,11 +94,13 @@ check(ext.precedent.model == 'session', 'precedent follows the session')
 check(vim.deep_equal(ext.exoskeleton.assessment, { openai = { model = 'gpt-6.1-sol', effort = 'low' },
   anthropic = { model = 'claude-sonnet-5-6' }, llamacpp = { model = 'session' } }), 'review defaults')
 local custom = config.resolve({ extensions = { renamer = { openai_model = 'titles' }, classifier = { models = { openai = 'judge' } },
+  brief = { provider = 'anthropic', model = 'selection' },
   exoskeleton = { assessment = { openai = { model = 'review' } } }, precedent = { model = 'examples' } } }).extensions
 check(custom.renamer.openai_model == 'titles' and custom.renamer.codex_model == 'session', 'title override preserves other routes')
 check(custom.classifier.models.openai == 'judge' and custom.classifier.models.typesafe == 'jev-latest', 'judge override preserves TypeSafe')
 check(custom.exoskeleton.assessment.openai.model == 'review' and custom.exoskeleton.assessment.openai.effort == 'low', 'review effort persists')
 check(custom.precedent.model == 'examples', 'precedent model override')
+check(custom.brief.provider == 'anthropic' and custom.brief.model == 'selection', 'brief provider and model override')
 local strict = config.resolve({ extensions = { classifier = { best_effort = false } } })
 check(strict.extensions.classifier.best_effort == false, 'strict classifier on request')
 local narrowed = config.resolve({ extensions = { classifier = { best_effort = { operator_scope = 'Never touch prod.' } } } })
@@ -141,12 +148,21 @@ for _, item in ipairs(config.modules) do
     if name == 'management' then package.loaded.straps_management.received = opts end
     if name == 'everything' then package.loaded.straps_everything.received = opts end
     if name == 'precedent' then package.loaded.straps_precedent.received = opts end
+    if name == 'brief' then package.loaded.straps_brief.received = opts end
     if name == 'recipes' then package.loaded.straps_recipes.received = opts end
     if name == 'related' then package.loaded.straps_related.received = opts end
     if name == 'tables' or name == 'eyecandy' then package.loaded[item[2]].received = opts end
     if name == 'classifier' and install_failure then package.loaded.straps_classifier.installed = false end
   end }
 end
+local org = package.loaded['straps-org']
+local org_ready, org_reason, org_opts = true, nil, nil
+org.setup = function() error('the suite must call ensure') end
+org.ensure = function(opts)
+  calls[#calls + 1], org_opts = 'org', opts
+  return org_ready or nil, org_reason
+end
+org.is_ready = function() return false end
 local messenger_status = 'running'
 package.loaded.straps_messenger.status = function() return messenger_status end
 local function fresh()
@@ -173,10 +189,12 @@ check(calls[#calls] == 'classifier', 'classifier after extensions')
 check(vim.deep_equal(package.loaded.straps_tables.received, {}), 'tables upstream defaults reach module')
 check(vim.tbl_contains(calls, 'eyecandy'), 'EyeCandy setup runs by default')
 check(package.loaded.straps_management.received.auto_check == false, 'management defaults to manual checks')
-check(calls[#calls - 4] == 'everything', 'everything immediately before precedent')
+check(calls[#calls - 5] == 'everything', 'everything immediately before precedent')
 check(vim.deep_equal(package.loaded.straps_everything.received, {}), 'everything upstream defaults reach module')
-check(calls[#calls - 3] == 'precedent', 'precedent immediately before recipes')
+check(calls[#calls - 4] == 'precedent', 'precedent immediately before brief')
 check(vim.deep_equal(package.loaded.straps_precedent.received, { model = 'session' }), 'precedent model setting reaches module')
+check(calls[#calls - 3] == 'brief', 'brief immediately before recipes')
+check(vim.deep_equal(package.loaded.straps_brief.received, cfg.extensions.brief), 'brief defaults reach module')
 check(calls[#calls - 2] == 'recipes', 'recipes immediately before related and classifier')
 check(vim.deep_equal(package.loaded.straps_recipes.received, {}), 'recipes upstream defaults reach module')
 check(calls[#calls - 1] == 'related', 'related immediately before classifier')
@@ -255,6 +273,36 @@ check(suite.status().skipped.eyecandy == 'it requires render, which was not set 
 check(#notices == 1 and notices[1].message:find('eyecandy was not set up: it requires render', 1, true) ~= nil,
   'notice explains skipped eyecandy')
 suite = restart()
+suite.setup(vim.tbl_extend('force', opts, { extensions = { org = { prefix = 'z' } } }))
+check(vim.deep_equal(org_opts, { prefix = 'z' }) and #notices == 0, 'org options reach ensure with nothing skipped')
+check(vim.fn.index(calls, 'org') + 1 == vim.fn.index(calls, 'exoskeleton'), 'org before exoskeleton with nothing skipped')
+suite = restart()
+org_reason = 'too late'
+suite.setup(opts)
+check(#notices == 1 and notices[1].message == 'straps-suite: too late' and notices[1].level == vim.log.levels.WARN, 'org advice with nothing skipped')
+suite = restart()
+org_ready = false
+suite.setup(opts)
+org_ready, org_reason = true, nil
+check(suite.status().skipped.org == 'too late' and suite.status().skipped.exoskeleton == 'it requires org, which was not set up', 'org refusal is the reason for skipped org')
+check(not vim.tbl_contains(calls, 'exoskeleton') and calls[#calls] == 'classifier', 'exoskeleton skipped without org')
+suite = restart()
+local ensure = org.ensure
+org.ensure = nil
+suite.setup(opts)
+org.ensure = ensure
+check(suite.status().skipped.org:find('update straps%-org$') ~= nil, 'old org is skipped')
+local without_org = vim.tbl_extend('force', opts, { extensions = { org = false } })
+suite = restart()
+suite.setup(without_org)
+check(vim.deep_equal(suite.status().skipped, { exoskeleton = 'it requires org, and extensions.org is false' }) and not vim.tbl_contains(calls, 'org'),
+  'exoskeleton skipped when org is off')
+suite = restart()
+org.is_ready = function() return true end
+suite.setup(without_org)
+org.is_ready = function() return false end
+check(vim.deep_equal(suite.status().skipped, {}) and vim.tbl_contains(calls, 'exoskeleton'), 'nothing skipped when the user set org up')
+suite = restart()
 package.loaded['buff.api'].version = function() return 2 end
 suite.setup(opts)
 package.loaded['buff.api'].version = function() return 1 end
@@ -330,9 +378,11 @@ package.loaded['straps.loop'] = nil
 vim.notify = notify
 suite = fresh()
 calls = {}
-suite.setup(vim.tbl_extend('force', opts, { extensions = { everything = false, precedent = false, recipes = false, tables = false, eyecandy = {} } }))
+suite.setup(vim.tbl_extend('force', opts, { extensions = { everything = false, precedent = false, brief = false, recipes = false,
+  tables = false, eyecandy = {} } }))
 check(not vim.tbl_contains(calls, 'everything'), 'everything setup skipped with explicit opt-out')
 check(not vim.tbl_contains(calls, 'precedent'), 'precedent setup skipped with explicit opt-out')
+check(not vim.tbl_contains(calls, 'brief'), 'brief setup skipped with explicit opt-out')
 check(not vim.tbl_contains(calls, 'tables'), 'tables setup skipped with explicit opt-out')
 check(vim.g.loaded_straps_tables == true, 'tables opt-out suppresses plugin script')
 check(vim.deep_equal(package.loaded.straps_eyecandy.received, { critter = true }), 'EyeCandy keeps the critter with empty options')

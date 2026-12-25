@@ -4,6 +4,7 @@ return {
   dependencies = {
     'ducharmemp/straps',
     'ducharmemp/straps-divergent',
+    'ducharmemp/straps-org',
     'ducharmemp/straps-exoskeleton',
     'ducharmemp/straps-chartifier',
     'ducharmemp/straps-diagrams',
@@ -14,12 +15,13 @@ return {
     'ducharmemp/straps-renamer',
     'ducharmemp/straps-messaging',
     'ducharmemp/straps-management',
-    { 'ducharmemp/straps-render.nvim', commit = '1d1118eefdf1fa7a39f8b92329bc162561d799a4' },
+    { 'ducharmemp/straps-render.nvim', commit = '96a4f3ca3c8e22bd2988766e6722016e77c03c8b' },
     'ducharmemp/straps-eyecandy',
     'ducharmemp/straps-everything',
     'ducharmemp/straps-precedent',
+    'ducharmemp/straps-brief',
     'ducharmemp/straps-recipes',
-    { 'ducharmemp/straps-related', commit = '962ef0f54e9dc4690e0d69bc6f35fd77bd7f3012' },
+    { 'ducharmemp/straps-related', commit = '42e4a9f80c73ae678a6c9d562226e140e96bdb8f' },
     'ducharmemp/straps-classifier',
   },
   init = function(plugin)

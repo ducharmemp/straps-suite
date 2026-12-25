@@ -45,6 +45,8 @@ local function prepare(opts)
   vim.g.loaded_straps_diagrams = true
   vim.g.loaded_straps_tables = true
   vim.g.loaded_straps_renamer = true
+  local org = package.loaded['straps-org']
+  if cfg.extensions.org == false and not (org and org.is_ready and org.is_ready()) then vim.g.straps_org_disabled = true end
   suppressed = true
   prepared = cfg
   return M
@@ -109,6 +111,21 @@ local function try_extension(name, step)
   skipped[name] = first_line(err)
 end
 
+local function set_up_org(org, opts)
+  assert(type(org.ensure) == 'function', 'update straps-org')
+  local ready, line = org.ensure(opts)
+  if not ready then error(line, 0) end
+  if line then vim.notify('straps-suite: ' .. line, vim.log.levels.WARN) end
+end
+
+local function missing_org(cfg)
+  if skipped.org then return 'it requires org, which was not set up' end
+  if cfg.extensions.org then return nil end
+  local found, org = pcall(require, 'straps-org')
+  if found and org.is_ready and org.is_ready() then return nil end
+  return 'it requires org, and extensions.org is false'
+end
+
 local function setup_extensions(cfg, loaded)
   if loaded.buff then
     try_extension('buff', function() require('buff').setup(vim.deepcopy(cfg.browser)) end)
@@ -118,8 +135,12 @@ local function setup_extensions(cfg, loaded)
     if name == 'eyecandy' and loaded.eyecandy and skipped.render then
       skipped.eyecandy = 'it requires render, which was not set up'
     end
+    if name == 'exoskeleton' and loaded.exoskeleton then skipped.exoskeleton = missing_org(cfg) end
     if loaded[name] and not skipped[name] then
-      local function run() loaded[name].setup(vim.deepcopy(cfg.extensions[name])) end
+      local function run()
+        local opts = vim.deepcopy(cfg.extensions[name])
+        if name == 'org' then set_up_org(loaded.org, opts) else loaded[name].setup(opts) end
+      end
       if name == 'classifier' then
         run()
         assert(loaded[name].installed, 'straps-suite: classifier installation failed: ' .. tostring(loaded[name].install_error))

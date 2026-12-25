@@ -7,8 +7,8 @@
       "matchManagers": ["nix"],
       "matchFileNames": ["flake.nix"],
       "matchDepNames": [
-        "straps", "straps-chartifier", "straps-classifier", "straps-diagrams", "straps-divergent",
-        "straps-exoskeleton", "straps-eyecandy", "straps-kagi", "straps-management", "straps-precedent",
+        "straps", "straps-brief", "straps-chartifier", "straps-classifier", "straps-diagrams", "straps-divergent",
+        "straps-exoskeleton", "straps-eyecandy", "straps-kagi", "straps-management", "straps-org", "straps-precedent",
         "straps-recipes", "straps-renamer", "straps-tables"
       ],
       "matchUpdateTypes": ["digest"],
