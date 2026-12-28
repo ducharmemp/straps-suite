@@ -1,7 +1,7 @@
-*straps-suite.txt*  Install and configure Straps with eighteen extensions
+*straps-suite.txt*  Install and configure Straps with nineteen extensions
 
                                                                 *straps-suite*
-With straps-suite, you install Straps (|straps|) and eighteen extensions
+With straps-suite, you install Straps (|straps|) and nineteen extensions
 and configure them from one options table. License: MIT.
 
 ==============================================================================
@@ -56,8 +56,8 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
 
     Requirement              Needed by                     Nix provides it
     -----------------------  ----------------------------  ---------------
-    Neovim 0.12              render, eyecandy, tables,     trynix only
-                             vim.pack
+    Neovim 0.12              render, eyecandy, org,        trynix only
+                             exoskeleton, vim.pack
     Neovim built with        buff, recipes, related        trynix only
     LuaJIT
     Straps tree-sitter       render                        yes
@@ -70,6 +70,8 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
                              when missing; rg also for
                              related semantic search
     straps-message-client    messenger                     yes
+    notify-send (libnotify)  org, for desktop              yes, on Linux
+    on Linux; optional       notifications
     SQLite 3.24 or later     recipes, related              yes
     shared library
     semantic search helper,  related semantic search       yes
@@ -88,9 +90,11 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
     Kagi API key             kagi                          no
     Relay and Android app    messenger                     no
 
-Neovim 0.11: set `render`, `eyecandy` and `tables` to false in
-`extensions` and install with Nixvim or lazy.nvim; |vim.pack| requires
-Neovim 0.12. This path is untested.
+Neovim 0.11: set `render`, `eyecandy`, `org` and `exoskeleton` to false in
+`extensions` and install with Nixvim or lazy.nvim; `vim.pack` requires
+Neovim 0.12. Under Neovim 0.11.5, straps-org's health check reports an
+error and its test runner refuses to start; exoskeleton requires org. The straps-tables specs pass under Neovim 0.11.5. The suite
+with these four extensions off is untested on Neovim 0.11.
 
 Provider login: an Anthropic or OpenAI API key, a ChatGPT subscription, or a
 llama.cpp `llama-server`; run `:StrapsLogin`. See |straps-providers|. The
@@ -152,13 +156,14 @@ Module options:
     plugins.straps-suite.settings   The suite options table.
     plugins.straps-suite.package    Override the suite package.
 
-The module packages Straps, all eighteen extensions and the compatible
+The module packages Straps, all nineteen extensions and the compatible
 buff.nvim. It calls prepare(settings) through extraConfigLuaPre, then
 setup(settings) through extraConfigLua. Both calls run during editor
 initialization with the dependency modules available; dependency plugin
-scripts run afterward. The module puts curl, ripgrep, gzip and
-straps-message-client on Neovim's PATH. Do not enable the individual
-Straps, extension or buff.nvim Nixvim modules alongside the suite.
+scripts run afterward. The module puts curl, ripgrep, gzip,
+straps-message-client and, on Linux, notify-send on Neovim's PATH. Do not
+enable the individual Straps, extension or buff.nvim Nixvim modules
+alongside the suite.
 
 LAZY.NVIM                                                 *straps-suite-lazy*
 
@@ -581,7 +586,7 @@ The suite accepts only these top-level options:
     ----------  ---------------  ---------------------------------------------
     core        see below        Passed to |straps.setup()|.
                                  See |straps-suite-core|.
-    extensions  all enabled      Keyed by the eighteen short names
+    extensions  all enabled      Keyed by the nineteen short names
                                  below.
                                  false skips suite setup; a table enables
                                  setup and supplies its settings. See
@@ -882,6 +887,10 @@ inbound sessions. To turn both off, set `session_sync = false` and
 `inbound_sessions = false` under `extensions.messenger`. See
 |straps-messenger-inbound_sessions|.
 
+The suite removes `agent_messages` and `agent_drafts` from
+`extensions.messenger` without an error. straps-messaging reads neither
+option.
+
 The extension runs `straps-message-client` from PATH and keeps its state in
 `stdpath('state') .. '/straps-messenger'`. The Nixvim module and `trynix`
 put the helper on Neovim's PATH. For other installations, install the
@@ -902,12 +911,22 @@ and installed commit hashes to GitHub. The suite sets
 on automatic checks. Set `extensions.management = false` to omit the
 command. Git checkout discovery requires Git on PATH.
 
-Nixvim checks the default suite package as one unit when the flake supplies
-a revision. For a package override, or a local input without a revision,
-set `extensions.management.revisions` to full commit hashes for the
-official inputs that track the default branch. An explicit
-`revisions` table replaces the suite revision, including an empty table.
-See |straps-management|.
+When the suite flake supplies a revision, the Nixvim module supplies commits
+for the default suite package and its installed Straps dependencies.
+Management requests a GitHub comparison for each repository.
+The module includes a dependency when its commit matches
+the official GitHub pin in the suite's flake.lock and the installed
+management version recognizes its name. The module excludes buff.nvim.
+The module omits straps-brief when management does not recognize it.
+
+A newer upstream commit can precede the suite's next dependency update.
+Run `nix flake update straps-suite`, rebuild and run |:StrapsUpdates| again
+to check which revisions the new suite includes.
+
+For a custom package or a local input without a revision, set
+`extensions.management.revisions` to full commit hashes for the official
+inputs that track the default branch. An explicit table replaces all
+supplied revisions. Use `{}` to omit them all. See |straps-management|.
 
 RENDER                                                  *straps-suite-render*
 
@@ -1058,10 +1077,12 @@ or set `STRAPS_RELATED_SQLITE_LIB` to its absolute path. See
 
 CLASSIFIER                                          *straps-suite-classifier*
 
-The suite configures the classifier in its auto mode and sets nothing else
-for it: >lua
+The suite configures the classifier in its auto mode and sets its three
+model IDs (|straps-suite-models|). It sets nothing else for it: >lua
     extensions = {
       classifier = {
+        models = { typesafe = 'jev-latest', openai = 'gpt-6-luna',
+          anthropic = 'claude-sonnet-5-6' },
         best_effort = { enabled = true, acknowledge_risk = true,
           disclosure_approved = true, auto = true },
       },
@@ -1086,10 +1107,14 @@ you told the agent not to do. It needs no startup scope. The suite sets
 `acknowledge_risk` and `disclosure_approved` for you. When the classifier
 objects to a call while you are present, Straps asks you whether to run it
 anyway, even when an auto grant (|:StrapsAuto|) would otherwise allow it. An
-auto grant does not answer that prompt; you answer it. While you are away, the
-objection goes back to the agent. Missing credentials, classifier errors and
-changes to a session transcript deny calls that require assessment without
-asking. The classifier can remove permission; it cannot grant it.
+auto grant does not answer that prompt; you answer it. While you are away,
+the objection goes back to the agent. A source block or plan check of
+straps-org whose text you approved runs without this prompt, also while you
+are away, unless its command names a control of the editor or of the
+classifier (|straps-org-run-limits|).
+Missing credentials, classifier errors and changes to a session transcript
+deny calls that require assessment without asking. The classifier can remove
+permission; it cannot grant it.
 
 To add restrictions on top of your requests, set
 `best_effort.operator_scope`; the other classifier settings stay: >lua
@@ -1153,8 +1178,7 @@ clears it from the count. Core's `◆ waiting` means a session blocked on a
 permission request; this count is separate. See |straps-suite-api| for the
 functions.
 
-The suite defines no global status wrappers. Zellij task-text integration
-and compatibility with the old StrapsZellij globals are deferred.
+The suite defines no global status wrappers.
 
 ==============================================================================
 10. HEALTH CHECK                                         *straps-suite-health*

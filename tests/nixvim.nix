@@ -1,4 +1,4 @@
-{ pkgs, module, mkModule, package, nixvim, straps-message-client, trynix, invert ? 0 }:
+{ pkgs, module, mkModule, package, nixvim, straps-message-client, trynix, dependencyRevisions, inputs, invert ? 0 }:
 let
   inherit (pkgs) lib;
   evaluate = evaluateWith module;
@@ -31,12 +31,26 @@ let
   withManagement = management: (configured revision { extensions = { inherit management; }; }).extraConfigLua;
   explicit = withManagement { revisions.straps = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"; };
   customInstall = evaluateWith (mkModule revision) { plugins.straps-suite = { enable = true; package = custom; }; };
-  expectedSettings = lib.generators.toLua { } { extensions.management.revisions.straps-suite = revision; };
+  candidates = dependencyRevisions inputs;
+  expectedPins = lib.genAttrs [
+    "straps" "straps-brief" "straps-buff" "straps-chartifier" "straps-classifier" "straps-diagrams" "straps-divergent"
+    "straps-everything" "straps-exoskeleton" "straps-eyecandy" "straps-kagi" "straps-messaging" "straps-org" "straps-precedent"
+    "straps-recipes" "straps-related" "straps-renamer" "straps-render" "straps-tables"
+  ] (name: inputs.${name}.rev) // lib.optionalAttrs (inputs.straps-management ? rev) {
+    straps-management = inputs.straps-management.rev;
+  };
+  altered = dependencyRevisions (inputs // { straps.rev = revision; straps-brief = { }; });
+  supplied = text: lib.hasInfix revision text && lib.hasInfix (lib.generators.toLua { } candidates) text;
   managementChecks = [
     (builtins.length package.dependencies == 21)
     (!(lib.hasInfix revision customInstall.extraConfigLua))
-    (lib.hasInfix expectedSettings pinned.extraConfigLuaPre)
-    (lib.hasInfix expectedSettings pinned.extraConfigLua)
+    (supplied pinned.extraConfigLuaPre)
+    (supplied pinned.extraConfigLua)
+    (!(candidates ? buff))
+    (candidates == expectedPins)
+    (!(altered ? straps))
+    (!(altered ? straps-brief))
+    (altered.straps-render == inputs.straps-render.rev)
     (!(lib.hasInfix "revisions" (configured null { }).extraConfigLua))
     (!(lib.hasInfix revision (withManagement false)))
     (!(lib.hasInfix revision (withManagement { revisions = { }; })))
@@ -47,7 +61,8 @@ let
   inversions = lib.imap1 (i: _: !(passes (lib.imap1 (j: value: if i == j then !value else value) managementChecks))) managementChecks;
   checks = [
     (enabled.extraPlugins == [ package ])
-    (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip straps-message-client ])
+    (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip straps-message-client ]
+      ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.libnotify)
     (disabled.extraPlugins == [ ] && disabled.extraPackages == [ ])
     (disabled.extraConfigLuaPre == "" && disabled.extraConfigLua == "")
     (lib.hasInfix ''require("straps_suite").prepare'' enabled.extraConfigLuaPre)
@@ -62,8 +77,26 @@ let
     (passes managementChecks && passes inversions)
     (!(enabled.plugins ? straps) && !(enabled.plugins ? buff))
   ];
+  checkRevisions = mode: lib.optionalString (mode == "defaults") ''
+    do
+      local expected = ${lib.generators.toLua { } (expectedPins // { straps-suite = revision; })}
+      if not pcall(require('straps_management.discovery').validate, { ['straps-brief'] = expected['straps-brief'] }) then
+        expected['straps-brief'] = nil
+      end
+      local actual = require('straps_suite').status().configuration.extensions.management.revisions
+      local function check(revisions)
+        assert(vim.deep_equal(expected, revisions), 'unexpected suite revisions: ' .. vim.inspect(revisions))
+      end
+      check(actual)
+      for name in pairs(expected) do
+        local missing = vim.deepcopy(actual)
+        missing[name] = nil
+        assert(not pcall(check, missing), 'missed absent revision for ' .. name)
+      end
+    end
+  '';
   makeStartup = mode: nixvim.legacyPackages.${pkgs.stdenv.hostPlatform.system}.makeNixvim {
-    imports = [ module ];
+    imports = [ (if mode == "defaults" then mkModule revision else module) ];
     nixpkgs.pkgs = pkgs;
     plugins.straps-suite = {
       enable = true;
@@ -72,14 +105,14 @@ let
           management = false; everything = false; precedent = false; brief = false; render = false; };
       } // lib.optionalAttrs (mode == "eyecandy") { extensions.eyecandy = { }; };
     };
-    extraConfigLuaPre = lib.mkAfter ''
+    extraConfigLuaPre = lib.mkAfter (''
       vim.g.suite_prepared_before_dependencies = require('straps_suite').status().prepared
         and not vim.g.loaded_straps and vim.fn.exists(':BuffStart') == 0
-    '';
+    '' + checkRevisions mode);
     extraConfigLuaPost = ''
       vim.g.suite_configured_before_dependencies = require('straps_suite').status().configured
         and not vim.g.loaded_straps and vim.fn.exists(':BuffStart') == 0
-    '' + builtins.readFile ./lazy.lua;
+    '' + (checkRevisions mode) + builtins.readFile ./lazy.lua;
   };
   startups = map (mode: { inherit mode; package = makeStartup mode; }) [ "defaults" "disabled" "eyecandy" ];
 in
@@ -92,9 +125,12 @@ pkgs.runCommand "straps-suite-nixvim" { nativeBuildInputs = [ pkgs.neovim pkgs.c
   mkdir -p "$HOME"
   ! command -v straps-message-client || exit 1
   for editor in ${trynix} ${(builtins.head startups).package}; do
-    "$editor/bin/nvim" --headless -l ${pkgs.writeText "check-message-client.lua" ''
+    "$editor/bin/nvim" --headless -l ${pkgs.writeText "check-programs.lua" ''
       local path = vim.fn.exepath('straps-message-client')
       assert(path == '${straps-message-client}/bin/straps-message-client', 'unexpected straps-message-client: ' .. path)
+      local notifier = '${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "${pkgs.libnotify}/bin/notify-send"}'
+      local found = vim.fn.exepath('notify-send')
+      assert(notifier == "" or found == notifier, 'unexpected notify-send: ' .. found)
     ''}
   done
   ${lib.concatMapStringsSep "\n" (startup: ''

@@ -1,6 +1,6 @@
 # straps-suite
 
-[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and eighteen extensions and configure them from one options table.
+[Straps](https://github.com/ducharmemp/straps) runs a coding agent inside Neovim. The session is an editable buffer, and you or the agent can redefine any tool. With straps-suite, you install Straps and nineteen extensions and configure them from one options table.
 
 ![The straps-eyecandy home screen, with a menu to "Start a new chat", take the tour, sign in or quit](https://raw.githubusercontent.com/ducharmemp/straps-eyecandy/main/doc/images/home.png)
 
@@ -11,7 +11,7 @@
 - Charts, diagrams and sortable tables beside the transcript; `gf` opens the files they reference.
 - An agent that operates a Chromium or Chrome browser and searches the web through Kagi.
 - A classifier that rates each agent tool call before it runs and stops or asks about risky ones.
-- Read conversations, answer questions and approve or deny permission requests in the paired Android app through your own relay. Send messages to open sessions. The phone does not alert you to new messages; open the app and tap `↻` (Refresh inbox) to fetch them.
+- Read conversations, answer questions and approve or deny permission requests in the paired Android app through your own relay. Send messages to open sessions. By default the app checks for new messages about every 15 minutes in the background and, when its notifications are enabled, alerts you while it is closed or in the background; tap `↻` (Refresh inbox) to fetch them sooner.
 - A home screen, a menu, statusline buttons, mouse support and formatted Markdown, for people new to Vim.
 
 ## Try it
@@ -46,7 +46,7 @@ To try Straps without a TypeSafe key, run `nix run github:ducharmemp/straps#tryn
 | brief | Child task and all candidate excerpts with citations, including paths and command output | Your configured provider, by default the session's | In model mode when you choose `Send once` | Usage charges may apply |
 | buff | Ordinary web requests from your browser; page text goes to your provider as tool results | Sites the agent opens; Google services, from the browser itself (measured with Chromium); your session's provider | Browser tool calls | Usage charges may apply; page text counts as input tokens on your provider's requests |
 | everything | The requests its adapter's commands make; for GitHub issues, the repository name and the titles and states you change, under your `gh` login. The buffer text, including edits you have not written, goes to your provider when the agent opens or edits the list | The service the adapter uses, GitHub for the included one; your session's provider | When you or the agent open or reload a list, and when you approve a write with `Y`; tool calls | Usage charges may apply; rows count as input tokens on your provider's requests |
-| management | Repository names and installed commit hashes | GitHub | Only when you run `:StrapsUpdates` | None |
+| management | Repository names and installed commit hashes, including the suite and eligible Straps dependencies on Nixvim (`:help straps-suite-management`) | GitHub | When you run `:StrapsUpdates` or enable automatic checks | None |
 
 The classifier sends each assessed call to its judges before you approve or reject the call. Tool inputs can include a Brief task and block numbers, a Precedent question, search terms and file paths, or an Exoskeleton claim. Brief, Precedent and Exoskeleton then ask for separate approval before sending a model request. Declining the model request cannot recall the classifier's disclosures. Your session's provider receives tool results, which can include citations and command output.
 
@@ -56,7 +56,7 @@ The recipes and related extensions keep history in SQLite under Neovim's state d
 
 To start the suite:
 
-- Neovim 0.12 for the default configuration. On Neovim 0.11, set `render`, `eyecandy` and `tables` to `false` in `extensions` and do not use vim.pack; this path is untested.
+- Neovim 0.12 for the default configuration. On Neovim 0.11, set `render`, `eyecandy`, `org` and `exoskeleton` to `false` in `extensions` and do not use vim.pack; the suite is untested in this configuration.
 - Nix, or for lazy.nvim and vim.pack: a C compiler, curl, ripgrep, gzip and the SQLite 3.24 or later shared library.
 - A provider for Straps: an Anthropic or OpenAI API key, a ChatGPT subscription, or a llama.cpp `llama-server` (`:StrapsLogin`; `:help straps-providers`).
 - A TypeSafe API key in `TYPESAFE_API_KEY`, and an Anthropic or OpenAI login (an API key or a ChatGPT subscription) for the classifier's second judge.
@@ -68,6 +68,7 @@ For one extension each (to skip an extension, set its key to `false` in `extensi
 - A Kagi API key (`:StrapsKagiLogin`), for `kagi`.
 - The [Android app](https://github.com/ducharmemp/straps-messaging-android), [a relay](https://github.com/ducharmemp/straps-messaging#get-started) and the `straps-message-client` helper, for `messenger`. The suite installs neither the app nor the relay; Nix provides the helper.
 - The semantic search helper, model and tokenizer, for `related`. Nix provides them. For lazy.nvim and vim.pack, follow [straps-related's semantic search setup](https://github.com/ducharmemp/straps-related#optional-semantic-search).
+- `notify-send` from libnotify, for desktop notifications of `org` on Linux; optional. Nix provides it.
 - The GitHub CLI, `gh`, with a login, for GitHub issues in `everything`. The suite does not install it.
 - Git, for `management` update checks of plugins installed as Git checkouts.
 
@@ -123,7 +124,7 @@ Nixvim configuration:
 }
 ```
 
-The module installs Straps, all eighteen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
+The module installs Straps, all nineteen extensions, buff.nvim and the runtime tools. Install Chromium or Chrome through your system configuration.
 
 ### Build the parser (lazy.nvim and vim.pack)
 

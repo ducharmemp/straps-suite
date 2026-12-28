@@ -125,238 +125,238 @@
     "straps": {
       "flake": false,
       "locked": {
-        "lastModified": 1798480974,
-        "narHash": "sha256-ThgUO2zu8s4w5ISX4exJpHSOPMJuBKffMekcJiT2xUc=",
+        "lastModified": 1798602028,
+        "narHash": "sha256-qpmzaH4/MkZwd/BnFT78bL4rRhqDW6PFWP7p7xdpRHc=",
         "owner": "ducharmemp",
         "repo": "straps",
-        "rev": "b2264012cbe98a0b8a500eb356d07d6cec54d4f6",
+        "rev": "15d52bf13f30d279896effe8b5a1e589455e01c0",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps",
-        "rev": "b2264012cbe98a0b8a500eb356d07d6cec54d4f6",
+        "rev": "15d52bf13f30d279896effe8b5a1e589455e01c0",
         "type": "github"
       }
     },
     "straps-brief": {
       "flake": false,
       "locked": {
-        "lastModified": 1798246477,
-        "narHash": "sha256-YXCXJNDsJNjQfHSiObTN7sQ2Xf4Oc/q2zfSYxaEsI5g=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-DlpRLPXW+EajHEGLnKx38kuA97BOmWM3Zr8p56AElew=",
         "owner": "ducharmemp",
         "repo": "straps-brief",
-        "rev": "ce0648f9921c7a4bbf7d959a122ee07b18bc5553",
+        "rev": "dbb929f7760a4d9f4f2a5a85d370d4453e0acb8c",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-brief",
-        "rev": "ce0648f9921c7a4bbf7d959a122ee07b18bc5553",
+        "rev": "dbb929f7760a4d9f4f2a5a85d370d4453e0acb8c",
         "type": "github"
       }
     },
     "straps-buff": {
       "flake": false,
       "locked": {
-        "lastModified": 1798236559,
-        "narHash": "sha256-hpStyk+NaZotoHDggTtUzqlvae9kX0mFbUGF3FKr1t4=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-E4MSXQzJZah6yoX+DvF9xW2Tg8IOMKCVEr0xPMpP/iQ=",
         "owner": "ducharmemp",
         "repo": "straps-buff",
-        "rev": "b15421b2d4386744703d1369e16f13df48dffa34",
+        "rev": "7ec01598f83475f07266a1e07fc71b3899f324ed",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-buff",
-        "rev": "b15421b2d4386744703d1369e16f13df48dffa34",
+        "rev": "7ec01598f83475f07266a1e07fc71b3899f324ed",
         "type": "github"
       }
     },
     "straps-chartifier": {
       "flake": false,
       "locked": {
-        "lastModified": 1798236559,
-        "narHash": "sha256-SUWKoI8UHPqgUe5unX7HF+y3O9nz/jgBQEA4zCGNEok=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-qXCqGMhiMdZTy0bYxZ01GE9ueu3uV2i8jZY9O40U2Fs=",
         "owner": "ducharmemp",
         "repo": "straps-chartifier",
-        "rev": "e284962d93d236a8fa3aa812faea34bd2cfcca4a",
+        "rev": "d424a19c27285a57131e1bef43f8223fb0796cea",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-chartifier",
-        "rev": "e284962d93d236a8fa3aa812faea34bd2cfcca4a",
+        "rev": "d424a19c27285a57131e1bef43f8223fb0796cea",
         "type": "github"
       }
     },
     "straps-classifier": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429038,
-        "narHash": "sha256-3jAElWkV/22W4cngG8BB+2eo0I+Yu5kU8p5n8GfaDjY=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-riQLbDr7l1hsAuR9jm0qPLc7jYVsaqiM6kls0sJWQjw=",
         "owner": "ducharmemp",
         "repo": "straps-classifier",
-        "rev": "fa1cdc179d4681305bdf40116e6ec4b008cbd3cd",
+        "rev": "9865acf2dbe13207e90e4f01b606e49c689dcae1",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-classifier",
-        "rev": "fa1cdc179d4681305bdf40116e6ec4b008cbd3cd",
+        "rev": "9865acf2dbe13207e90e4f01b606e49c689dcae1",
         "type": "github"
       }
     },
     "straps-diagrams": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429038,
-        "narHash": "sha256-Hzp0V8aHpLeUuQpwSbcBZ9WA2JntZREf9EMX4dl9wa4=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-mjfPiDL16JyLJ8eKd6qOz4OusqlWpzaQPdpMQpUFQgY=",
         "owner": "ducharmemp",
         "repo": "straps-diagrams",
-        "rev": "ed6a10a8b6f645dd7617f0e537e65fcc52f6f438",
+        "rev": "f486ad8fa974f6a243e82647556390ade95ffb8e",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-diagrams",
-        "rev": "ed6a10a8b6f645dd7617f0e537e65fcc52f6f438",
+        "rev": "f486ad8fa974f6a243e82647556390ade95ffb8e",
         "type": "github"
       }
     },
     "straps-divergent": {
       "flake": false,
       "locked": {
-        "lastModified": 1798480998,
-        "narHash": "sha256-SGGRQzaL3ye8YCLOotjfD/iDq5r6zQF1MlflCbGW2rs=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-3A5PkZflu1dFEKDjrNIPRpXzaQZM3vTKQLgPeIlm3JA=",
         "owner": "ducharmemp",
         "repo": "straps-divergent",
-        "rev": "57578de2335977b305ee5d0d0df739d6ec214fc3",
+        "rev": "57acfa8ad20ec968d87faf451b7eb1ddd484c25e",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-divergent",
-        "rev": "57578de2335977b305ee5d0d0df739d6ec214fc3",
+        "rev": "57acfa8ad20ec968d87faf451b7eb1ddd484c25e",
         "type": "github"
       }
     },
     "straps-everything": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429040,
-        "narHash": "sha256-2xavkPRTfWX8Ej/60Wry7GmDZ32L6728TEW1NIN3tV8=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-rWrrmA65TKhnPxK2ML9s1Op4wkAzpiF8JlyWczvUvX0=",
         "owner": "ducharmemp",
         "repo": "straps-everything",
-        "rev": "a6b7ab856fac3edccfadd7f6a51c6ad206c61a14",
+        "rev": "a606463daf0b5b4fe9d1e2cedb1584e300671f5f",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-everything",
-        "rev": "a6b7ab856fac3edccfadd7f6a51c6ad206c61a14",
+        "rev": "a606463daf0b5b4fe9d1e2cedb1584e300671f5f",
         "type": "github"
       }
     },
     "straps-exoskeleton": {
       "flake": false,
       "locked": {
-        "lastModified": 1798480998,
-        "narHash": "sha256-c61v/Wm0b5qwWDwX84qGM/ey21/m9RTbtVk4Tx+nRhE=",
+        "lastModified": 1798602029,
+        "narHash": "sha256-7kAI9BnW0roDTnAMRMesonkWY2US6Yv9Luo4YkUr1VU=",
         "owner": "ducharmemp",
         "repo": "straps-exoskeleton",
-        "rev": "d31d13e7e9292e525b4340d9d83d23372dfa523d",
+        "rev": "90c27a19d49a08caa199d2b431a85c6f8f7e11bb",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-exoskeleton",
-        "rev": "d31d13e7e9292e525b4340d9d83d23372dfa523d",
+        "rev": "90c27a19d49a08caa199d2b431a85c6f8f7e11bb",
         "type": "github"
       }
     },
     "straps-eyecandy": {
       "flake": false,
       "locked": {
-        "lastModified": 1798475341,
-        "narHash": "sha256-0MZuIHHA1kELXGwP9DqRzs57LG3kZGbNCiT1Aob2w7c=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-urxn9mO0c+nYvMbJ6j/axdCLa7wLpmXnMIpggirCDJc=",
         "owner": "ducharmemp",
         "repo": "straps-eyecandy",
-        "rev": "5e7a026c05e5863d98e4ac0af8b4721417cf0bb2",
+        "rev": "e5e37cee624ff036bc212aa385037368776720a5",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-eyecandy",
-        "rev": "5e7a026c05e5863d98e4ac0af8b4721417cf0bb2",
+        "rev": "e5e37cee624ff036bc212aa385037368776720a5",
         "type": "github"
       }
     },
     "straps-kagi": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429040,
-        "narHash": "sha256-/HZ9ogDOI8T1pANkg6KArd4RsidySzOU1rsK6wx4+EI=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-JpJGffiW+0EqNkgsLxjBOdJbYGCJI7FxkqzN7mlBEMw=",
         "owner": "ducharmemp",
         "repo": "straps-kagi",
-        "rev": "889cf1dd8bfa5181eae61a0b5d7f437a983d6c91",
+        "rev": "1fd0db093a099d6bc19f0b5a0cd250ecb9703778",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-kagi",
-        "rev": "889cf1dd8bfa5181eae61a0b5d7f437a983d6c91",
+        "rev": "1fd0db093a099d6bc19f0b5a0cd250ecb9703778",
         "type": "github"
       }
     },
     "straps-management": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429040,
-        "narHash": "sha256-R+4bU2ZIp7hNEfVy7wQMyb0/JfKoP4bDt2ZP+jnH39c=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-7SDubRvyd7G54ee0kJVTgoxTo0kY666pgK2KIB4NCSw=",
         "owner": "ducharmemp",
         "repo": "straps-management",
-        "rev": "4f82d15064df348d0c4bd47f09cbd18660f2eefe",
+        "rev": "514b99483ecac87d524df12b4df85cd50a2d21c5",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-management",
-        "rev": "4f82d15064df348d0c4bd47f09cbd18660f2eefe",
+        "rev": "514b99483ecac87d524df12b4df85cd50a2d21c5",
         "type": "github"
       }
     },
     "straps-messaging": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429038,
-        "narHash": "sha256-F+DURyavPfTo3/GBf7Hy3Ljm+fgbvzXH5tN2LHyXxR8=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-DDZhpoU1BQdBDJZwlPBcbJdAGVcVJZJlZyumU03g3T8=",
         "owner": "ducharmemp",
         "repo": "straps-messaging",
-        "rev": "1510abf4d89399c282fe0c8ffabd76c296e47589",
+        "rev": "de89a5b4c80f9f3551f15acdaea49ec1e028f610",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-messaging",
-        "rev": "1510abf4d89399c282fe0c8ffabd76c296e47589",
+        "rev": "de89a5b4c80f9f3551f15acdaea49ec1e028f610",
         "type": "github"
       }
     },
     "straps-org": {
       "flake": false,
       "locked": {
-        "lastModified": 1798477669,
-        "narHash": "sha256-vmuKwU7a6W0B1WfoQce9BqB3QCni9ZzqAIEUahNb4c4=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-wP+rejkovzq+V32yg3feQxX22MDDFf4UmY2rIJe0Ec0=",
         "owner": "ducharmemp",
         "repo": "straps-org",
-        "rev": "1e68ef4783a2249e64880a2f647259937d5fa801",
+        "rev": "e88e20cb5c55d0f647d3c631a901d5f1a6cefc24",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-org",
-        "rev": "1e68ef4783a2249e64880a2f647259937d5fa801",
+        "rev": "e88e20cb5c55d0f647d3c631a901d5f1a6cefc24",
         "type": "github"
       }
     },
@@ -397,68 +397,68 @@
     "straps-related": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429042,
-        "narHash": "sha256-R9IOkfZjZrnxVTXyuixhrom0r+TYRcBvWQNV+IXXY54=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-5V6ysWw45+vemUH62EB9Oe/rYo4ga5CEXuHKciOYpMM=",
         "owner": "ducharmemp",
         "repo": "straps-related",
-        "rev": "42e4a9f80c73ae678a6c9d562226e140e96bdb8f",
+        "rev": "9b49dd3c6ead08dc5aa8dc74e543002981e16536",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-related",
-        "rev": "42e4a9f80c73ae678a6c9d562226e140e96bdb8f",
+        "rev": "9b49dd3c6ead08dc5aa8dc74e543002981e16536",
         "type": "github"
       }
     },
     "straps-renamer": {
       "flake": false,
       "locked": {
-        "lastModified": 1798480999,
-        "narHash": "sha256-aa9aI4JOVLlu5ftrNtMVHeIxoKlD8T3UJuwRQajPG0c=",
+        "lastModified": 1798602030,
+        "narHash": "sha256-d3wpcLMJCEFsk0+yFxhEptPWIFITNNBhvg1j9IyRQys=",
         "owner": "ducharmemp",
         "repo": "straps-renamer",
-        "rev": "ebc46edae96f9da29e58613c549f828eaabe5750",
+        "rev": "296ebdbf529af3c35ab2f919bd9965f36c5d597b",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-renamer",
-        "rev": "ebc46edae96f9da29e58613c549f828eaabe5750",
+        "rev": "296ebdbf529af3c35ab2f919bd9965f36c5d597b",
         "type": "github"
       }
     },
     "straps-render": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429042,
-        "narHash": "sha256-FH8n0AJTkUVaAU/cXNN9eVfIT2aVBkj3RsBnupb8eK8=",
+        "lastModified": 1798602031,
+        "narHash": "sha256-0J8JhPaibS9IrNWLcz8D5CbUF+ga/+u3R/ipaCgzKuk=",
         "owner": "ducharmemp",
         "repo": "straps-render.nvim",
-        "rev": "96a4f3ca3c8e22bd2988766e6722016e77c03c8b",
+        "rev": "6cb7192abe3c6095721bf8cfa26c60977dde3f24",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-render.nvim",
-        "rev": "96a4f3ca3c8e22bd2988766e6722016e77c03c8b",
+        "rev": "6cb7192abe3c6095721bf8cfa26c60977dde3f24",
         "type": "github"
       }
     },
     "straps-tables": {
       "flake": false,
       "locked": {
-        "lastModified": 1798429044,
-        "narHash": "sha256-yKbM+/pS4Fl+hpEzC3CAt3y5dRmw279+npYMvxDCW1s=",
+        "lastModified": 1798602031,
+        "narHash": "sha256-vHqMXwWCh0MsszNedQKd/GoTjWjDT9/o+L9w6Rf2GRk=",
         "owner": "ducharmemp",
         "repo": "straps-tables",
-        "rev": "5a39cf2b79c14d9502f266a0bc6ed39fb22939c8",
+        "rev": "66a735dec976f7f8390a57e9e7fce4bc379bbce6",
         "type": "github"
       },
       "original": {
         "owner": "ducharmemp",
         "repo": "straps-tables",
-        "rev": "5a39cf2b79c14d9502f266a0bc6ed39fb22939c8",
+        "rev": "66a735dec976f7f8390a57e9e7fce4bc379bbce6",
         "type": "github"
       }
     },

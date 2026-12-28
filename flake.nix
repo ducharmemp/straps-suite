@@ -6,26 +6,26 @@
     nixvim.url = "github:nix-community/nixvim/7a670a66c735f4d27b61975625582d535ae85644";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
-    straps = { url = "github:ducharmemp/straps/b2264012cbe98a0b8a500eb356d07d6cec54d4f6"; flake = false; };
-    straps-tables = { url = "github:ducharmemp/straps-tables/5a39cf2b79c14d9502f266a0bc6ed39fb22939c8"; flake = false; };
-    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/5e7a026c05e5863d98e4ac0af8b4721417cf0bb2"; flake = false; };
-    straps-buff = { url = "github:ducharmemp/straps-buff/b15421b2d4386744703d1369e16f13df48dffa34"; flake = false; };
-    straps-chartifier = { url = "github:ducharmemp/straps-chartifier/e284962d93d236a8fa3aa812faea34bd2cfcca4a"; flake = false; };
-    straps-diagrams = { url = "github:ducharmemp/straps-diagrams/ed6a10a8b6f645dd7617f0e537e65fcc52f6f438"; flake = false; };
-    straps-everything = { url = "github:ducharmemp/straps-everything/a6b7ab856fac3edccfadd7f6a51c6ad206c61a14"; flake = false; };
+    straps = { url = "github:ducharmemp/straps/15d52bf13f30d279896effe8b5a1e589455e01c0"; flake = false; };
+    straps-tables = { url = "github:ducharmemp/straps-tables/66a735dec976f7f8390a57e9e7fce4bc379bbce6"; flake = false; };
+    straps-eyecandy = { url = "github:ducharmemp/straps-eyecandy/e5e37cee624ff036bc212aa385037368776720a5"; flake = false; };
+    straps-buff = { url = "github:ducharmemp/straps-buff/7ec01598f83475f07266a1e07fc71b3899f324ed"; flake = false; };
+    straps-chartifier = { url = "github:ducharmemp/straps-chartifier/d424a19c27285a57131e1bef43f8223fb0796cea"; flake = false; };
+    straps-diagrams = { url = "github:ducharmemp/straps-diagrams/f486ad8fa974f6a243e82647556390ade95ffb8e"; flake = false; };
+    straps-everything = { url = "github:ducharmemp/straps-everything/a606463daf0b5b4fe9d1e2cedb1584e300671f5f"; flake = false; };
     straps-precedent = { url = "github:ducharmemp/straps-precedent/ce4904ead83451f0d3bbe6c6e114fa4cfb9bb972"; flake = false; };
-    straps-brief = { url = "github:ducharmemp/straps-brief/ce0648f9921c7a4bbf7d959a122ee07b18bc5553"; flake = false; };
+    straps-brief = { url = "github:ducharmemp/straps-brief/dbb929f7760a4d9f4f2a5a85d370d4453e0acb8c"; flake = false; };
     straps-recipes = { url = "github:ducharmemp/straps-recipes/91e52ae38369e0ee180897e479dee2df1a51156a"; flake = false; };
-    straps-management = { url = "github:ducharmemp/straps-management/4f82d15064df348d0c4bd47f09cbd18660f2eefe"; flake = false; };
-    straps-render = { url = "github:ducharmemp/straps-render.nvim/96a4f3ca3c8e22bd2988766e6722016e77c03c8b"; flake = false; };
-    straps-related = { url = "github:ducharmemp/straps-related/42e4a9f80c73ae678a6c9d562226e140e96bdb8f"; flake = false; };
-    straps-classifier = { url = "github:ducharmemp/straps-classifier/fa1cdc179d4681305bdf40116e6ec4b008cbd3cd"; flake = false; };
-    straps-divergent = { url = "github:ducharmemp/straps-divergent/57578de2335977b305ee5d0d0df739d6ec214fc3"; flake = false; };
-    straps-org = { url = "github:ducharmemp/straps-org/1e68ef4783a2249e64880a2f647259937d5fa801"; flake = false; };
-    straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/d31d13e7e9292e525b4340d9d83d23372dfa523d"; flake = false; };
-    straps-kagi = { url = "github:ducharmemp/straps-kagi/889cf1dd8bfa5181eae61a0b5d7f437a983d6c91"; flake = false; };
-    straps-renamer = { url = "github:ducharmemp/straps-renamer/ebc46edae96f9da29e58613c549f828eaabe5750"; flake = false; };
-    straps-messaging = { url = "github:ducharmemp/straps-messaging/1510abf4d89399c282fe0c8ffabd76c296e47589"; flake = false; };
+    straps-management = { url = "github:ducharmemp/straps-management/514b99483ecac87d524df12b4df85cd50a2d21c5"; flake = false; };
+    straps-render = { url = "github:ducharmemp/straps-render.nvim/6cb7192abe3c6095721bf8cfa26c60977dde3f24"; flake = false; };
+    straps-related = { url = "github:ducharmemp/straps-related/9b49dd3c6ead08dc5aa8dc74e543002981e16536"; flake = false; };
+    straps-classifier = { url = "github:ducharmemp/straps-classifier/9865acf2dbe13207e90e4f01b606e49c689dcae1"; flake = false; };
+    straps-divergent = { url = "github:ducharmemp/straps-divergent/57acfa8ad20ec968d87faf451b7eb1ddd484c25e"; flake = false; };
+    straps-org = { url = "github:ducharmemp/straps-org/e88e20cb5c55d0f647d3c631a901d5f1a6cefc24"; flake = false; };
+    straps-exoskeleton = { url = "github:ducharmemp/straps-exoskeleton/90c27a19d49a08caa199d2b431a85c6f8f7e11bb"; flake = false; };
+    straps-kagi = { url = "github:ducharmemp/straps-kagi/1fd0db093a099d6bc19f0b5a0cd250ecb9703778"; flake = false; };
+    straps-renamer = { url = "github:ducharmemp/straps-renamer/296ebdbf529af3c35ab2f919bd9965f36c5d597b"; flake = false; };
+    straps-messaging = { url = "github:ducharmemp/straps-messaging/de89a5b4c80f9f3551f15acdaea49ec1e028f610"; flake = false; };
     buff = { url = "github:ducharmemp/buff.nvim/f1bdd8eb5930eade7de888ae3431eafd0ad126b7"; flake = false; };
   };
 
@@ -43,7 +43,8 @@
         nativeBuildInputs = [ pkgs.pkg-config ];
         buildInputs = [ pkgs.openssl ];
       };
-      runtimePackages = pkgs: [ pkgs.curl pkgs.ripgrep pkgs.gzip (mkMessageClient pkgs) ];
+      runtimePackages = pkgs: [ pkgs.curl pkgs.ripgrep pkgs.gzip (mkMessageClient pkgs) ]
+        ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.libnotify;
       sqlitePlugins = [ "straps-related" "straps-recipes" ];
       mkSqlitePlugin = pkgs: name: pkgs.vimUtils.buildVimPlugin {
         pname = name;
@@ -102,15 +103,33 @@
         '';
         meta.license = lib.licenses.mit;
       };
+      lock = builtins.fromJSON (builtins.readFile ./flake.lock);
+      dependencyRevisions = sources: lib.filterAttrs (name: rev:
+        let
+          node = lock.nodes.${lock.root}.inputs.${name} or null;
+          pin = if builtins.isString node then lock.nodes.${node}.locked or { } else { };
+          repo = if name == "straps-render" then "straps-render.nvim" else name;
+        in builtins.isString rev && builtins.match "[0-9a-f]{40}" rev != null && (pin.rev or null) == rev
+          && (pin.type or null) == "github" && (pin.owner or null) == "ducharmemp" && (pin.repo or null) == repo
+      ) (lib.genAttrs (lib.remove "buff" names) (name: sources.${name}.rev or null));
       suiteModule = mkModule (self.rev or null);
       mkModule = revision: { config, lib, pkgs, ... }:
         let
           cfg = config.plugins.straps-suite;
           management = cfg.settings.extensions.management or { };
           supplyRevision = revision != null && cfg.package == mkSuite pkgs && builtins.isAttrs management && !(management ? revisions);
-          settings = lib.generators.toLua { } (lib.recursiveUpdate cfg.settings (lib.optionalAttrs supplyRevision {
-            extensions.management.revisions.straps-suite = revision;
-          }));
+          settings = if !supplyRevision then lib.generators.toLua { } cfg.settings else ''
+            (function(settings)
+              local revisions = settings.extensions.management.revisions
+              local validate = require('straps_management.discovery').validate
+              for name, rev in pairs(${lib.generators.toLua { } (dependencyRevisions inputs)}) do
+                if pcall(validate, { [name] = rev }) then revisions[name] = rev end
+              end
+              return settings
+            end)(${lib.generators.toLua { } (lib.recursiveUpdate cfg.settings {
+              extensions.management.revisions.straps-suite = revision;
+            })})
+          '';
         in {
           options.plugins.straps-suite = {
             enable = lib.mkEnableOption "the coordinated Straps plugin suite";
@@ -169,7 +188,7 @@
         integration = mkTest pkgs "integration" "tests/integration.lua";
         lazy = mkTest pkgs "lazy" "tests/lazy.lua";
         pack = mkTest pkgs "pack" "tests/lazy.lua";
-        nixvim = import ./tests/nixvim.nix { inherit pkgs mkModule; inherit (inputs) nixvim; module = suiteModule; package = mkSuite pkgs; inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) straps-message-client trynix; };
+        nixvim = import ./tests/nixvim.nix { inherit pkgs mkModule dependencyRevisions inputs; inherit (inputs) nixvim; module = suiteModule; package = mkSuite pkgs; inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) straps-message-client trynix; };
       });
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
