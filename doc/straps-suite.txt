@@ -100,8 +100,9 @@ Provider login: an Anthropic or OpenAI API key, a ChatGPT subscription, or a
 llama.cpp `llama-server`; run `:StrapsLogin`. See |straps-providers|. The
 classifier's second judge needs an Anthropic or OpenAI login (an API key or a
 ChatGPT subscription). With llama.cpp alone, the classifier's auto mode
-denies a call that TypeSafe allows but scores as possibly risky, unless the
-call is a read or a contained edit (|straps-classifier-contained|). To turn
+asks you about each call that TypeSafe allows but scores as possibly risky,
+or denies it while you are away, unless the call is a read or a contained
+edit (|straps-classifier-contained|). To turn
 the second judge off: >lua
     extensions = { classifier = { best_effort = { second_judge = false } } }
 <
@@ -430,6 +431,10 @@ A shell call also carries:
   credentials, several people's email addresses or bank account numbers;
   never file contents
 
+A call to a tool that the agent defined in the session carries the same kinds
+of data for the commands in the tool's source and input
+(|straps-classifier-disclosure|).
+
 A `bulk_replace` call also carries the files it edits: up to 60 absolute
 paths and their total count.
 
@@ -463,8 +468,9 @@ arguments can read the keys while a request runs
 A call that you or the classifier later rejects has still been sent.
 Without a working credential for the first judge, every call that requires
 assessment is denied. When the second judge gives no answer, for example
-without its login, the classifier denies the calls of the first kind and
-asks you about the calls of the second kind. See
+without its login, the classifier asks you about the calls of both kinds.
+While you are away, or with `best_effort.objections = "agent"`, it blocks
+them. See
 |straps-classifier-disclosure| for the complete field list.
 
 OTHER EXTENSIONS                             *straps-suite-privacy-extensions*
@@ -550,6 +556,10 @@ spawn       A child session can send its task to its provider; see
 
 DATA KEPT ON THIS MACHINE                            *straps-suite-local-data*
 
+classifier  Prompts with your answers, objections that went back to the agent
+            or that you had allowed, and denials because a judge gave no
+            answer, in `stdpath('state')/straps-classifier/prompts.jsonl` and
+            `prompts.jsonl.1` (|straps-classifier-prompt_log|).
 recipes     SQLite at `stdpath('state')/straps-recipes/history.sqlite3`:
             tool names, project roots and run bookkeeping; no arguments or
             results. The history persists across restarts.
@@ -1111,10 +1121,13 @@ auto grant does not answer that prompt; you answer it. While you are away,
 the objection goes back to the agent. A source block or plan check of
 straps-org whose text you approved runs without this prompt, also while you
 are away, unless its command names a control of the editor or of the
-classifier (|straps-org-run-limits|).
-Missing credentials, classifier errors and changes to a session transcript
-deny calls that require assessment without asking. The classifier can remove
-permission; it cannot grant it.
+classifier (|straps-org-run-limits|), or the classifier could not finish
+checking it.
+A first judge without a credential or an answer, and changes to a session
+transcript, deny calls that require assessment without asking. When the
+second judge gives no answer, the classifier asks you, or blocks the call
+while you are away or with `best_effort.objections = "agent"`. The classifier
+can remove permission; it cannot grant it.
 
 To add restrictions on top of your requests, set
 `best_effort.operator_scope`; the other classifier settings stay: >lua
@@ -1268,10 +1281,12 @@ installed: ..."
     `render` on or set `extensions.eyecandy = false`.
 
 Agent tool calls are denied with no prompt
-    The classifier has no working credential, its request failed, or the
-    session transcript changed. Set `TYPESAFE_API_KEY` (see
-    |straps-suite-requirements|) and check both judges with
-    |:StrapsClassifierStatus|.
+    The first judge has no working credential or gave no answer, the second
+    judge gave no answer while you were away or with
+    `best_effort.objections = "agent"`, or the call would change a session
+    transcript. Set
+    `TYPESAFE_API_KEY` (see |straps-suite-requirements|) and check both judges
+    with |:StrapsClassifierStatus|.
 
 :Messenger* commands report an error
     `straps-message-client` is not on PATH. Install it or set

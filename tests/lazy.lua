@@ -120,7 +120,7 @@ vim.api.nvim_create_autocmd('VimEnter', { once = true, callback = vim.schedule_w
     else
       check(discovered == 21, 'manager discovered all suite dependencies')
       check(pin == 'f1bdd8eb5930eade7de888ae3431eafd0ad126b7', 'manager requested compatible Buff')
-      check(render_pin == '6cb7192abe3c6095721bf8cfa26c60977dde3f24', 'manager requested compatible Render')
+      check(render_pin == 'aac356a38a7875389231b7e453b30acb9423f00f', 'manager requested compatible Render')
     end
     check(vim.g.loaded_straps == true, 'core plugin script loaded')
     check(vim.fn.exists(':BuffStart') == 2, 'Buff plugin script loaded')
