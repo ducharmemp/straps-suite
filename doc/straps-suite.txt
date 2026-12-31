@@ -311,19 +311,20 @@ requests:
     messenger    messages, replies,       your relay, then  new messages and
                  questions, permission    your phone; the   prompts after
                  requests with tool       session's         pairing;
-                 inputs, session titles   provider gets     :MessengerSend,
-                 and thread IDs,          answers and       :MessengerReceive,
-                 encrypted                messages from     :MessengerRetry
-                                          your phone        or with watch,
-                                                            a request about
-                                                            every 8 s while
+                 inputs, session titles,  provider gets     :MessengerSend,
+                 thread IDs, run status   answers and       :MessengerReceive,
+                 and open request IDs,    messages from     :MessengerRetry
+                 the host name, each      your phone        or with watch,
+                 Neovim's working                           a request about
+                 directory, encrypted                       every 8 s while
                                                             Neovim runs;
                                                             once paired, a
                                                             request about
-                                                            every 8 s and a
+                                                            every 8 s, the
                                                             session list on
                                                             each change and
-                                                            every 30 min
+                                                            a machine note
+                                                            every 60 s
     buff         browser requests; page   sites the agent   browser tool
                  text as tool results     opens; Google     calls
                                           services, from
@@ -346,8 +347,9 @@ requests:
                                                             in each idle
                                                             subscribed session
     exoskeleton  goal details and a       configured        after you approve
-                 command observation      reviewer          the assessment or
-                 or claim                                   challenge request
+                 command observation,     reviewer          the assessment,
+                 claim or final answer                      challenge or goal
+                                                            review request
     precedent    question, paths, line    configured        when you choose
                  ranges and live text     provider          `Send once`
     brief        task, citations and      configured        model mode after
@@ -496,9 +498,13 @@ messenger   After pairing, `session_sync` sends your messages, agent replies,
             request about every 8 seconds while Neovim runs, so the relay
             and proxy learn when Neovim is open. The suite also turns on
             `inbound_sessions`: once the machine is paired, the editor sends
-            session titles and thread IDs to the relay, encrypted for your
-            phone. With session sync, the list includes subagents. It sends the
-            list when the list changes and every 30 minutes. It also sends a
+            session titles, thread IDs, each session's run status and open
+            request IDs, the machine's host name, and each running Neovim's
+            instance ID and working directory to the relay, encrypted for
+            your phone. With session sync, the list includes subagents. It
+            sends the list when it changes, and repeats the machine
+            description every 60 seconds so the phone can show whether the
+            editor runs. It also sends a
             waiting request to the relay about every 8 seconds. A message you
             send to a session from the phone becomes your input to that
             session and starts or steers it, so the session's provider
@@ -529,7 +535,12 @@ exoskeleton After you approve disclosure, the reviewer receives the goal
             `collab_goal_challenge` request adds the claim. For
             `collab_goal_assess`, the command runs before the disclosure
             prompt. The request adds the command, exit code, guarded output
-            and any project path in the observation. Your session's provider
+            and any project path in the observation. A goal that
+            `:StrapsGoal`, `:StrapsGoalAttach` or the `collab_goal_start`
+            tool started asks before each completion review request, which
+            holds the project path, the specification, its revisions, the
+            agent's final answer and the output of each command you approve.
+            Your session's provider
             can receive claims, proposals and command output in tool results.
             Set `extensions.exoskeleton.assessment` to change the reviewer's
             provider or model. See |straps-collab-config| and
@@ -569,8 +580,9 @@ related     SQLite at `stdpath('state')/straps-related/history.sqlite3`
             and vectors). Keep both private.
 org         Notebooks in `stdpath('data')/straps/collab`.
 management  Last check time in `stdpath('state')/straps-management`.
-messenger   Keys, the plaintext of received messages, and the titles and
-            thread IDs of listed sessions in
+messenger   Keys, the plaintext of received messages, and the titles,
+            thread IDs, run status and working directory of listed
+            sessions in
             `stdpath('state')/straps-messenger`, not encrypted at rest. See
             |straps-messenger-data|.
 kagi,       API keys in `$XDG_CONFIG_HOME/straps/` (default
@@ -1329,15 +1341,18 @@ a backup of each. See |straps-collab-upgrade|.
 
 PHONE MESSAGING                               *straps-suite-upgrade-messaging*
 
-Update Android first: agent conversations and phone sessions need the new app,
-and older apps leave v3 messages queued. Then update the relay: phone session
-lists need the relay's latest slot, its overwritable store for the session
-list. With Nixvim or trynix, update the suite to get the helper, Straps and
-the plugin together. For separate installs, update straps-message-client
-before the straps-messaging plugin and Straps in lazy.nvim or vim.pack. Older
-helpers reject `thread_id` and have no sync command, so the phone lists no
-sessions. Each session that was open before the
-upgrade shows on the phone as a new conversation.
+Protocol version 6 replaces versions 1 to 5, and no part works with an older
+counterpart. Update the relay, the helper, Straps, the plugin and the phone
+apps together, with every Neovim that shares the pairing closed. Update the
+relay first: the helper and the apps need its batch reads and its slots, the
+overwritable stores for the session list and the machine description. With
+Nixvim or trynix, update the suite to get the helper, Straps and the plugin
+together. For separate installs, update straps-message-client before the
+straps-messaging plugin and Straps in lazy.nvim or vim.pack. Then install the
+new phone app. The helper converts its state file on first use and keeps its
+keys and inbox. Each phone app keeps its pairs and discards its stored
+message history, and every device discards messages that were waiting to
+send. See the Upgrading section of the straps-messaging README.
 
 To verify the upgrade, send two messages in one live session and one in
 another session with the same title. Refresh the phone inbox. Expect two
