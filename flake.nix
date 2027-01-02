@@ -46,6 +46,7 @@
         cargoLock.lockFile = src + "/Cargo.lock";
         nativeBuildInputs = [ pkgs.pkg-config ];
         buildInputs = [ pkgs.openssl ];
+        preCheck = "unset SSL_CERT_FILE";
       };
       runtimePackages = pkgs: [ pkgs.curl pkgs.ripgrep pkgs.gzip (mkMessageClient pkgs) ]
         ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.libnotify;
