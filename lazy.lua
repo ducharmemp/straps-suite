@@ -15,7 +15,7 @@ return {
     'ducharmemp/straps-renamer',
     'ducharmemp/straps-messaging',
     'ducharmemp/straps-management',
-    { 'ducharmemp/straps-render.nvim', commit = '853626f276e70d8d6389d004e573fcacc3dde9dc' },
+    { 'ducharmemp/straps-render.nvim', commit = '2352bb52adde2980b8ad807ecca69ac8a1f87cd8' },
     'ducharmemp/straps-eyecandy',
     'ducharmemp/straps-everything',
     'ducharmemp/straps-precedent',

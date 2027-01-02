@@ -314,12 +314,12 @@ requests:
                  inputs, session titles,  provider gets     :MessengerSend,
                  thread IDs, run status   answers and       :MessengerReceive,
                  and open request IDs,    messages from     :MessengerRetry
-                 the host name, each      your phone        or with watch,
-                 Neovim's working                           a request about
-                 directory, encrypted                       every 8 s while
-                                                            Neovim runs;
-                                                            once paired, a
-                                                            request about
+                 the host name, system    your phone        or with watch,
+                 description and live                       a request about
+                 use, session process                       every 8 s while
+                 IDs and names, each                        Neovim runs;
+                 Neovim's working                           once paired, a
+                 directory, encrypted                       request about
                                                             every 8 s, the
                                                             session list on
                                                             each change and
@@ -499,12 +499,16 @@ messenger   After pairing, `session_sync` sends your messages, agent replies,
             and proxy learn when Neovim is open. The suite also turns on
             `inbound_sessions`: once the machine is paired, the editor sends
             session titles, thread IDs, each session's run status and open
-            request IDs, the machine's host name, and each running Neovim's
-            instance ID and working directory to the relay, encrypted for
-            your phone. With session sync, the list includes subagents. It
-            sends the list when it changes, and repeats the machine
-            description every 60 seconds so the phone can show whether the
-            editor runs. It also sends a
+            request IDs, the machine's host name, operating system, kernel,
+            architecture, processor, core count, memory size and boot time,
+            and each running Neovim's instance ID and working directory to the
+            relay, encrypted for your phone. While the app's Machines tab is
+            open, it also sends processor, memory, swap, load and network use
+            every 2 seconds, with the ID, name, processor use and memory use
+            of each process that a session's command started. With session
+            sync, the list includes subagents. It sends the list when it
+            changes, and repeats the machine description every 60 seconds so
+            the phone can show whether the editor runs. It also sends a
             waiting request to the relay about every 8 seconds. A message you
             send to a session from the phone becomes your input to that
             session and starts or steers it, so the session's provider
@@ -582,7 +586,8 @@ org         Notebooks in `stdpath('data')/straps/collab`.
 management  Last check time in `stdpath('state')/straps-management`.
 messenger   Keys, the plaintext of received messages, and the titles,
             thread IDs, run status and working directory of listed
-            sessions in
+            sessions, and while the app's Machines tab is open the process
+            IDs of session commands, in
             `stdpath('state')/straps-messenger`, not encrypted at rest. See
             |straps-messenger-data|.
 kagi,       API keys in `$XDG_CONFIG_HOME/straps/` (default
