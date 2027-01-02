@@ -1,6 +1,7 @@
 { pkgs, module, mkModule, package, nixvim, straps-message-client, trynix, dependencyRevisions, inputs, invert ? 0 }:
 let
   inherit (pkgs) lib;
+  claudeCode = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code;
   evaluate = evaluateWith module;
   evaluateWith = selected: extra: (lib.evalModules {
     specialArgs = { inherit pkgs; };
@@ -61,7 +62,7 @@ let
   inversions = lib.imap1 (i: _: !(passes (lib.imap1 (j: value: if i == j then !value else value) managementChecks))) managementChecks;
   checks = [
     (enabled.extraPlugins == [ package ])
-    (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip straps-message-client ]
+    (enabled.extraPackages == [ pkgs.curl pkgs.ripgrep pkgs.gzip straps-message-client pkgs.python3 claudeCode ]
       ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.libnotify)
     (disabled.extraPlugins == [ ] && disabled.extraPackages == [ ])
     (disabled.extraConfigLuaPre == "" && disabled.extraConfigLua == "")
@@ -126,6 +127,10 @@ pkgs.runCommand "straps-suite-nixvim" { nativeBuildInputs = [ pkgs.neovim pkgs.c
   ! command -v straps-message-client || exit 1
   for editor in ${trynix} ${(builtins.head startups).package}; do
     "$editor/bin/nvim" --headless -l ${pkgs.writeText "check-programs.lua" ''
+      local python = vim.fn.exepath('python3')
+      assert(python == '${pkgs.python3}/bin/python3', 'unexpected python3: ' .. python)
+      local claude = vim.fn.exepath('claude')
+      assert(claude == '${claudeCode}/bin/claude', 'unexpected claude: ' .. claude)
       local path = vim.fn.exepath('straps-message-client')
       assert(path == '${straps-message-client}/bin/straps-message-client', 'unexpected straps-message-client: ' .. path)
       local notifier = '${lib.optionalString pkgs.stdenv.hostPlatform.isLinux "${pkgs.libnotify}/bin/notify-send"}'

@@ -69,6 +69,7 @@ every tool call it would send to TypeSafe (|straps-suite-requirements|): >sh
     ripgrep (rg), gzip       core; :checkhealth warns      yes
                              when missing; rg also for
                              related semantic search
+    python3, claude           Claude Code provider          yes
     straps-message-client    messenger                     yes
     notify-send (libnotify)  org, for desktop              yes, on Linux
     on Linux; optional       notifications
@@ -161,10 +162,10 @@ The module packages Straps, all nineteen extensions and the compatible
 buff.nvim. It calls prepare(settings) through extraConfigLuaPre, then
 setup(settings) through extraConfigLua. Both calls run during editor
 initialization with the dependency modules available; dependency plugin
-scripts run afterward. The module puts curl, ripgrep, gzip,
-straps-message-client and, on Linux, notify-send on Neovim's PATH. Do not
-enable the individual Straps, extension or buff.nvim Nixvim modules
-alongside the suite.
+scripts run afterward. The module puts curl, ripgrep, gzip, python3,
+claude (Claude Code), straps-message-client and, on Linux, notify-send on
+Neovim's PATH. Do not enable the individual Straps, extension or buff.nvim
+Nixvim modules alongside the suite.
 
 LAZY.NVIM                                                 *straps-suite-lazy*
 

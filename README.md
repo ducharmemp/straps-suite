@@ -58,6 +58,7 @@ To start the suite:
 
 - Neovim 0.12 for the default configuration. On Neovim 0.11, set `render`, `eyecandy`, `org` and `exoskeleton` to `false` in `extensions` and do not use vim.pack; the suite is untested in this configuration.
 - Nix, or for lazy.nvim and vim.pack: a C compiler, curl, ripgrep, gzip and the SQLite 3.24 or later shared library.
+- For the Claude Code provider, the Nixvim module supplies `python3` and `claude` on Neovim’s `PATH`. With lazy.nvim or vim.pack, install both commands yourself.
 - A provider for Straps: an Anthropic or OpenAI API key, a ChatGPT subscription, or a llama.cpp `llama-server` (`:StrapsLogin`; `:help straps-providers`).
 - A TypeSafe API key in `TYPESAFE_API_KEY`, and an Anthropic or OpenAI login (an API key or a ChatGPT subscription) for the classifier's second judge.
 

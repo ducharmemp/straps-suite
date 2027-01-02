@@ -5,6 +5,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/ab099c96daef4e8da02084d45a13f89c5cd65d4b";
     nixvim.url = "github:nix-community/nixvim/7a670a66c735f4d27b61975625582d535ae85644";
     nixvim.inputs.nixpkgs.follows = "nixpkgs";
+    llm-agents.url = "github:numtide/llm-agents.nix/9b1e1feb8395e17f4e0acedb60d4ace7e5db21ca";
     lazy = { url = "github:folke/lazy.nvim/306a05526ada86a7b30af95c5cc81ffba93fef97"; flake = false; };
     straps = { url = "github:ducharmemp/straps/1c9a147381621205de00dbc14760b6099bac2de7"; flake = false; };
     straps-tables = { url = "github:ducharmemp/straps-tables/a6f6529c21cfed9b0b904a6f36d45e1cdd728428"; flake = false; };
@@ -48,7 +49,9 @@
         buildInputs = [ pkgs.openssl ];
         preCheck = "unset SSL_CERT_FILE";
       };
+      claudePackages = pkgs: [ pkgs.python3 inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system}.claude-code ];
       runtimePackages = pkgs: [ pkgs.curl pkgs.ripgrep pkgs.gzip (mkMessageClient pkgs) ]
+        ++ claudePackages pkgs
         ++ lib.optional pkgs.stdenv.hostPlatform.isLinux pkgs.libnotify;
       sqlitePlugins = [ "straps-related" "straps-recipes" ];
       mkSqlitePlugin = pkgs: name: pkgs.vimUtils.buildVimPlugin {
@@ -200,7 +203,7 @@
       });
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
-          packages = [ pkgs.neovim pkgs.curl pkgs.ripgrep pkgs.gzip ];
+          packages = [ pkgs.neovim pkgs.curl pkgs.ripgrep pkgs.gzip ] ++ claudePackages pkgs;
           STRAPS_SUITE_SOURCES = sourceJSON pkgs;
         };
       });
